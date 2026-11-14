@@ -427,7 +427,9 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
   round-trip; `Silf` before 3.0 with pseudo glyphs cannot be read; opcode 67 cannot be
   disassembled. (B68–B71)
 - `ttLib --optimize-font-speed` with only font collections as input fails with an
-  `UnboundLocalError`. (B76)
+  `UnboundLocalError`. Fixed upstream in
+  [fonttools#4420](https://github.com/fonttools/fonttools/pull/4420), merged after 4.68.0.
+  (B76)
 
 **subset**
 
@@ -435,7 +437,9 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
   components are not added to the closure. `CBDT` is kept by default, so default options
   can trigger this. Reported upstream in
   [fonttools#4413](https://github.com/fonttools/fonttools/issues/4413). (B22)
-- `--recalc-max-context` fails on fonts with `OS/2` version 0 or 1. (B23)
+- `--recalc-max-context` fails on fonts with `OS/2` version 0 or 1. Fixed upstream in
+  [fonttools#4417](https://github.com/fonttools/fonttools/pull/4417), merged after 4.68.0.
+  (B23)
 
 **varLib**
 
@@ -503,7 +507,9 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
 **cu2qu, psLib, t1Lib, tfmLib, svgLib**
 
 - `fonttools cu2qu` reports every glyph as modified and rewrites it, turning integer
-  coordinates into floats. (B61)
+  coordinates into floats. Fixed upstream in
+  [fonttools#4419](https://github.com/fonttools/fonttools/pull/4419), merged after 4.68.0.
+  (B61)
 - psLib's `store` also defines the name in the current dictionary. (B62)
 - Compiling a Type 1 charstring with float operands raises a `TypeError` instead of the
   intended message. (B63)
@@ -518,6 +524,9 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
   compared. (B73)
 - Errors while comparing binaries (such as a collection without `--y1`) are not caught:
   exit status 1 instead of a `[*] ERROR` line and status 2. (B74)
+
+All three are fixed upstream in
+[fonttools#4421](https://github.com/fonttools/fonttools/pull/4421), merged after 4.68.0.
 
 A few other reproduced bugs only affect the wording of error messages.
 
@@ -552,11 +561,16 @@ fontoxide will follow them when it moves to the fontTools release that contains 
 | [fonttools#4410](https://github.com/fonttools/fonttools/pull/4410): unknown charstring operators are ignored instead of truncating the charstring | merged | reproduces the bug (B15) |
 | [fonttools#4411](https://github.com/fonttools/fonttools/pull/4411): `reorderGlyphs` on CFF2 fonts | merged | reproduces the bug (B46) |
 | [fonttools#4412](https://github.com/fonttools/fonttools/pull/4412): `reorderGlyphs` with null coverages | merged | already behaves as fixed |
-| [fonttools#4417](https://github.com/fonttools/fonttools/pull/4417): `--recalc-max-context` with `OS/2` versions 0 and 1 | open | reproduces the bug (B23) |
-| [fonttools#4418](https://github.com/fonttools/fonttools/pull/4418): default value of `bsln` and `prop` when subsetting | open | already behaves as fixed (B20) |
-| [fonttools#4419](https://github.com/fonttools/fonttools/pull/4419): cu2qu reporting unchanged glyphs as modified | open | reproduces the bug (B61) |
-| [fonttools#4420](https://github.com/fonttools/fonttools/pull/4420): `ttLib --optimize-font-speed` on collections | open | reproduces the bug (B76) |
-| [fonttools#4421](https://github.com/fonttools/fonttools/pull/4421): `fonttools diff` color, `-t` and error handling | open | reproduces the bugs (B72–B74) |
+| [fonttools#4417](https://github.com/fonttools/fonttools/pull/4417): `--recalc-max-context` with `OS/2` versions 0 and 1 | merged | reproduces the bug (B23) |
+| [fonttools#4418](https://github.com/fonttools/fonttools/pull/4418): default value of `bsln` and `prop` when subsetting | merged | already behaves as fixed (B20) |
+| [fonttools#4419](https://github.com/fonttools/fonttools/pull/4419): cu2qu reporting unchanged glyphs as modified | merged | reproduces the bug (B61) |
+| [fonttools#4420](https://github.com/fonttools/fonttools/pull/4420): `ttLib --optimize-font-speed` on collections | merged | reproduces the bug (B76) |
+| [fonttools#4421](https://github.com/fonttools/fonttools/pull/4421): `fonttools diff` color, `-t` and error handling | merged | reproduces the bugs (B72–B74) |
+| [fonttools#4426](https://github.com/fonttools/fonttools/pull/4426): `setupAvar` mappings keyed by axis name | open | reproduces the bug (B50) |
+| [fonttools#4427](https://github.com/fonttools/fonttools/pull/4427): `saveXML` without the version and with split tables | open | does not fail, but still writes the version (B52) |
+| [fonttools#4428](https://github.com/fonttools/fonttools/pull/4428): exit status of `varLib.avarPlanner` | open | reproduces the bug (B75) |
+| [fonttools#4429](https://github.com/fonttools/fonttools/pull/4429): mtiLib `subtable end` lines in any case | open | reports an error instead of hanging (B59) |
+| [fonttools#4430](https://github.com/fonttools/fonttools/pull/4430): svgLib arcs with a zero radius | open | reproduces the bug (B67) |
 
 ## Reporting a difference
 
