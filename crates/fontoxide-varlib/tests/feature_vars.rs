@@ -193,6 +193,26 @@ fn test_add_feature_variations() -> TestResult {
 	Ok(())
 }
 
+/// UPSTREAM-BUG(B79), LENIENT(L59): fontTools fails with an `AttributeError` on
+/// `usMaxContext` for `OS/2` versions 0 and 1, after `GSUB` was modified;
+/// fontoxide adds the variations and leaves the field out when compiling.
+#[test]
+fn add_feature_variations_os2_without_max_context() -> TestResult {
+	for version in [0, 1] {
+		let mut font = varfont()?;
+		font.require::<Os2>()?.base.version = version;
+		add_feature_variations(
+			&mut font,
+			&one_rule(&[("wght", (0.5, 1.0))], &[("A", "A.alt")]),
+			&[RVRN],
+		)?;
+		assert!(variations(gsub(&mut font)?).is_ok());
+		let size = if version == 0 { 78 } else { 86 };
+		assert_eq!(font.table_data(Tag::new(b"OS/2"))?.len(), size);
+	}
+	Ok(())
+}
+
 #[test]
 fn test_add_feature_variations_existing_variable_feature() -> TestResult {
 	let mut font = varfont()?;

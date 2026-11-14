@@ -101,8 +101,8 @@ pub fn main_with(
 			own_font = Font::read(std::fs::read(path)?, ReadOptions::default())?;
 			(&mut own_font, false)
 		}
-		// LENIENT(L43): fontTools uses a `MockFont`, with which compiling the
-		// table fails (it has no `cfg`).
+		// LENIENT(L43), UPSTREAM-BUG(B83): fontTools uses a `MockFont`, with which
+		// compiling the table fails (it has no `cfg`).
 		(None, None) => {
 			own_font = Font::new();
 			(&mut own_font, true)

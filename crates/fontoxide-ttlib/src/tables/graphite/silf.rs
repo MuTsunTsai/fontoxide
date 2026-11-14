@@ -1294,7 +1294,7 @@ impl SilfSubtable {
 		}
 		data.extend_from_slice(&[0; 3]);
 		data.pack_u8(self.num_crit_features)?;
-		// LENIENT(L49): fontTools misspells `numCritFeatures` here (UPSTREAM-BUG), so
+		// LENIENT(L49), UPSTREAM-BUG(B80): fontTools misspells `numCritFeatures` here, so
 		// it cannot compile subtables with critical features.
 		for &v in &self.crit_features {
 			data.pack_u16(v)?;

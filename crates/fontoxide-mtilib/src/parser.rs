@@ -1120,7 +1120,7 @@ impl Parser<'_> {
 			if separators.contains(&next.as_str()) {
 				lines.next();
 			} else if subtables.len() == before {
-				// UPSTREAM-BUG(B59): fontTools stops at the subtable separators
+				// UPSTREAM-BUG(B59), LENIENT(L43): fontTools stops at the subtable separators
 				// whatever their case, but only skips them in lowercase: a
 				// `Subtable End` makes it loop forever.
 				return Err(no_progress());

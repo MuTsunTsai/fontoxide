@@ -196,8 +196,9 @@ fn scale_table(table: &mut dyn Table, s: Scaler, fvar_axes: &[String]) -> Result
 		}
 	} else if let Some(t) = any.downcast_mut::<Kern>() {
 		for table in t.kern_tables.iter_mut().flatten() {
-			// UPSTREAM-BUG(B45): fontTools fails with an AttributeError on a subtable of
-			// an unknown format, which has no `kernTable`; it is left alone here.
+			// UPSTREAM-BUG(B45), LENIENT(L39): fontTools fails with an
+			// AttributeError on a subtable of an unknown format, which has no
+			// `kernTable`; it is left alone here.
 			if let KernSubtable::Format0(table) = table {
 				for v in table.kern_table.values_mut() {
 					s.field(v)?;
@@ -239,7 +240,7 @@ fn scale_glyf(glyf: &mut Glyf, s: Scaler) {
 		}
 		if g.is_composite() {
 			for c in &mut g.components {
-				// UPSTREAM-BUG(B45): fontTools fails with an AttributeError on a
+				// UPSTREAM-BUG(B45), LENIENT(L39): fontTools fails with an AttributeError on a
 				// component placed by matching points, which has no `x`; there is
 				// nothing to scale.
 				if let ComponentPlacement::Offset { x, y } = &mut c.placement {

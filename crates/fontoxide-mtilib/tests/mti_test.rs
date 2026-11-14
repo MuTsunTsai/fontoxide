@@ -335,8 +335,8 @@ fn short_script_tags_are_not_merged() -> TestResult {
 	Ok(())
 }
 
-/// UPSTREAM-BUG(B59): fontTools loops forever on a `Subtable End` that is not in
-/// lowercase.
+/// UPSTREAM-BUG(B59), LENIENT(L43): fontTools loops forever on a `Subtable End`
+/// that is not in lowercase.
 #[test]
 fn mixed_case_subtable_end_is_an_error() {
 	let src = "lookup\tl0\tsingle\na\tb\nSubtable End\nb\tc\nlookup end\n";

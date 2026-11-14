@@ -1159,9 +1159,9 @@ impl Glat {
 				}
 			}
 		}
-		// LENIENT(L49): without octaboxes, fontTools starts from a `str` and fails to
-		// add the bytes to it (UPSTREAM-BUG), so it cannot compile version 3
-		// tables without octaboxes.
+		// LENIENT(L49), UPSTREAM-BUG(B81): without octaboxes, fontTools starts
+		// from a `str` and fails to add the bytes to it, so it cannot compile
+		// version 3 tables without octaboxes.
 		data.extend(Self::compile_attributes12(
 			&attrs.values,
 			EntryFormat::Shorts,

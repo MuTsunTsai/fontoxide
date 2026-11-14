@@ -31,10 +31,10 @@ fn set_repr(names: &BTreeSet<&str>) -> String {
 /// Sorts a coverage by glyph ID, and the list parallel to it the same way
 /// (`ReorderCoverage` with a `parallel_list_attr`).
 fn sort_coverage<T>(coverage: &mut Option<Box<Coverage>>, parallel: &mut Vec<T>) -> Result<()> {
-	// UPSTREAM-BUG(B48): fontTools fails with an AttributeError on a null coverage
-	// offset (as the `ExtendedShapeCoverage` or `HorizGlyphCoverage` of a MATH
-	// table built without extended shapes or horizontal variants); here it is
-	// skipped.
+	// UPSTREAM-BUG(B48), LENIENT(L39): fontTools fails with an AttributeError on
+	// a null coverage offset (as the `ExtendedShapeCoverage` or
+	// `HorizGlyphCoverage` of a MATH table built without extended shapes or
+	// horizontal variants); here it is skipped.
 	let Some(coverage) = coverage else {
 		return Ok(());
 	};
@@ -52,7 +52,7 @@ fn sort_coverage<T>(coverage: &mut Option<Box<Coverage>>, parallel: &mut Vec<T>)
 
 /// Sorts a coverage by glyph ID (`ReorderCoverage` without a parallel list).
 fn sort_glyphs(coverage: &mut Option<Box<Coverage>>) -> Result<()> {
-	// UPSTREAM-BUG(B48): see `sort_coverage`.
+	// UPSTREAM-BUG(B48), LENIENT(L39): see `sort_coverage`.
 	if let Some(coverage) = coverage {
 		coverage.glyphs.sort_unstable();
 	}

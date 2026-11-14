@@ -376,8 +376,8 @@ pub fn encode_with(encoding: &str, text: &str, errors: Errors) -> Result<Vec<u8>
 		}
 		// The replacements are ASCII, which every codec that can fail encodes as
 		// is.
-		// LENIENT(L57): fontTools' `x_mac_*_ttx` codecs add the replacement, a
-		// `str`, to their `bytes` output, so encoding with any handler but
+		// LENIENT(L57), UPSTREAM-BUG(B82): fontTools' `x_mac_*_ttx` codecs add the
+		// replacement, a `str`, to their `bytes` output, so encoding with any handler but
 		// `strict` fails with "TypeError: can't concat str to bytes" when a
 		// character cannot be encoded; that crash is not ported, the handler
 		// applies as with the other codecs.

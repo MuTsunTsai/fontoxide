@@ -1041,8 +1041,9 @@ impl Font {
 			};
 			let table_path = format!("{stem}.{identifier}{ext}");
 			let mut table_writer = XmlWriter::with_options(INDENT, writer.newline_str());
-			// UPSTREAM-BUG(B52): without `writeVersion`, fontTools fails here with
-			// UnboundLocalError ('version' is only set when writing the version);
+			// UPSTREAM-BUG(B52), LENIENT(L41): without `writeVersion`, fontTools
+			// fails here with UnboundLocalError ('version' is only set when writing
+			// the version);
 			// the version is written anyway.
 			table_writer.begintag("ttFont", &[("ttLibVersion", &TTLIB_VERSION)]);
 			table_writer.newline();

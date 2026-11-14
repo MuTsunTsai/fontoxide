@@ -541,10 +541,15 @@ Where fontTools crashes or hangs, fontoxide does the sensible thing instead:
 - `save_xml` without the version and with split output still writes the version
   (fontTools: `UnboundLocalError`). (B52)
 - mtiLib: a mixed-case `Subtable End` is an error (fontTools loops forever). (B59)
+- mtiLib without `--font` works (fontTools: `AttributeError` from its `MockFont`). (B83)
+- featureVars on fonts with `OS/2` version 0 or 1 works (fontTools: `AttributeError` on
+  `usMaxContext`, after `GSUB` was already changed). (B79)
+- The `x_mac_*_ttx` codecs apply error handlers other than `strict` (fontTools:
+  `TypeError`). (B82)
 - Forged CFF INDEX offset sizes and `Coverage`/`ClassDef` ranges are bounded (see
   "Limits on forged sizes"; fontTools takes minutes). (B77, B78)
 - Graphite `Silf` with critical features and `Glat` 3.0 without octaboxes compile (see
-  above).
+  above). (B80, B81)
 
 ### Fixed upstream
 

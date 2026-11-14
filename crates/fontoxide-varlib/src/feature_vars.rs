@@ -259,6 +259,9 @@ pub fn add_feature_variations(
 	// Update OS/2.usMaxContext in case the font didn't have features before,
 	// but does now. Feature variations are always 1:1 mappings, so it is at
 	// least 1.
+	// UPSTREAM-BUG(B79), LENIENT(L59): fontTools fails here with an
+	// `AttributeError` for `OS/2` versions 0 and 1, which have no
+	// `usMaxContext`; the field is kept but not compiled for them.
 	if let Some(os2) = font.get::<Os2>()? {
 		os2.us_max_context = os2.us_max_context.max(1);
 	}
