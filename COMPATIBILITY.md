@@ -453,12 +453,16 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
   differ" error; the default master's masks are used. Reported upstream in
   [fonttools#4415](https://github.com/fonttools/fonttools/issues/4415). (B49)
 - `varLib.avarPlanner` (the old name of `varLib.avar.plan`) exits with status 0 on
-  failure. (B75)
+  failure. Fixed upstream in
+  [fonttools#4428](https://github.com/fonttools/fonttools/pull/4428), merged after 4.68.0.
+  (B75)
 
 **fontBuilder**
 
 - `setup_avar_with_mappings` only accepts mappings keyed by axis index (`"0"`, `"1"`, …);
-  axis names fail with a `KeyError`. (B50)
+  axis names fail with a `KeyError`. Fixed upstream in
+  [fonttools#4426](https://github.com/fonttools/fonttools/pull/4426), merged after 4.68.0.
+  (B50)
 
 **designspaceLib**
 
@@ -571,10 +575,10 @@ fontoxide will follow them when it moves to the fontTools release that contains 
 | [fonttools#4419](https://github.com/fonttools/fonttools/pull/4419): cu2qu reporting unchanged glyphs as modified | merged | reproduces the bug (B61) |
 | [fonttools#4420](https://github.com/fonttools/fonttools/pull/4420): `ttLib --optimize-font-speed` on collections | merged | reproduces the bug (B76) |
 | [fonttools#4421](https://github.com/fonttools/fonttools/pull/4421): `fonttools diff` color, `-t` and error handling | merged | reproduces the bugs (B72–B74) |
-| [fonttools#4426](https://github.com/fonttools/fonttools/pull/4426): `setupAvar` mappings keyed by axis name | open | reproduces the bug (B50) |
+| [fonttools#4426](https://github.com/fonttools/fonttools/pull/4426): `setupAvar` mappings keyed by axis name | merged | reproduces the bug (B50) |
 | [fonttools#4427](https://github.com/fonttools/fonttools/pull/4427): `saveXML` without the version and with split tables | open | does not fail, but still writes the version (B52) |
-| [fonttools#4428](https://github.com/fonttools/fonttools/pull/4428): exit status of `varLib.avarPlanner` | open | reproduces the bug (B75) |
-| [fonttools#4429](https://github.com/fonttools/fonttools/pull/4429): mtiLib `subtable end` lines in any case | open | reports an error instead of hanging (B59) |
+| [fonttools#4428](https://github.com/fonttools/fonttools/pull/4428): exit status of `varLib.avarPlanner` | merged | reproduces the bug (B75) |
+| [fonttools#4429](https://github.com/fonttools/fonttools/pull/4429): mtiLib `subtable end` lines in any case | merged | reports an error instead of hanging (B59) |
 | [fonttools#4430](https://github.com/fonttools/fonttools/pull/4430): svgLib arcs with a zero radius | open | reproduces the bug (B67) |
 
 ## Reporting a difference
