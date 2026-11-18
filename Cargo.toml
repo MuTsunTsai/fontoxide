@@ -7,18 +7,16 @@ default-members = ["crates/*"]
 version = "0.1.0"
 edition = "2024"
 # Only the latest stable Rust is supported while the project is pre-1.0.
-rust-version = "1.99"
+rust-version = "1.100"
 license = "MIT"
 authors = ["Mu-Tsun Tsai"]
 repository = "https://github.com/MuTsunTsai/fontoxide"
-homepage = "https://github.com/MuTsunTsai/fontoxide"
 keywords = ["font", "opentype", "truetype", "fonttools", "woff2"]
 categories = ["parser-implementations", "encoding", "text-processing"]
 
 [workspace.dependencies]
 kurbo = "0.13"
 linesweeper = "0.5"
-fontoxide-cli = { path = "crates/fontoxide-cli", version = "0.1.0" }
 fontoxide-colorlib = { path = "crates/fontoxide-colorlib", version = "0.1.0" }
 fontoxide-cu2qu = { path = "crates/fontoxide-cu2qu", version = "0.1.0" }
 fontoxide-qu2cu = { path = "crates/fontoxide-qu2cu", version = "0.1.0" }

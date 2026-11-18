@@ -6,7 +6,6 @@
 		"README.md": "LICENSE",
 	},
 	"files.exclude": {
-		"target/": true,
 		"corpus/": true
 	},
 	"material-icon-theme.folders.associations": {

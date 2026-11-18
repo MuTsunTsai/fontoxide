@@ -403,17 +403,11 @@ pub fn run(args: &Args) -> Result<()> {
 	// Reference outputs are keyed by the fontTools version, the script that makes
 	// them and its environment, the font content and every parameter of the job, so
 	// that a change to any of them never reuses a stale output.
-	let mut script = std::fs::read(reference::script())?;
-	script.extend(format!("{:?}", reference::ENV).bytes());
-	let ref_dir = root()
-		.join("target")
-		.join("parity")
-		.join("ref")
-		.join(format!(
-			"{}-r{}",
-			info.fonttools_version,
-			short_hash(&script)
-		));
+	let ref_dir = ref_root().join(format!(
+		"{}-r{}",
+		info.fonttools_version,
+		reference_script_hash()?
+	));
 
 	// Plan reference jobs for everything not cached yet.
 	let mut cases = Vec::new();
@@ -1354,6 +1348,20 @@ fn content_key(path: &Path) -> Result<String> {
 }
 
 /// A shorter hash, for the parts of cache keys besides the font.
+/// The directory of the cached reference outputs, one subdirectory
+/// `<fontTools version>-r<reference_script_hash>` per state of the reference.
+pub fn ref_root() -> PathBuf {
+	root().join("target").join("parity").join("ref")
+}
+
+/// The hash of `reference.py` and its environment, which keys the reference
+/// outputs (with the fontTools version).
+pub fn reference_script_hash() -> Result<String> {
+	let mut script = std::fs::read(reference::script())?;
+	script.extend(format!("{:?}", reference::ENV).bytes());
+	Ok(short_hash(&script))
+}
+
 fn short_hash(data: &[u8]) -> String {
 	Sha256::digest(data)[..4]
 		.iter()
