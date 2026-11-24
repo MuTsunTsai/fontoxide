@@ -436,7 +436,8 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
 - `EBDT`/`CBDT` glyphs of format 8 or 9 keep their old component glyph IDs, and the
   components are not added to the closure. `CBDT` is kept by default, so default options
   can trigger this. Reported upstream in
-  [fonttools#4413](https://github.com/fonttools/fonttools/issues/4413). (B22)
+  [fonttools#4413](https://github.com/fonttools/fonttools/issues/4413) and fixed in
+  [fonttools#4453](https://github.com/fonttools/fonttools/pull/4453), merged after 4.68.0. (B22)
 - `--recalc-max-context` fails on fonts with `OS/2` version 0 or 1. Fixed upstream in
   [fonttools#4417](https://github.com/fonttools/fonttools/pull/4417), merged after 4.68.0.
   (B23)
