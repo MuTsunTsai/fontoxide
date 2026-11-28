@@ -452,7 +452,9 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
   contour when contours were reordered. (B43)
 - CFF2 masters with different hint masks build without the "Hintmask values cannot
   differ" error; the default master's masks are used. Reported upstream in
-  [fonttools#4415](https://github.com/fonttools/fonttools/issues/4415). (B49)
+  [fonttools#4415](https://github.com/fonttools/fonttools/issues/4415) and fixed in
+  [fonttools#4466](https://github.com/fonttools/fonttools/pull/4466), merged after 4.68.0: the
+  build now fails. (B49)
 - `varLib.avarPlanner` (the old name of `varLib.avar.plan`) exits with status 0 on
   failure. Fixed upstream in
   [fonttools#4428](https://github.com/fonttools/fonttools/pull/4428), merged after 4.68.0.
