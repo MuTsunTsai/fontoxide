@@ -3,7 +3,7 @@
 [![crates.io](https://img.shields.io/crates/v/fontoxide)](https://crates.io/crates/fontoxide)
 [![docs.rs](https://img.shields.io/docsrs/fontoxide)](https://docs.rs/fontoxide)
 [![CI](https://img.shields.io/github/actions/workflow/status/MuTsunTsai/fontoxide/ci.yml?branch=main&label=CI)](https://github.com/MuTsunTsai/fontoxide/actions/workflows/ci.yml)
-[![fontTools](https://img.shields.io/badge/fontTools-4.68.0-blue)](https://github.com/fonttools/fonttools/releases/tag/4.68.0)
+[![fontTools](https://img.shields.io/badge/fontTools-4.69.1-blue)](https://github.com/fonttools/fonttools/releases/tag/4.69.1)
 [![MSRV](https://img.shields.io/crates/msrv/fontoxide)](https://github.com/MuTsunTsai/fontoxide/blob/main/Cargo.toml)
 [![license](https://img.shields.io/crates/l/fontoxide)](LICENSE)
 
@@ -17,7 +17,7 @@ as fontTools. It is pure safe Rust, has no C dependencies, and compiles to
 
 ## Status
 
-- Version **0.1.0**, tracking **fontTools 4.68.0**.
+- Version **0.2.0**, tracking **fontTools 4.69.1**.
 - Every fontTools subpackage is ported, except drawing and rendering (plotting, cairo,
   FreeType, …); for those, fontoxide provides the data to draw with.
 - All ported upstream tests pass: 3,608 of fontTools' 3,784 tests are ported, the other

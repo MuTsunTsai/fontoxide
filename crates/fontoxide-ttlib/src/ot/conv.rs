@@ -225,6 +225,84 @@ pub fn xml_name_id(
 	Ok(())
 }
 
+/// `STATAxisIndex.xmlWrite`: the value, and the name of the axis of the font's
+/// `STAT` table with that index in a comment.
+pub fn xml_stat_axis_index(
+	xw: &mut XmlWriter,
+	font: &mut Font,
+	name: &str,
+	attrs: &[(&'static str, String)],
+	value: u16,
+) -> Result<()> {
+	let mut attrs = attrs.to_vec();
+	attrs.push(("value", value.to_string()));
+	simpletag(xw, name, &attrs);
+	let index = usize::from(value);
+	let axis_name = match &font.stat_axis_names {
+		Some(names) => names.get(index).cloned().flatten(),
+		// Outside the dump of the table, as for a struct on its own: the font's
+		// `STAT`, if any.
+		None => match font.get::<crate::tables::otl::Stat>() {
+			Ok(Some(stat)) => {
+				let stat = stat.table.clone();
+				stat_axis_names(&stat, font)?.get(index).cloned().flatten()
+			}
+			_ => None,
+		},
+	};
+	if let Some(axis_name) = axis_name.filter(|n| !n.is_empty()) {
+		xw.write("  ");
+		xw.comment(&axis_name);
+	}
+	xw.newline();
+	Ok(())
+}
+
+/// The debug names of the axes of a `STAT` table, by axis index; empty without
+/// a `name` table or design axes.
+fn stat_axis_names(
+	stat: &crate::generated::ot::STAT,
+	font: &mut Font,
+) -> Result<Vec<Option<String>>> {
+	let Some(axes) = stat.design_axis_record.as_deref() else {
+		return Ok(Vec::new());
+	};
+	let Some(names) = font.get::<crate::tables::Name>()? else {
+		return Ok(Vec::new());
+	};
+	Ok(axes
+		.axis
+		.iter()
+		.map(|a| names.get_debug_name(a.axis_name_id))
+		.collect())
+}
+
+/// Runs `f`, the TTX dump of an otData table, with the axis names of the table
+/// available to [`xml_stat_axis_index`] if it is `STAT`.
+///
+/// fontTools takes the names from the font's `STAT` (`font.get("STAT")`), which
+/// is the table being dumped when it is the font's: a `STAT` dumped with a font
+/// that has none gets no names.
+pub(crate) fn with_stat_axis_names<T: std::any::Any, R>(
+	table: &T,
+	font: &mut Font,
+	f: impl FnOnce(&mut Font) -> Result<R>,
+) -> Result<R> {
+	let Some(stat) = (table as &dyn std::any::Any).downcast_ref::<crate::generated::ot::STAT>()
+	else {
+		return f(font);
+	};
+	let names = if font.contains(<crate::tables::otl::Stat as crate::table::TableType>::TAG) {
+		stat_axis_names(stat, font)?
+	} else {
+		Vec::new()
+	};
+	let saved = font.stat_axis_names.replace(names);
+	let result = f(font);
+	font.stat_axis_names = saved;
+	result
+}
+
 /// `STATFlags.xmlWrite`.
 pub fn xml_stat_flags(
 	xw: &mut XmlWriter,

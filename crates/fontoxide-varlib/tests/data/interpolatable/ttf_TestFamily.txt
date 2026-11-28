@@ -60,3 +60,11 @@ Glyph uni0061 was not compatible:
 === --ignore-missing
 --- return
 None
+=== --show-graph
+[0] TestFamily-Master0
+└── [1] TestFamily-Master1
+    └── [2] TestFamily-Master2
+        └── [3] TestFamily-Master3
+            └── [4] TestFamily-Master4
+--- return
+None

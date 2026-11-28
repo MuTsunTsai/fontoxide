@@ -1,11 +1,11 @@
 # Compatibility with fontTools
 
-This version of fontoxide tracks **fontTools 4.68.0** (`fontoxide::FONTTOOLS_VERSION`).
+This version of fontoxide tracks **fontTools 4.69.1** (`fontoxide::FONTTOOLS_VERSION`).
 
 ## What "byte-for-byte compatible" means
 
 Given the same input and the same options, fontoxide produces the same output as
-fontTools 4.68.0 on CPython with all its optional dependencies installed
+fontTools 4.69.1 on CPython with all its optional dependencies installed
 (`pip install fonttools[all]`): the same binary font, the same TTX, and the same text
 output from the command lines. That includes fontTools' own choices that no
 specification dictates, such as table formats, subtable sharing, the order of tables and
@@ -28,7 +28,7 @@ that Python package (for example, WOFF 2.0 fails with an `ImportError`).
   suite with its porting status: of 3,784 tests, 3,608 are ported, 176 are not
   applicable, and none are pending. The ported tests use fontTools' own test data and
   expected output (TTX files, feature files, UFOs, …) unchanged.
-- **Differential testing.** `cargo xtask parity` runs fontTools 4.68.0 and fontoxide on
+- **Differential testing.** `cargo xtask parity` runs fontTools 4.69.1 and fontoxide on
   a corpus of fonts (fontTools' test fonts, system fonts, variable, color, CJK, CFF and
   CFF2, AAT and Graphite fonts, collections, fonts with more than 65,536 glyphs, …) and
   compares the output byte for byte: TTX dumps, binary round trips, compiling from TTX,
@@ -98,16 +98,18 @@ functions): fontTools itself gives results that differ in the last digits betwee
 and Linux, and some algorithms (such as qu2cu's curve fitting) amplify that. fontoxide
 follows CPython's floating-point semantics, and matches fontTools on the same platform.
 
+`varLib.avar.reverse` and `roundtrip` solve for locations with a port of SciPy's
+`least_squares`. SciPy does its linear algebra with LAPACK and BLAS, whose rounding depends
+on how they were built, so the full-precision coordinates agree with fontTools only to
+within the solver's tolerance (observed: at most one unit in the last place); the F2Dot14
+values that the command lines print are the same. The reachability witnesses come from the
+same solver.
+
 ### Fixed order instead of Python's hash order
 
 Where fontTools iterates over a Python `set`, its output can change from one run to the
 next (it depends on `PYTHONHASHSEED`). fontoxide uses a fixed order instead:
 
-- **subset**: the `COLR` v0 layer records of fonts that have both v0 and v1 glyphs follow
-  the glyph order (fontTools' behavior since
-  [fonttools#4402](https://github.com/fonttools/fonttools/pull/4402), merged after 4.68.0);
-  the default value of `bsln` and `prop` lookups, when several values are equally common,
-  is the first one in glyph order.
 - **feaLib**: language systems are kept sorted; in `LigatureCaretByPos`, an integer comes
   before a variable value with the same default.
 - **designspaceLib**: `get_stat_names` lists languages in order of first appearance.
@@ -117,7 +119,7 @@ next (it depends on `PYTHONHASHSEED`). fontoxide uses a fixed order instead:
 - **varLib.interpolatable**: `test_gen` without a list of glyphs checks them in sorted
   order.
 - **mtiLib** without `--font`: glyph IDs are assigned in order of first reference.
-  (fontTools 4.68.0 cannot run without `--font` at all.)
+  (fontTools 4.69.1 cannot run without `--font` at all.)
 - **qu2cu** `-v`: the keys of the statistics are sorted.
 - Error messages that list the members of a set (in featureVars and reorderGlyphs, for
   example) list them sorted.
@@ -137,7 +139,12 @@ read, not when the font is compiled. This includes:
 - values that overflow after `scaleUpem` fail while scaling, and a units-per-em value
   outside 0–65535 fails before scaling;
 - `maxp` values that overflow fail when `maxp` is recalculated;
-- featureVars lookup, feature and axis indices above 65535.
+- featureVars lookup, feature and axis indices above 65535;
+- `unknown_<n>` charstring operator names in TTX with digits that are not ASCII.
+
+The WOFF and WOFF 2.0 decompression limits of `fontTools.ttLib.sfnt` (its `WOFF_MAX_*`
+module variables) are the fields of `fontoxide_ttlib::sfnt::WoffLimits`, set through
+`ReadOptions::woff_limits`, with the same defaults, checks and messages.
 
 fontoxide also parses some data eagerly where fontTools parses it lazily: the whole of
 `CFF ` and `CFF2` tables, `CFF2` INDEX items in `VARC` and `COLR` clip boxes. Corrupt data
@@ -175,6 +182,9 @@ of memory. fontoxide bounds them:
 
 **ttLib**
 
+- `GlyphSet` does not recalculate the bounds of a composite glyph at a location: its side
+  bearings are those of fontTools with `recalcBounds=False` (fontTools' default recalculates
+  them).
 - TTX for `hmtx`/`vmtx` with non-integer `<mtx>` values is rejected; fontTools rounds them
   when compiling.
 - `avar` version 2 without `VarIdxMap` or `VarStore` in TTX, and empty `CFF2` INDEX lists
@@ -241,13 +251,12 @@ of memory. fontoxide bounds them:
 - A cycle of `PaintColrGlyph` or `PaintColrLayers` no longer makes glyph closure loop
   forever: `PaintColrGlyph` cycles subset normally, and layer cycles end with a
   `RecursionError`.
-- A `Device` table that points to a missing delta set is mapped to "no variation" (fontTools
-  4.68.0 fails with a `KeyError`; fixed upstream in
-  [fonttools#4396](https://github.com/fonttools/fonttools/pull/4396), merged after
-  4.68.0). This affects fonts such as Segoe UI Variable.
 
 **varLib**
 
+- interpolatable: `-j`/`--jobs` runs batches on threads instead of processes; the report
+  is the same as with one process. Master names are computed when the fonts are loaded
+  rather than lazily.
 - instancer: there is no lazy loading; `specializeCommands(generalizeFirst=False)` with
   nested blend lists left over is an error; glyphs imported from TTX without bounding box
   attributes use 0 for the phantom points instead of recomputing them.
@@ -366,7 +375,7 @@ of memory. fontoxide bounds them:
 
 ## fontTools bugs that fontoxide reproduces
 
-To stay byte-for-byte compatible, fontoxide does what fontTools 4.68.0 does, bugs
+To stay byte-for-byte compatible, fontoxide does what fontTools 4.69.1 does, bugs
 included, unless the bug is a crash or a hang. These are the ones you might notice. In the
 source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
 
@@ -389,9 +398,6 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
 - An empty `loca` cannot be compiled on its own. (B13)
 - A simple glyph without `<instructions>` in TTX cannot be compiled; add an empty
   `<instructions/>`. (B14)
-- An unknown operator in a CFF or Type 1 charstring silently ends the charstring. Fixed
-  upstream in [fonttools#4410](https://github.com/fonttools/fonttools/pull/4410), merged after
-  4.68.0: unknown operators are now ignored and the stack cleared, as CFF2 requires. (B15)
 - A CID-keyed font whose last glyph has CID 0 can get a charset without its last range.
   (B16)
 - With the HarfBuzz repacker, `Coverage` tables of `AlternateSubst` and `LigatureSubst`
@@ -404,43 +410,10 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
   `KeyError: 'maxp'`. (B27)
 - An invalid `VDMX` group raises an `AttributeError` instead of an `AssertionError`.
   (B41)
-- `scaleUpem` by a factor of 2 or 0.5 makes COLRv1 fonts impossible to save (a
-  `PaintScaleUniform` of 2.0). Fixed upstream in
-  [fonttools#4405](https://github.com/fonttools/fonttools/pull/4405), merged after 4.68.0.
-  (B44)
-- `reorderGlyphs` on a CFF2 font renames the charstrings by position instead of moving
-  them, so glyphs get the wrong outlines; on CID-keyed fonts, `FDSelect` is not
-  reordered. Fixed upstream in
-  [fonttools#4411](https://github.com/fonttools/fonttools/pull/4411) and
-  [fonttools#4416](https://github.com/fonttools/fonttools/pull/4416), merged after 4.68.0.
-  (B46, B47)
-- Converting a freshly loaded CFF font to CFF2 (`cffLib.CFFToCFF2`) fails with "CFF2
-  CharStrings must form a glyph-order prefix" for many fonts, a regression in 4.68.0. Fixed
-  upstream in [fonttools#4404](https://github.com/fonttools/fonttools/pull/4404), merged after
-  4.68.0. (B51)
-- Converting CFF2 to CFF fails with a `TypeError` for fonts with an `FDSelect`, in the
-  instancer's `downgrade_cff2` and in `cffLib.CFF2ToCFF`, a regression in 4.68.0; fixed
-  upstream in [fonttools#4401](https://github.com/fonttools/fonttools/pull/4401), merged
-  after 4.68.0. Calling `convert_cff2_to_cff` directly works. (B26)
 - `ttx -g` does not replace `"` and NUL in glyph file names. (B66)
 - Graphite: `Feat` 1.0 settings are read from the wrong offset; `Glat` 2.0 does not
   round-trip; `Silf` before 3.0 with pseudo glyphs cannot be read; opcode 67 cannot be
   disassembled. (B68–B71)
-- `ttLib --optimize-font-speed` with only font collections as input fails with an
-  `UnboundLocalError`. Fixed upstream in
-  [fonttools#4420](https://github.com/fonttools/fonttools/pull/4420), merged after 4.68.0.
-  (B76)
-
-**subset**
-
-- `EBDT`/`CBDT` glyphs of format 8 or 9 keep their old component glyph IDs, and the
-  components are not added to the closure. `CBDT` is kept by default, so default options
-  can trigger this. Reported upstream in
-  [fonttools#4413](https://github.com/fonttools/fonttools/issues/4413) and fixed in
-  [fonttools#4453](https://github.com/fonttools/fonttools/pull/4453), merged after 4.68.0. (B22)
-- `--recalc-max-context` fails on fonts with `OS/2` version 0 or 1. Fixed upstream in
-  [fonttools#4417](https://github.com/fonttools/fonttools/pull/4417), merged after 4.68.0.
-  (B23)
 
 **varLib**
 
@@ -453,19 +426,8 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
 - CFF2 masters with different hint masks build without the "Hintmask values cannot
   differ" error; the default master's masks are used. Reported upstream in
   [fonttools#4415](https://github.com/fonttools/fonttools/issues/4415) and fixed in
-  [fonttools#4466](https://github.com/fonttools/fonttools/pull/4466), merged after 4.68.0: the
+  [fonttools#4466](https://github.com/fonttools/fonttools/pull/4466), merged after 4.69.1: the
   build now fails. (B49)
-- `varLib.avarPlanner` (the old name of `varLib.avar.plan`) exits with status 0 on
-  failure. Fixed upstream in
-  [fonttools#4428](https://github.com/fonttools/fonttools/pull/4428), merged after 4.68.0.
-  (B75)
-
-**fontBuilder**
-
-- `setup_avar_with_mappings` only accepts mappings keyed by axis index (`"0"`, `"1"`, …);
-  axis names fail with a `KeyError`. Fixed upstream in
-  [fonttools#4426](https://github.com/fonttools/fonttools/pull/4426), merged after 4.68.0.
-  (B50)
 
 **designspaceLib**
 
@@ -513,27 +475,11 @@ source they are marked `UPSTREAM-BUG(Bn)`, with the number in parentheses below.
 
 **cu2qu, psLib, t1Lib, tfmLib, svgLib**
 
-- `fonttools cu2qu` reports every glyph as modified and rewrites it, turning integer
-  coordinates into floats. Fixed upstream in
-  [fonttools#4419](https://github.com/fonttools/fonttools/pull/4419), merged after 4.68.0.
-  (B61)
 - psLib's `store` also defines the name in the current dictionary. (B62)
 - Compiling a Type 1 charstring with float operands raises a `TypeError` instead of the
   intended message. (B63)
 - tfmLib: more than 256 extensible characters raise a `NameError`. (B65)
 - svgLib: an arc with radius 0 draws nothing (the SVG specification draws a line). (B67)
-
-**diff**
-
-- `--color auto` (the default) always writes colors, even when the output is not a
-  terminal. (B72)
-- With `-t`, if all the given tables are identical in binary, all tables are dumped and
-  compared. (B73)
-- Errors while comparing binaries (such as a collection without `--y1`) are not caught:
-  exit status 1 instead of a `[*] ERROR` line and status 2. (B74)
-
-All three are fixed upstream in
-[fonttools#4421](https://github.com/fonttools/fonttools/pull/4421), merged after 4.68.0.
 
 A few other reproduced bugs only affect the wording of error messages.
 
@@ -543,11 +489,8 @@ Where fontTools crashes or hangs, fontoxide does the sensible thing instead:
 
 - `scaleUpem` skips `kern` subtables of unknown formats and glyph components positioned
   by points (fontTools: `AttributeError`). (B45)
-- `reorderGlyphs` skips null coverages, as in `MATH` tables built without extended
-  shapes or horizontal variants (fontTools: `AttributeError`). (B48)
 - `save_xml` without the version and with split output still writes the version
   (fontTools: `UnboundLocalError`). (B52)
-- mtiLib: a mixed-case `Subtable End` is an error (fontTools loops forever). (B59)
 - mtiLib without `--font` works (fontTools: `AttributeError` from its `MockFont`). (B83)
 - featureVars on fonts with `OS/2` version 0 or 1 works (fontTools: `AttributeError` on
   `usMaxContext`, after `GSUB` was already changed). (B79)
@@ -560,32 +503,33 @@ Where fontTools crashes or hangs, fontoxide does the sensible thing instead:
 
 ### Fixed upstream
 
-fontoxide follows fontTools releases. These fixes were contributed upstream after 4.68.0;
-fontoxide will follow them when it moves to the fontTools release that contains them.
+fontoxide follows fontTools releases. These fixes were contributed upstream; fontoxide
+follows the ones released in fontTools 4.69.0 since version 0.2, and will follow the
+others when it moves to the fontTools release that contains them.
 
-| Pull request | Status | fontoxide 0.1 |
+| Pull request | Status | fontoxide 0.2 |
 |---|---|---|
-| [fonttools#4396](https://github.com/fonttools/fonttools/pull/4396): subsetting `Device` tables that point to missing delta sets | merged | already behaves as fixed |
-| [fonttools#4401](https://github.com/fonttools/fonttools/pull/4401): CFF2 to CFF with `FDSelect` | merged | reproduces the bug (B26) |
-| [fonttools#4402](https://github.com/fonttools/fonttools/pull/4402): order of `COLR` v0 layers when subsetting | merged | already behaves as fixed |
-| [fonttools#4404](https://github.com/fonttools/fonttools/pull/4404): CFF to CFF2 on a freshly loaded font | merged | reproduces the bug (B51) |
-| [fonttools#4405](https://github.com/fonttools/fonttools/pull/4405): `scaleUpem` of COLRv1 by 2 or 0.5 | merged | reproduces the bug (B44) |
-| [fonttools#4410](https://github.com/fonttools/fonttools/pull/4410): unknown charstring operators are ignored instead of truncating the charstring | merged | reproduces the bug (B15) |
-| [fonttools#4411](https://github.com/fonttools/fonttools/pull/4411): `reorderGlyphs` on CFF2 fonts | merged | reproduces the bug (B46) |
-| [fonttools#4412](https://github.com/fonttools/fonttools/pull/4412): `reorderGlyphs` with null coverages | merged | already behaves as fixed |
-| [fonttools#4417](https://github.com/fonttools/fonttools/pull/4417): `--recalc-max-context` with `OS/2` versions 0 and 1 | merged | reproduces the bug (B23) |
-| [fonttools#4418](https://github.com/fonttools/fonttools/pull/4418): default value of `bsln` and `prop` when subsetting | merged | already behaves as fixed (B20) |
-| [fonttools#4419](https://github.com/fonttools/fonttools/pull/4419): cu2qu reporting unchanged glyphs as modified | merged | reproduces the bug (B61) |
-| [fonttools#4420](https://github.com/fonttools/fonttools/pull/4420): `ttLib --optimize-font-speed` on collections | merged | reproduces the bug (B76) |
-| [fonttools#4421](https://github.com/fonttools/fonttools/pull/4421): `fonttools diff` color, `-t` and error handling | merged | reproduces the bugs (B72–B74) |
-| [fonttools#4426](https://github.com/fonttools/fonttools/pull/4426): `setupAvar` mappings keyed by axis name | merged | reproduces the bug (B50) |
+| [fonttools#4396](https://github.com/fonttools/fonttools/pull/4396): subsetting `Device` tables that point to missing delta sets | released in 4.69.0 | follows the fix |
+| [fonttools#4401](https://github.com/fonttools/fonttools/pull/4401): CFF2 to CFF with `FDSelect` | released in 4.69.0 | follows the fix |
+| [fonttools#4402](https://github.com/fonttools/fonttools/pull/4402): order of `COLR` v0 layers when subsetting | released in 4.69.0 | follows the fix |
+| [fonttools#4404](https://github.com/fonttools/fonttools/pull/4404): CFF to CFF2 on a freshly loaded font | released in 4.69.0 | follows the fix |
+| [fonttools#4405](https://github.com/fonttools/fonttools/pull/4405): `scaleUpem` of COLRv1 by 2 or 0.5 | released in 4.69.0 | follows the fix |
+| [fonttools#4410](https://github.com/fonttools/fonttools/pull/4410): unknown charstring operators are ignored instead of truncating the charstring | released in 4.69.0 | follows the fix |
+| [fonttools#4411](https://github.com/fonttools/fonttools/pull/4411): `reorderGlyphs` on CFF2 fonts | released in 4.69.0 | follows the fix |
+| [fonttools#4412](https://github.com/fonttools/fonttools/pull/4412): `reorderGlyphs` with null coverages | released in 4.69.0 | follows the fix |
+| [fonttools#4417](https://github.com/fonttools/fonttools/pull/4417): `--recalc-max-context` with `OS/2` versions 0 and 1 | released in 4.69.0 | follows the fix |
+| [fonttools#4418](https://github.com/fonttools/fonttools/pull/4418): default value of `bsln` and `prop` when subsetting | released in 4.69.0 | follows the fix |
+| [fonttools#4419](https://github.com/fonttools/fonttools/pull/4419): cu2qu reporting unchanged glyphs as modified | released in 4.69.0 | follows the fix |
+| [fonttools#4420](https://github.com/fonttools/fonttools/pull/4420): `ttLib --optimize-font-speed` on collections | released in 4.69.0 | follows the fix |
+| [fonttools#4421](https://github.com/fonttools/fonttools/pull/4421): `fonttools diff` color, `-t` and error handling | released in 4.69.0 | follows the fix |
+| [fonttools#4426](https://github.com/fonttools/fonttools/pull/4426): `setupAvar` mappings keyed by axis name | released in 4.69.0 | follows the fix |
 | [fonttools#4427](https://github.com/fonttools/fonttools/pull/4427): `saveXML` without the version and with split tables | open | does not fail, but still writes the version (B52) |
-| [fonttools#4428](https://github.com/fonttools/fonttools/pull/4428): exit status of `varLib.avarPlanner` | merged | reproduces the bug (B75) |
-| [fonttools#4429](https://github.com/fonttools/fonttools/pull/4429): mtiLib `subtable end` lines in any case | merged | reports an error instead of hanging (B59) |
+| [fonttools#4428](https://github.com/fonttools/fonttools/pull/4428): exit status of `varLib.avarPlanner` | released in 4.69.0 | follows the fix |
+| [fonttools#4429](https://github.com/fonttools/fonttools/pull/4429): mtiLib `subtable end` lines in any case | released in 4.69.0 | follows the fix |
 | [fonttools#4430](https://github.com/fonttools/fonttools/pull/4430): svgLib arcs with a zero radius | open | reproduces the bug (B67) |
 
 ## Reporting a difference
 
-If fontoxide's output differs from fontTools 4.68.0 in a way not listed here, please
+If fontoxide's output differs from fontTools 4.69.1 in a way not listed here, please
 [open an issue](https://github.com/MuTsunTsai/fontoxide/issues) with the input file, the
 fontTools command or code, and the fontoxide equivalent.

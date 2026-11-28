@@ -187,13 +187,35 @@ fn test_ttLib_open_save_beyond64k_ttfont_optimize_font_speed() -> TestResult {
 	Ok(())
 }
 
-/// With `--optimize-font-speed` and no font outside a collection, fontTools
-/// fails: the tables to decompile come from an unbound `font`.
+/// The fonts of the collection are saved with
+/// [`Font::optimize_font_speed`] and their `glyf` decompiled: the output is the
+/// same as a collection saved that way (fontTools checks the fonts when they are
+/// saved).
 #[test]
-fn optimize_font_speed_with_only_collections() -> TestResult {
-	let tmp = TempDir::new("optimize_font_speed_with_only_collections")?;
+fn test_ttLib_open_save_ttcollection_optimize_font_speed() -> TestResult {
+	let tmp = TempDir::new("open_save_ttcollection_optimize_font_speed")?;
 	let path = ttcollection_path(&tmp)?;
-	let error = main(&["--optimize-font-speed", &path]).unwrap_err();
-	assert!(error.to_string().contains("UnboundLocalError"), "{error}");
+	let output = tmp.join("TestTTF.ttc");
+
+	assert_eq!(main(&["--optimize-font-speed", "-o", &output, &path])?, 0);
+
+	let mut expected = read_collection(&path)?;
+	for font in &mut expected.fonts {
+		font.optimize_font_speed = true;
+		assert!(font.load(Tag::new(b"glyf"))?);
+	}
+	let saved = std::fs::read(&output)?;
+	assert!(saved == expected.write(true)?);
+	// Without the option, the outlines are packed for size: smaller.
+	let plain = tmp.join("plain.ttc");
+	assert_eq!(main(&["-o", &plain, &path])?, 0);
+	assert!(std::fs::metadata(&plain)?.len() < saved.len() as u64);
+
+	let mut coll = read_collection(&output)?;
+	assert_eq!(coll.fonts.len(), 2);
+	assert_eq!(
+		glyph_order(&mut coll.fonts[0])?,
+		glyph_order(&mut read_collection(&path)?.fonts[0])?
+	);
 	Ok(())
 }

@@ -1,0 +1,61 @@
+=== 
+Glyph A was not compatible:
+  Masters: 'wght=0.75', 'wdth=0.5 wght=0.5':
+    Contour 0 interpolation is underweight: 'wght=0.75', 'wdth=0.5 wght=0.5'
+  Masters: 'wght=0.75', 'wdth=1.0 wght=0.75':
+    Contour 0 start point differs: 0 in 'wght=0.75', 3 in 'wdth=1.0 wght=0.75'; reversed: False
+--- return
+{"A": [{"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}]}
+=== --json
+{"A": [{"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}]}
+--- return
+{"A": [{"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}]}
+=== --show-all
+Glyph A was not compatible:
+  Masters: '', 'wght=0.75':
+    Showing '' and 'wght=0.75'
+  Masters: 'wght=0.75', 'wdth=0.5 wght=0.5':
+    Contour 0 interpolation is underweight: 'wght=0.75', 'wdth=0.5 wght=0.5'
+    Showing 'wght=0.75' and 'wdth=0.5 wght=0.5'
+  Masters: 'wght=0.75', 'wdth=1.0 wght=0.75':
+    Contour 0 start point differs: 0 in 'wght=0.75', 3 in 'wdth=1.0 wght=0.75'; reversed: False
+    Showing 'wght=0.75' and 'wdth=1.0 wght=0.75'
+--- return
+{"A": [{"type": "nothing", "master_1": "''", "master_2": "'wght=0.75'", "master_1_idx": 0, "master_2_idx": 1}, {"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3}]}
+=== --show-all	--json
+{"A": [{"type": "nothing", "master_1": "''", "master_2": "'wght=0.75'", "master_1_idx": 0, "master_2_idx": 1}, {"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3}]}
+--- return
+{"A": [{"type": "nothing", "master_1": "''", "master_2": "'wght=0.75'", "master_1_idx": 0, "master_2_idx": 1}, {"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3}]}
+=== --ignore-missing
+Glyph A was not compatible:
+  Masters: 'wght=0.75', 'wdth=0.5 wght=0.5':
+    Contour 0 interpolation is underweight: 'wght=0.75', 'wdth=0.5 wght=0.5'
+  Masters: 'wght=0.75', 'wdth=1.0 wght=0.75':
+    Contour 0 start point differs: 0 in 'wght=0.75', 3 in 'wdth=1.0 wght=0.75'; reversed: False
+--- return
+{"A": [{"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}]}
+=== --show-graph
+[0] '' (normalized: default)
+└── [1] 'wght=0.75' (normalized: wght=0.75)
+    ├── [2] 'wdth=0.5 wght=0.5' (normalized: wdth=0.5 wght=0.5)
+    └── [3] 'wdth=1.0 wght=0.75' (normalized: wdth=1.0 wght=0.75)
+--- return
+None
+=== --jobs	3	--show-all	--json
+{"A": [{"type": "nothing", "master_1": "''", "master_2": "'wght=0.75'", "master_1_idx": 0, "master_2_idx": 1}, {"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3}]}
+--- return
+{"A": [{"type": "nothing", "master_1": "''", "master_2": "'wght=0.75'", "master_1_idx": 0, "master_2_idx": 1}, {"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}, {"type": "nothing", "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3}]}
+=== -j	2
+Glyph A was not compatible:
+  Masters: 'wght=0.75', 'wdth=0.5 wght=0.5':
+    Contour 0 interpolation is underweight: 'wght=0.75', 'wdth=0.5 wght=0.5'
+  Masters: 'wght=0.75', 'wdth=1.0 wght=0.75':
+    Contour 0 start point differs: 0 in 'wght=0.75', 3 in 'wdth=1.0 wght=0.75'; reversed: False
+--- return
+{"A": [{"type": "underweight", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=0.5 wght=0.5'", "master_1_idx": 1, "master_2_idx": 2, "tolerance": 0.7827117948638838, "actual_midpoint": true}, {"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 3, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}]}
+=== --name	''	--name	'wght=0.75'	--name	'wdth=1.0 wght=0.75'
+Glyph A was not compatible:
+  Masters: 'wght=0.75', 'wdth=1.0 wght=0.75':
+    Contour 0 start point differs: 0 in 'wght=0.75', 3 in 'wdth=1.0 wght=0.75'; reversed: False
+--- return
+{"A": [{"type": "wrong_start_point", "contour": 0, "master_1": "'wght=0.75'", "master_2": "'wdth=1.0 wght=0.75'", "master_1_idx": 1, "master_2_idx": 2, "value_1": 0, "value_2": 3, "reversed": false, "tolerance": 0.04166666666666666}]}

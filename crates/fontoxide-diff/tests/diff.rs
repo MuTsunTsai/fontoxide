@@ -1,4 +1,4 @@
-//! `fontTools.diff`, which fontTools has no tests for: differential tests of
+//! `fontTools.diff` (fontTools' own tests are in `diff_test.rs`): differential tests of
 //! its command line on fonts of fontTools' tests, against the fixtures of
 //! `tools/reference/diff_fixtures.py` (what it writes to standard output and
 //! standard error, and its exit code).
@@ -133,6 +133,7 @@ cases! {
 	ttf_otf_same_included: [TTF, OTF, "--color", "never", "-t", "OS/2", "post"];
 	ttf_same: [TTF, TTF, "--color", "never"];
 	ttf_same_summary: [TTF, TTF, "-l"];
+	ttf_same_included: [TTF, TTF, "-t", "head", "post"];
 	ttf_same_always: [TTF, TTF, "--color", "never", "-a", "-t", "head"];
 	ttf_same_negative_context: [TTF, TTF, "--color", "never", "-U", "-1"];
 	ttc_fonts: [TTC, TTC, "--color", "never", "--y1", "0", "--y2", "1"];

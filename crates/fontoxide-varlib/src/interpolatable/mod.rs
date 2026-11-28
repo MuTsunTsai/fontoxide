@@ -7,16 +7,18 @@
 //! | [`helpers`]               | `fontTools.varLib.interpolatableHelpers`           |
 //! | [`test_contour_order()`]  | `fontTools.varLib.interpolatableTestContourOrder`  |
 //! | [`test_starting_point()`] | `fontTools.varLib.interpolatableTestStartingPoint` |
-//! | [`scipy`]                 | the SciPy routines fontTools uses                  |
+//! | [`scipy`]                 | the SciPy routine fontTools uses                   |
 //!
 //! fontTools uses SciPy, when installed, for the minimum-cost matching of
-//! contours and for ordering the masters; the `interpolatable` extra of
-//! fontTools installs it. Like the rest of fontoxide, this module matches
-//! fontTools with all its extras: both SciPy routines are ported exactly (see
-//! [`scipy`]), and the fallbacks fontTools takes without SciPy are not.
+//! contours; the `interpolatable` extra of fontTools installs it. Like the
+//! rest of fontoxide, this module matches fontTools with all its extras: the
+//! SciPy routine is ported exactly (see [`scipy`]), and the fallback fontTools
+//! takes without SciPy is not.
 //!
 //! The PDF, PostScript and HTML reports (`interpolatablePlot`, which needs
-//! cairo) are not ported; the text and JSON reports are.
+//! cairo) are not ported; the text and JSON reports, and the master tree of
+//! `--show-graph`, are. fontTools' worker processes (`--jobs`) are threads
+//! here, with the same report.
 
 mod cli;
 pub mod helpers;
@@ -24,22 +26,26 @@ pub mod scipy;
 mod test_contour_order;
 mod test_starting_point;
 
-use std::collections::BTreeSet;
+use std::collections::hash_map::Entry;
+use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
 
 use fontoxide_misc::complex::Complex;
 use fontoxide_misc::py;
+use fontoxide_pens::area_pen::AreaPen;
 use fontoxide_pens::point_pen::SegmentToPointPen;
-use fontoxide_pens::recording_pen::{PenOp, RecordingPen, lerp_recordings};
+use fontoxide_pens::recording_pen::{
+	DecomposingRecordingPen, PenOp, RecordingPen, lerp_recordings, replay_recording,
+};
 use fontoxide_pens::statistics_pen::{Statistics, StatisticsControlPen, StatisticsPen};
 use fontoxide_pens::{Pen, Point};
 use indexmap::IndexMap;
 
-pub use cli::{main, run};
+pub use cli::{main, print_master_tree, run};
 pub use helpers::{
-	ContourVector, Isomorphism, Location, PerContourOrComponentPen, SimpleRecordingPointPen,
-	add_isomorphisms, contour_vector_from_stats, find_parents_and_order, matching_for_vectors,
-	sort_problems,
+	ContourVector, Isomorphism, Location, LocationLabeler, PerContourOrComponentPen,
+	SimpleRecordingPointPen, add_isomorphisms, contour_vector_from_stats, find_parents_and_order,
+	matching_for_vectors, sort_problems,
 };
 pub use test_contour_order::test_contour_order;
 pub use test_starting_point::test_starting_point;
@@ -247,6 +253,9 @@ pub enum Problem {
 		value: usize,
 		/// `tolerance`.
 		tolerance: f64,
+		/// `actual_midpoint`: the kink was confirmed at the actual midpoint
+		/// of the masters (the key is only present when true).
+		actual_midpoint: bool,
 	},
 	/// `underweight`: the contour is thinner halfway.
 	Underweight {
@@ -256,6 +265,9 @@ pub enum Problem {
 		masters: MasterPair,
 		/// `tolerance`.
 		tolerance: f64,
+		/// `actual_midpoint`: the contour was confirmed to be thinner at the
+		/// actual midpoint of the masters (the key is only present when true).
+		actual_midpoint: bool,
 	},
 	/// `overweight`: the contour is thicker halfway (never reported).
 	Overweight {
@@ -471,18 +483,32 @@ impl Problem {
 				masters: m,
 				value,
 				tolerance,
+				actual_midpoint,
 			} => {
 				int(&mut out, &mut key, "contour", *contour);
 				masters(&mut out, &mut key, m);
 				int(&mut out, &mut key, "value", *value);
 				float(&mut out, &mut key, "tolerance", *tolerance);
+				if *actual_midpoint {
+					key(&mut out, "actual_midpoint");
+					out.push_str("true");
+				}
 			}
 			Problem::Underweight {
 				contour,
 				masters: m,
 				tolerance,
+				actual_midpoint,
+			} => {
+				int(&mut out, &mut key, "contour", *contour);
+				masters(&mut out, &mut key, m);
+				float(&mut out, &mut key, "tolerance", *tolerance);
+				if *actual_midpoint {
+					key(&mut out, "actual_midpoint");
+					out.push_str("true");
+				}
 			}
-			| Problem::Overweight {
+			Problem::Overweight {
 				contour,
 				masters: m,
 				tolerance,
@@ -590,16 +616,117 @@ impl InterpolatableGlyphSet for fontoxide_ufolib::GlyphSet {
 	}
 }
 
-/// Whether an error is fontTools' `OpenContourError`.
-fn is_open_contour_error(e: &fontoxide_pens::Error) -> bool {
-	e.to_string().ends_with("not defined on open contours.")
+/// Whether an error is one of those `_contour_area` and `Glyph._populate`
+/// catch: `ValueError` or `NotImplementedError` (`OpenContourError` among
+/// them).
+fn is_value_or_not_implemented_error(e: &fontoxide_pens::Error) -> bool {
+	match e {
+		fontoxide_pens::Error::Usage(m) | fontoxide_pens::Error::Pen(m) => {
+			m.starts_with("ValueError")
+				|| m.starts_with("NotImplementedError")
+				|| m.ends_with("not defined on open contours.")
+		}
+		_ => false,
+	}
+}
+
+/// `_record_glyph(glyph, glyphset)`: the recording of each contour or
+/// component of a glyph, or `None` if the glyph is missing.
+fn record_glyph(
+	glyph_set: &dyn InterpolatableGlyphSet,
+	glyph_name: &str,
+) -> Result<Option<Vec<RecordingPen>>> {
+	let mut pen = PerContourOrComponentPen::default();
+	if !glyph_set.draw_outline(glyph_name, &mut pen)? {
+		return Ok(None);
+	}
+	Ok(Some(pen.into_value()))
+}
+
+/// `_contour_area(recording, glyphset)`: the signed area of a recording, or
+/// `None` if it cannot be computed (an open contour, say).
+fn contour_area(
+	recording: &[PenOp],
+	glyph_set: Option<&dyn fontoxide_pens::GlyphSet>,
+) -> fontoxide_pens::Result<Option<f64>> {
+	let mut pen = AreaPen::new_area(glyph_set);
+	match replay_recording(recording, &mut pen) {
+		Ok(()) => Ok(Some(pen.value())),
+		Err(e) if is_value_or_not_implemented_error(&e) => Ok(None),
+		Err(e) => Err(e),
+	}
+}
+
+/// `_contour_isomorphisms(points)`: the possible starting points of a
+/// contour: all its rotations, then all its mirrored rotations.
+fn contour_isomorphisms(points: &[(Point, bool)]) -> Vec<Isomorphism> {
+	let mut isomorphisms = Vec::new();
+	add_isomorphisms(points, &mut isomorphisms, false);
+	add_isomorphisms(points, &mut isomorphisms, true);
+	isomorphisms
+}
+
+/// `_underweight_tolerance(area0, area1, mid_area, tolerance)`.
+fn underweight_tolerance(area0: f64, area1: f64, mid_area: f64, tolerance: f64) -> f64 {
+	if area0 * area1 <= 0.0 {
+		return 1.0;
+	}
+	let expected = (area0.abs() * area1.abs()).sqrt();
+	// Preserve the endpoints' winding: a reversed midpoint has crossed zero
+	// area, even if its absolute area has grown again.
+	let mid_area = 1.0f64.copysign(area0) * mid_area;
+	log::debug!(
+		"underweight: midpoint area {}; threshold {}, endpoint areas {}, {}",
+		py::format_g(mid_area, 6),
+		py::format_g(expected * tolerance, 6),
+		py::format_g(area0, 6),
+		py::format_g(area1, 6),
+	);
+	if expected * tolerance <= mid_area + 1e-5 {
+		return 1.0;
+	}
+	// `max(0, mid_area / expected)`: the first of equal values.
+	let ratio = mid_area / expected;
+	if ratio > 0.0 { ratio } else { 0.0 }
+}
+
+/// `_kink_tolerance(d0, d1, tolerance, kinkiness, upem)`.
+fn kink_tolerance(d0: Complex, d1: Complex, tolerance: f64, kinkiness: f64, upem: f64) -> f64 {
+	if kinkiness == 0.0 {
+		return 1.0;
+	}
+	let t = 0.1;
+	let (length0, length1) = (d0.abs(), d1.abs());
+	let arc_len = (d0 + d1).abs();
+	if length0 == 0.0 || length1 == 0.0 || arc_len == 0.0 {
+		return 1.0;
+	}
+	let cross = d0.re * d1.im - d0.im * d1.re;
+	let sin_mid = cross / (length0 * length1);
+	if sin_mid.abs() * tolerance * kinkiness <= t {
+		return 1.0;
+	}
+	let deviation = cross.abs() / arc_len;
+	let deviation_threshold = upem * DEFAULT_KINKINESS_LENGTH * DEFAULT_KINKINESS / kinkiness;
+	if deviation < deviation_threshold || deviation / arc_len > t {
+		return 1.0;
+	}
+	log::debug!(
+		"kink: deviation {}; deviation_ratio {}; sin_mid {}",
+		py::format_g(deviation, 6),
+		py::format_g(deviation / arc_len, 6),
+		py::format_g(sin_mid, 6),
+	);
+	t / (sin_mid.abs() * kinkiness)
 }
 
 /// A glyph of a master, analysed (`Glyph`).
 ///
 /// Each contour or component is recorded separately; the lists have an entry
 /// per contour or component, `None` where it does not apply (`_fill_in`): the
-/// statistics of open contours, and the points of components.
+/// areas and statistics of open contours, and the points of components.
+/// fontTools computes the statistics and the isomorphisms lazily
+/// (`LazyList`); they are computed here when the glyph is analysed.
 #[derive(Debug, Clone, Default)]
 pub struct Glyph {
 	/// `name`.
@@ -608,6 +735,8 @@ pub struct Glyph {
 	pub doesnt_exist: bool,
 	/// `recordings`: the recording of each contour or component.
 	pub recordings: Vec<RecordingPen>,
+	/// `areas`: the signed area of each contour or (decomposed) component.
+	pub areas: Vec<Option<f64>>,
 	/// `greenStats`: the statistics of the outline (`StatisticsPen`).
 	pub green_stats: Vec<Option<Statistics>>,
 	/// `controlStats`: the statistics of the control polygon
@@ -645,6 +774,7 @@ impl Glyph {
 				list.push(None);
 			}
 		}
+		fill(&mut self.areas, ix);
 		fill(&mut self.green_stats, ix);
 		fill(&mut self.control_stats, ix);
 		fill(&mut self.green_vectors, ix);
@@ -655,33 +785,53 @@ impl Glyph {
 
 	/// `_populate(glyphset)`.
 	fn populate(&mut self, glyph_set: &dyn InterpolatableGlyphSet) -> Result<()> {
-		let mut pen = PerContourOrComponentPen::default();
-		if !glyph_set.draw_outline(&self.name, &mut pen)? {
+		let Some(recordings) = record_glyph(glyph_set, &self.name)? else {
 			self.doesnt_exist = true;
 			return Ok(());
-		}
-		self.recordings = pen.into_value();
+		};
+		self.recordings = recordings;
 		let components: &dyn fontoxide_pens::GlyphSet = glyph_set;
 
 		for ix in 0..self.recordings.len() {
 			let contour = &self.recordings[ix];
 			let node_types: Vec<&'static str> = contour.value.iter().map(PenOp::operator).collect();
 			self.node_types.push(node_types.clone());
+			let first = *node_types.first().ok_or_else(|| {
+				InterpolatableError::Type("IndexError: list index out of range".into())
+			})?;
 
-			let mut green = StatisticsPen::new_statistics(Some(components));
-			let mut control = StatisticsControlPen::new_statistics_control(Some(components));
-			match contour
-				.replay(&mut green)
-				.and_then(|()| contour.replay(&mut control))
-			{
-				Ok(()) => self.open_contours.push(false),
-				Err(e) if is_open_contour_error(&e) => {
-					self.open_contours.push(true);
-					self.fill_in(ix);
-					continue;
-				}
+			// Reuse the expanded outline of a component for the area and both
+			// statistics pens.
+			let mut expanded: Option<RecordingPen> = None;
+			let mut area = || -> fontoxide_pens::Result<Option<f64>> {
+				let stats_contour: &RecordingPen = if first == "addComponent" {
+					let mut pen = DecomposingRecordingPen::new(components);
+					pen.decomposer.skip_missing_components = true;
+					contour.replay(&mut pen)?;
+					expanded.insert(pen.recording)
+				} else {
+					contour
+				};
+				contour_area(&stats_contour.value, Some(components))
+			};
+			let area = match area() {
+				Ok(area) => area,
+				Err(e) if is_value_or_not_implemented_error(&e) => None,
 				Err(e) => return Err(e.into()),
-			}
+			};
+			let Some(area) = area else {
+				self.open_contours.push(true);
+				self.fill_in(ix);
+				continue;
+			};
+			self.open_contours.push(false);
+			self.areas.push(Some(area));
+			let contour = &self.recordings[ix];
+			let stats_contour = expanded.as_ref().unwrap_or(contour);
+			let mut green = StatisticsPen::new_statistics(Some(components));
+			stats_contour.replay(&mut green)?;
+			let mut control = StatisticsControlPen::new_statistics_control(Some(components));
+			stats_contour.replay(&mut control)?;
 			let green = green.statistics();
 			let control = control.statistics();
 			self.green_stats.push(Some(green));
@@ -692,12 +842,12 @@ impl Glyph {
 				.push(Some(contour_vector_from_stats(&control)));
 
 			// Check starting point
-			if node_types.first() == Some(&"addComponent") {
+			if first == "addComponent" {
 				self.fill_in(ix);
 				continue;
 			}
 
-			if node_types.first() != Some(&"moveTo") {
+			if first != "moveTo" {
 				return Err(InterpolatableError::Assertion(
 					"nodeTypes[0] == \"moveTo\"".into(),
 				));
@@ -712,16 +862,13 @@ impl Glyph {
 				let mut converter = SegmentToPointPen::new(&mut points, false);
 				self.recordings[ix].replay(&mut converter)?;
 			}
-			// The points are on-curve or off-curve; now check all rotations and
-			// mirror-rotations of the contour and build the list of isomorphic
+			// points.value is a list of pt,bool where bool is true if on-curve
+			// and false if off-curve; now check all rotations and
+			// mirror-rotations of the contour and build list of isomorphic
 			// possible starting points.
-			let mut isomorphisms = Vec::new();
-			// Add rotations
-			add_isomorphisms(&points.value, &mut isomorphisms, false);
-			// Add mirrored rotations
-			add_isomorphisms(&points.value, &mut isomorphisms, true);
+			self.isomorphisms
+				.push(Some(contour_isomorphisms(&points.value)));
 			self.points.push(Some(points.value));
-			self.isomorphisms.push(Some(isomorphisms));
 		}
 		Ok(())
 	}
@@ -754,6 +901,9 @@ pub struct TestOptions {
 	pub ignore_missing: bool,
 	/// The normalized locations of the masters (`locations`), to order them.
 	pub locations: Option<Vec<Location>>,
+	/// `sparse`: the masters that may omit glyphs without a report; none if
+	/// `None`.
+	pub sparse: Option<Vec<bool>>,
 	/// `tolerance`: between 0 and 1, or a percentage from 10 to 100.
 	pub tolerance: f64,
 	/// `kinkiness`: or a percentage from 10.
@@ -764,6 +914,9 @@ pub struct TestOptions {
 	pub show_all: bool,
 	/// The names of the discrete axes (`discrete_axes`).
 	pub discrete_axes: BTreeSet<String>,
+	/// `_parents_and_order`: the result of [`find_parents_and_order`], if
+	/// already known.
+	pub parents_and_order: Option<(Vec<Option<usize>>, Vec<usize>)>,
 }
 
 impl Default for TestOptions {
@@ -771,12 +924,37 @@ impl Default for TestOptions {
 		TestOptions {
 			ignore_missing: false,
 			locations: None,
+			sparse: None,
 			tolerance: DEFAULT_TOLERANCE,
 			kinkiness: DEFAULT_KINKINESS,
 			upem: DEFAULT_UPEM,
 			show_all: false,
 			discrete_axes: BTreeSet::new(),
+			parents_and_order: None,
 		}
+	}
+}
+
+/// `midpointFunc`: the glyph set of the font at a normalized location.
+pub type MidpointFn<'a> = dyn Fn(&Location) -> Result<Box<dyn InterpolatableGlyphSet + 'a>> + 'a;
+
+/// The callbacks of [`test_gen_with`].
+#[derive(Default)]
+pub struct TestHooks<'a, 'b> {
+	/// `progressFunc`: called with the name of each glyph once it is checked.
+	pub progress: Option<&'b mut dyn FnMut(&str)>,
+	/// `midpointFunc`: the glyph set at a normalized location, to confirm
+	/// candidate kinks and underweight contours at the actual midpoint of two
+	/// masters. Needs the locations of the masters.
+	pub midpoint: Option<&'b MidpointFn<'a>>,
+}
+
+impl std::fmt::Debug for TestHooks<'_, '_> {
+	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		f.debug_struct("TestHooks")
+			.field("progress", &self.progress.is_some())
+			.field("midpoint", &self.midpoint.is_some())
+			.finish()
 	}
 }
 
@@ -809,6 +987,25 @@ pub fn test_gen(
 	options: &TestOptions,
 	sink: &mut dyn FnMut(&str, Problem) -> Result<()>,
 ) -> Result<()> {
+	test_gen_with(
+		glyph_sets,
+		glyphs,
+		names,
+		options,
+		TestHooks::default(),
+		sink,
+	)
+}
+
+/// [`test_gen`] with `progressFunc` and `midpointFunc`.
+pub fn test_gen_with(
+	glyph_sets: &[&dyn InterpolatableGlyphSet],
+	glyphs: Option<&[String]>,
+	names: Option<&[String]>,
+	options: &TestOptions,
+	mut hooks: TestHooks<'_, '_>,
+	sink: &mut dyn FnMut(&str, Problem) -> Result<()>,
+) -> Result<()> {
 	let mut tolerance = options.tolerance;
 	if tolerance >= 10.0 {
 		tolerance *= 0.01;
@@ -826,6 +1023,12 @@ pub fn test_gen(
 	{
 		return Err(InterpolatableError::Assertion("0 <= kinkiness".into()));
 	}
+	let locations = options.locations.as_deref().filter(|l| !l.is_empty());
+	if hooks.midpoint.is_some() && locations.is_none() {
+		return Err(InterpolatableError::Value(
+			"midpointFunc requires master locations".into(),
+		));
+	}
 
 	let default_names: Vec<String>;
 	let names: &[String] = match names {
@@ -835,7 +1038,14 @@ pub fn test_gen(
 			&default_names
 		}
 	};
-	let name = |i: usize| names.get(i).cloned().unwrap_or_default();
+	let default_sparse: Vec<bool>;
+	let sparse: &[bool] = match &options.sparse {
+		Some(sparse) => sparse,
+		None => {
+			default_sparse = vec![false; glyph_sets.len()];
+			&default_sparse
+		}
+	};
 
 	let all_glyphs: Vec<String>;
 	let glyphs: &[String] = match glyphs {
@@ -847,35 +1057,163 @@ pub fn test_gen(
 		}
 	};
 
-	let (parents, order) = find_parents_and_order(
-		glyph_sets.len(),
-		options.locations.as_deref(),
-		&options.discrete_axes,
-	)?;
-
-	let pair = |m0: usize, m1: usize| MasterPair {
-		master_1: name(m0),
-		master_2: name(m1),
-		master_1_idx: m0,
-		master_2_idx: m1,
+	let computed;
+	let (parents, order) = match &options.parents_and_order {
+		Some(p) => p,
+		None => {
+			computed = find_parents_and_order(
+				glyph_sets.len(),
+				options.locations.as_deref(),
+				&options.discrete_axes,
+			)?;
+			&computed
+		}
 	};
 
+	let context = Context {
+		glyph_sets,
+		names,
+		sparse,
+		locations,
+		parents,
+		order,
+		options,
+		tolerance,
+		kinkiness,
+		midpoint: hooks.midpoint,
+	};
 	for glyph_name in glyphs {
+		context.check_glyph(glyph_name, sink)?;
+		if let Some(progress) = hooks.progress.as_deref_mut() {
+			progress(glyph_name);
+		}
+	}
+	Ok(())
+}
+
+/// What [`test_gen_with`] checks each glyph with.
+struct Context<'s, 'a, 'b> {
+	glyph_sets: &'s [&'s dyn InterpolatableGlyphSet],
+	names: &'s [String],
+	sparse: &'s [bool],
+	locations: Option<&'s [Location]>,
+	parents: &'s [Option<usize>],
+	order: &'s [usize],
+	options: &'s TestOptions,
+	tolerance: f64,
+	kinkiness: f64,
+	midpoint: Option<&'b MidpointFn<'a>>,
+}
+
+/// The contours drawn at the actual midpoints of pairs of masters, for a
+/// glyph (`midpoints`), and their points (`midpoint_points`).
+#[derive(Default)]
+struct Midpoints {
+	contours: HashMap<(usize, usize), Vec<RecordingPen>>,
+	points: HashMap<(usize, usize, usize), Option<ContourPoints>>,
+}
+
+/// The points of a contour, and whether they are on the curve.
+type ContourPoints = Vec<(Point, bool)>;
+
+impl Context<'_, '_, '_> {
+	fn name(&self, i: usize) -> Result<String> {
+		self.names
+			.get(i)
+			.cloned()
+			.ok_or_else(|| InterpolatableError::Type("IndexError: list index out of range".into()))
+	}
+
+	fn pair(&self, m0: usize, m1: usize) -> Result<MasterPair> {
+		Ok(MasterPair {
+			master_1: self.name(m0)?,
+			master_2: self.name(m1)?,
+			master_1_idx: m0,
+			master_2_idx: m1,
+		})
+	}
+
+	/// `actual_midpoint_contour(m0idx, m1idx, ix, node_types)`: contour `ix`
+	/// of the glyph at the actual midpoint of two masters, if it has the
+	/// given node types.
+	fn actual_midpoint_contour<'m>(
+		&self,
+		midpoints: &'m mut Midpoints,
+		glyph_name: &str,
+		all: &[Glyph],
+		(m0idx, m1idx, ix): (usize, usize, usize),
+		node_types: &[&'static str],
+	) -> Result<Option<&'m RecordingPen>> {
+		let (Some(midpoint), Some(locations)) = (self.midpoint, self.locations) else {
+			return Ok(None);
+		};
+		let key = (m0idx, m1idx);
+		if let Entry::Vacant(entry) = midpoints.contours.entry(key) {
+			let index_error =
+				|| InterpolatableError::Type("IndexError: list index out of range".into());
+			let loc0 = locations.get(m0idx).ok_or_else(index_error)?;
+			let loc1 = locations.get(m1idx).ok_or_else(index_error)?;
+			let get = |l: &Location, k: &str| {
+				l.iter()
+					.rev()
+					.find(|(name, _)| name == k)
+					.map_or(0.0, |(_, v)| *v)
+			};
+			let mut location: Location = Vec::new();
+			for (k, _) in loc0.iter().chain(loc1) {
+				if !location.iter().any(|(name, _)| name == k) {
+					location.push((k.clone(), (get(loc0, k) + get(loc1, k)) / 2.0));
+				}
+			}
+			let glyph_set = midpoint(&location)?;
+			let contours = record_glyph(&*glyph_set, glyph_name)?.unwrap_or_default();
+			entry.insert(contours);
+		}
+		let contours = &midpoints.contours[&key];
+		if contours.len() != all[m0idx].recordings.len() {
+			return Ok(None);
+		}
+		let contour = &contours[ix];
+		if !contour
+			.value
+			.iter()
+			.map(PenOp::operator)
+			.eq(node_types.iter().copied())
+		{
+			return Ok(None);
+		}
+		Ok(Some(contour))
+	}
+
+	/// The body of the loop of `test_gen` over the glyphs.
+	fn check_glyph(
+		&self,
+		glyph_name: &str,
+		sink: &mut dyn FnMut(&str, Problem) -> Result<()>,
+	) -> Result<()> {
+		let options = self.options;
+		let tolerance = self.tolerance;
+		let kinkiness = self.kinkiness;
+		let parents = self.parents;
 		log::info!("Testing glyph {glyph_name}");
-		let all: Vec<Glyph> = glyph_sets
+		let all: Vec<Glyph> = self
+			.glyph_sets
 			.iter()
 			.map(|gs| Glyph::new(glyph_name, *gs))
 			.collect::<Result<_>>()?;
 		if all.iter().filter(|g| !g.doesnt_exist).count() <= 1 {
-			continue;
+			return Ok(());
 		}
 		for (master_idx, glyph) in all.iter().enumerate() {
 			if glyph.doesnt_exist {
-				if !options.ignore_missing {
+				let sparse = *self.sparse.get(master_idx).ok_or_else(|| {
+					InterpolatableError::Type("IndexError: list index out of range".into())
+				})?;
+				if !options.ignore_missing && !sparse {
 					sink(
 						glyph_name,
 						Problem::Missing {
-							master: name(master_idx),
+							master: self.name(master_idx)?,
 							master_idx,
 						},
 					)?;
@@ -887,7 +1225,7 @@ pub fn test_gen(
 					sink(
 						glyph_name,
 						Problem::OpenPath {
-							master: name(master_idx),
+							master: self.name(master_idx)?,
 							master_idx,
 							contour: ix,
 						},
@@ -896,21 +1234,26 @@ pub fn test_gen(
 			}
 		}
 
-		// `grand_parent(i, glyphname)`.
+		// `grand_parent(i, allGlyphs)`: missing and empty glyphs are both
+		// skipped by the pair comparisons. Walk past either kind of
+		// intermediate to reach a usable ancestor.
 		let grand_parent = |i: usize| -> Option<usize> {
 			let mut i = parents.get(i).copied().flatten()?;
 			while let Some(p) = parents[i]
-				&& all[i].doesnt_exist
+				&& all[i].node_types.is_empty()
 			{
 				i = p;
 			}
 			Some(i)
 		};
 
-		let mut matchings: Vec<Option<Vec<usize>>> = vec![None; glyph_sets.len()];
+		let mut matchings: Vec<Option<Vec<usize>>> = vec![None; self.glyph_sets.len()];
+		let mut midpoints = Midpoints::default();
+		let index_error =
+			|| InterpolatableError::Type("IndexError: list index out of range".into());
 
-		for &m1idx in &order {
-			let glyph1 = &all[m1idx];
+		for &m1idx in self.order {
+			let glyph1 = all.get(m1idx).ok_or_else(index_error)?;
 			if glyph1.node_types.is_empty() {
 				continue;
 			}
@@ -932,7 +1275,7 @@ pub fn test_gen(
 				sink(
 					glyph_name,
 					Problem::PathCount {
-						masters: pair(m0idx, m1idx),
+						masters: self.pair(m0idx, m1idx)?,
 						value_1: m0.len(),
 						value_2: m1.len(),
 					},
@@ -950,7 +1293,7 @@ pub fn test_gen(
 							glyph_name,
 							Problem::NodeCount {
 								path: path_ix,
-								masters: pair(m0idx, m1idx),
+								masters: self.pair(m0idx, m1idx)?,
 								value_1: nodes1.len(),
 								value_2: nodes2.len(),
 							},
@@ -964,7 +1307,7 @@ pub fn test_gen(
 								Problem::NodeIncompatibility {
 									path: path_ix,
 									node: node_ix,
-									masters: pair(m0idx, m1idx),
+									masters: self.pair(m0idx, m1idx)?,
 									value_1: (*n1).to_owned(),
 									value_2: (*n2).to_owned(),
 								},
@@ -985,7 +1328,7 @@ pub fn test_gen(
 				sink(
 					glyph_name,
 					Problem::ContourOrder {
-						masters: pair(m0idx, m1idx),
+						masters: self.pair(m0idx, m1idx)?,
 						value_1: (0..matching.len()).collect(),
 						value_2: matching.clone(),
 						tolerance: this_tolerance,
@@ -1001,8 +1344,6 @@ pub fn test_gen(
 			let m0_isomorphisms = &glyph0.isomorphisms;
 			let mut m1_isomorphisms: Vec<&Option<Vec<Isomorphism>>> =
 				glyph1.isomorphisms.iter().collect();
-			let m0_vectors = &glyph0.green_vectors;
-			let mut m1_vectors: Vec<&Option<ContourVector>> = glyph1.green_vectors.iter().collect();
 			let recording0 = &glyph0.recordings;
 			let mut recording1: Vec<&RecordingPen> = glyph1.recordings.iter().collect();
 
@@ -1012,33 +1353,14 @@ pub fn test_gen(
 				&& !m1_isomorphisms.is_empty()
 			{
 				// m1 is empty for composite glyphs
-				let reorder = |i: usize| {
-					InterpolatableError::Type(format!("IndexError: list index out of range: {i}"))
-				};
 				m1_isomorphisms = matching
 					.iter()
-					.map(|&i| glyph1.isomorphisms.get(i).ok_or_else(|| reorder(i)))
-					.collect::<Result<_>>()?;
-				m1_vectors = matching
-					.iter()
-					.map(|&i| glyph1.green_vectors.get(i).ok_or_else(|| reorder(i)))
+					.map(|&i| glyph1.isomorphisms.get(i).ok_or_else(index_error))
 					.collect::<Result<_>>()?;
 				recording1 = matching
 					.iter()
-					.map(|&i| glyph1.recordings.get(i).ok_or_else(|| reorder(i)))
+					.map(|&i| glyph1.recordings.get(i).ok_or_else(index_error))
 					.collect::<Result<_>>()?;
-			}
-
-			let mut mid_recording: Vec<Option<RecordingPen>> = Vec::new();
-			for (c0, c1) in recording0.iter().zip(&recording1) {
-				match lerp_recordings(&c0.value, &c1.value, 0.5) {
-					Ok(value) => mid_recording.push(Some(RecordingPen { value })),
-					// Mismatch because of the reordering above
-					Err(fontoxide_pens::Error::Usage(m)) if m.starts_with("ValueError") => {
-						mid_recording.push(None);
-					}
-					Err(e) => return Err(e.into()),
-				}
 			}
 
 			for (ix, (contour0, contour1)) in
@@ -1061,7 +1383,7 @@ pub fn test_gen(
 						glyph_name,
 						Problem::WrongStartPoint {
 							contour: ix,
-							masters: pair(m0idx, m1idx),
+							masters: self.pair(m0idx, m1idx)?,
 							value_1: 0,
 							value_2: proposed_point,
 							reversed: reverse,
@@ -1070,60 +1392,73 @@ pub fn test_gen(
 					)?;
 				}
 
-				// Weight check.
-				//
-				// If contour could be mid-interpolated, and the two contours have
-				// the same area sign, proceeed.
-				//
-				// The sign difference can happen if it's a weirdo self-intersecting
-				// contour; ignore it.
-				let Some(Some(contour)) = mid_recording.get(ix) else {
+				// A geometric-mean area baseline tolerates ordinary scaling.
+				// Opposite endpoint windings can be self-intersections; skip.
+				let not_a_number = || {
+					InterpolatableError::Type(
+						"TypeError: unsupported operand type(s) for *: 'NoneType' and 'float'"
+							.into(),
+					)
+				};
+				let area0 = glyph0
+					.areas
+					.get(ix)
+					.ok_or_else(index_error)?
+					.ok_or_else(not_a_number)?;
+				let m1ix = match matching {
+					None => ix,
+					Some(matching) => *matching.get(ix).ok_or_else(index_error)?,
+				};
+				let area1 = glyph1
+					.areas
+					.get(m1ix)
+					.ok_or_else(index_error)?
+					.ok_or_else(not_a_number)?;
+				if area0 * area1 <= 0.0 {
+					continue;
+				}
+				let c0 = recording0.get(ix).ok_or_else(index_error)?;
+				let c1 = recording1.get(ix).ok_or_else(index_error)?;
+				let mid_area = match lerp_recordings(&c0.value, &c1.value, 0.5) {
+					Ok(value) => contour_area(&value, None)?,
+					// `lerpRecordings` is a generator: its `ValueError` is raised
+					// while `_contour_area` replays it.
+					Err(e) if is_value_or_not_implemented_error(&e) => None,
+					Err(e) => return Err(e.into()),
+				};
+				let Some(mid_area) = mid_area else {
 					continue;
 				};
-				let (Some(Some(m0_vec)), Some(Some(m1_vec))) =
-					(m0_vectors.get(ix), m1_vectors.get(ix).copied())
-				else {
-					return Err(InterpolatableError::Type(
-						"TypeError: 'NoneType' object is not subscriptable".into(),
-					));
-				};
-				if (m0_vec[0] < 0.0) == (m1_vec[0] < 0.0) {
-					let mut mid_stats = StatisticsPen::new_statistics(None);
-					contour.replay(&mut mid_stats)?;
-					let mid_vector = contour_vector_from_stats(&mid_stats.statistics());
-
-					let size0 = m0_vec[0] * m0_vec[0];
-					let size1 = m1_vec[0] * m1_vec[0];
-					let mid_size = mid_vector[0] * mid_vector[0];
-
-					// The overweight check is disabled in fontTools.
-					let expected_size = (size0 * size1).sqrt();
-					log::debug!(
-						"{}: actual size {}; threshold size {}, master sizes: {}, {}",
-						ProblemType::Underweight.as_str(),
-						py::format_g(mid_size, 6),
-						py::format_g(expected_size, 6),
-						py::format_g(size0, 6),
-						py::format_g(size1, 6),
-					);
-					if expected_size * tolerance > mid_size + 1e-5 {
-						// A zero expected size cannot get here.
-						let this_tolerance = if expected_size == 0.0 {
-							0.0
-						} else {
-							mid_size / expected_size
-						};
-						log::debug!("tolerance {}", py::format_g(this_tolerance, 6));
-						sink(
-							glyph_name,
-							Problem::Underweight {
-								contour: ix,
-								masters: pair(m0idx, m1idx),
-								tolerance: this_tolerance,
-							},
-						)?;
+				let mut this_tolerance = underweight_tolerance(area0, area1, mid_area, tolerance);
+				if this_tolerance >= tolerance {
+					continue;
+				}
+				let mut verified = false;
+				let actual = self.actual_midpoint_contour(
+					&mut midpoints,
+					glyph_name,
+					&all,
+					(m0idx, m1idx, ix),
+					&glyph0.node_types[ix],
+				)?;
+				if let Some(actual) = actual
+					&& let Some(actual_area) = contour_area(&actual.value, None)?
+				{
+					verified = true;
+					this_tolerance = underweight_tolerance(area0, area1, actual_area, tolerance);
+					if this_tolerance >= tolerance {
+						continue;
 					}
 				}
+				sink(
+					glyph_name,
+					Problem::Underweight {
+						contour: ix,
+						masters: self.pair(m0idx, m1idx)?,
+						tolerance: this_tolerance,
+						actual_midpoint: verified,
+					},
+				)?;
 			}
 
 			//
@@ -1139,22 +1474,11 @@ pub fn test_gen(
 				// m1 is empty for composite glyphs
 				m1 = matching
 					.iter()
-					.map(|&i| {
-						glyph1.points.get(i).ok_or_else(|| {
-							InterpolatableError::Type("IndexError: list index out of range".into())
-						})
-					})
+					.map(|&i| glyph1.points.get(i).ok_or_else(index_error))
 					.collect::<Result<_>>()?;
 			}
 
 			let t = 0.1; // ~sin(radian(6)) for tolerance 0.95
-			if kinkiness == 0.0 {
-				return Err(InterpolatableError::Type(
-					"ZeroDivisionError: float division by zero".into(),
-				));
-			}
-			let deviation_threshold =
-				options.upem * DEFAULT_KINKINESS_LENGTH * DEFAULT_KINKINESS / kinkiness;
 
 			for (ix, (contour0, contour1)) in m0.iter().zip(&m1).enumerate() {
 				let (Some(contour0), Some(contour1)) = (contour0, contour1) else {
@@ -1165,22 +1489,60 @@ pub fn test_gen(
 					// after reordering above.
 					continue;
 				}
-				for i in kinks(
-					contour0,
-					contour1,
-					tolerance,
-					kinkiness,
-					deviation_threshold,
-					t,
-				)? {
-					let (i, this_tolerance) = i;
+				for (i, mid_d0, mid_d1) in kink_candidates(contour0, contour1, t)? {
+					let mut this_tolerance =
+						kink_tolerance(mid_d0, mid_d1, tolerance, kinkiness, options.upem);
+					if this_tolerance >= tolerance {
+						continue;
+					}
+					let mut verified = false;
+					let actual = self.actual_midpoint_contour(
+						&mut midpoints,
+						glyph_name,
+						&all,
+						(m0idx, m1idx, ix),
+						&glyph0.node_types[ix],
+					)?;
+					if let Some(actual) = actual {
+						let actual = actual.clone();
+						let key = (m0idx, m1idx, ix);
+						if let Entry::Vacant(entry) = midpoints.points.entry(key) {
+							let mut points = SimpleRecordingPointPen::default();
+							{
+								let mut converter = SegmentToPointPen::new(&mut points, false);
+								actual.replay(&mut converter)?;
+							}
+							let same_points = points.value.len() == contour0.len()
+								&& points.value.iter().zip(contour0).all(|(p, q)| p.1 == q.1);
+							entry.insert(same_points.then_some(points.value));
+						}
+						if let Some(actual_points) = &midpoints.points[&key] {
+							let n = actual_points.len();
+							let at = |j: usize| Complex::from_point(actual_points[j].0);
+							let actual_pt = at(i);
+							let actual_prev = at((i + n - 1) % n);
+							let actual_next = at((i + 1) % n);
+							verified = true;
+							this_tolerance = kink_tolerance(
+								actual_pt - actual_prev,
+								actual_next - actual_pt,
+								tolerance,
+								kinkiness,
+								options.upem,
+							);
+							if this_tolerance >= tolerance {
+								continue;
+							}
+						}
+					}
 					sink(
 						glyph_name,
 						Problem::Kink {
 							contour: ix,
-							masters: pair(m0idx, m1idx),
+							masters: self.pair(m0idx, m1idx)?,
 							value: i,
 							tolerance: this_tolerance,
+							actual_midpoint: verified,
 						},
 					)?;
 				}
@@ -1194,24 +1556,24 @@ pub fn test_gen(
 				sink(
 					glyph_name,
 					Problem::Nothing {
-						masters: pair(m0idx, m1idx),
+						masters: self.pair(m0idx, m1idx)?,
 					},
 				)?;
 			}
 		}
+		Ok(())
 	}
-	Ok(())
 }
 
-/// The kinks between two compatible contours: the points and tolerances.
-fn kinks(
+/// The candidate kinks between two compatible contours: the points whose
+/// handles are colinear in both masters but with different ratios, and the
+/// vectors to them from their neighbours at the nominal midpoint
+/// (`mid_d0`, `mid_d1`).
+fn kink_candidates(
 	contour0: &[(Point, bool)],
 	contour1: &[(Point, bool)],
-	tolerance: f64,
-	kinkiness: f64,
-	deviation_threshold: f64,
 	t: f64,
-) -> Result<Vec<(usize, f64)>> {
+) -> Result<Vec<(usize, Complex, Complex)>> {
 	let mut out = Vec::new();
 	let n = contour0.len();
 	// Walk the contour, keeping track of three consecutive points, with middle
@@ -1294,44 +1656,7 @@ fn kinks(
 
 		let mid_d0 = mid - mid_prev;
 		let mid_d1 = mid_next - mid;
-
-		let mut sin_mid = mid_d0.re * mid_d1.im - mid_d0.im * mid_d1.re;
-		let div = mid_d0.abs() * mid_d1.abs();
-		if div == 0.0 {
-			continue;
-		}
-		sin_mid /= div;
-
-		// ...or if the angles are similar.
-		if sin_mid.abs() * (tolerance * kinkiness) <= t {
-			// Smooth enough.
-			continue;
-		}
-
-		// How visible is the kink?
-
-		let cross = sin_mid * mid_d0.abs() * mid_d1.abs();
-		let arc_len = (mid_d0 + mid_d1).abs();
-		let deviation = py_div(cross, arc_len)?.abs();
-		if deviation < deviation_threshold {
-			continue;
-		}
-		let deviation_ratio = deviation / arc_len;
-		if deviation_ratio > t {
-			continue;
-		}
-
-		let this_tolerance = t / (sin_mid.abs() * kinkiness);
-
-		log::debug!(
-			"kink: deviation {}; deviation_ratio {}; sin_mid {}; r_diff {}",
-			py::format_g(deviation, 6),
-			py::format_g(deviation_ratio, 6),
-			py::format_g(sin_mid, 6),
-			py::format_g(r_diff, 6),
-		);
-		log::debug!("tolerance {}", py::format_g(this_tolerance, 6));
-		out.push((i, this_tolerance));
+		out.push((i, mid_d0, mid_d1));
 	}
 	Ok(out)
 }

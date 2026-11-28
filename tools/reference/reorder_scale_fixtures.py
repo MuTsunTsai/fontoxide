@@ -13,11 +13,19 @@ same code and saves:
   - extended_contextual_layout.ttx: the GSUB and GPOS of
     `test_reorder_extended_contextual_layout` (on Tests/ttLib/data/TestTTF-Regular.ttx),
     and extended_contextual_layout.expected.ttx the tables after `reorderGlyphs`.
+  - fdselect_cff.otf, fdselect_cff2.otf: the fonts of `test_reorder_glyphs_fdselect`,
+    and fdselect_<cff|cff2>_<source>.expected.otf the fonts saved after its three
+    `reorderGlyphs` calls.
+  - math_null_coverage.ttx: the font of `test_reorder_glyphs_math_null_coverage`.
+  - sparse_cff2.expected.otf: the font of `test_reorder_glyphs_cff2`
+    (Tests/cffLib/data/TestSparseCFF2VF.ttx) saved after `reorderGlyphs`.
 - crates/fontoxide-ttlib/tests/data/scale_upem:
   - cff_no_font_matrix.otf: the font of `test_scale_upem_cff_default_font_matrix`, and
     cff_no_font_matrix.expected.ttx its CFF table after `scale_and_roundtrip`.
   - math.ttx: the MATH table of `test_scale_upem_math` (on Tests/ttLib/data/I.ttf), and
     math.expected.ttx the table after `scale_and_roundtrip`.
+  - colrv1.ttx: the font of `test_scale_upem_colrv1_saves`, and
+    colrv1_<factor>.expected.ttx its COLR table after scaling and saving.
 
     uv run --project tools/reference python tools/reference/reorder_scale_fixtures.py
 """
@@ -30,15 +38,20 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "upstream" / "fonttools" / "Lib"))
 sys.dont_write_bytecode = True
 
+from fontTools.cffLib import FDSelect, SubrsIndex
+from fontTools.cffLib.CFF2ToCFF import convertCFF2ToCFF
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
+from fontTools.misc.psCharStrings import T2CharString
 from fontTools.otlLib import builder
 from fontTools.otlLib.builder import buildMathTable
 from fontTools.pens.t2CharStringPen import T2CharStringPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.beyond64k import _convert_layout_formats, upper_tables
 from fontTools.ttLib.reorderGlyphs import reorderGlyphs
 from fontTools.ttLib.scaleUpem import scale_upem
+from fontTools.ttLib.tables import otTables as ot
 
 TESTS = ROOT / "upstream" / "fonttools" / "Tests"
 DATA = ROOT / "crates" / "fontoxide-ttlib" / "tests" / "data"
@@ -186,6 +199,133 @@ def reversed_order(font):
     return order[:1] + list(reversed(order[1:]))
 
 
+def save_bytes(font):
+    stream = io.BytesIO()
+    font.save(stream)
+    return stream.getvalue()
+
+
+def reopen(data, **kwargs):
+    return TTFont(io.BytesIO(data), recalcTimestamp=False, **kwargs)
+
+
+def fdselect_font(cff2):
+    """The font of `test_reorder_glyphs_fdselect`, as saved before its sources."""
+    order = [".notdef", "a", "b"]
+    fb = FontBuilder(1000, isTTF=False)
+    fb.setupGlyphOrder(order)
+    fb.setupCharacterMap({0x61: "a", 0x62: "b"})
+    fb.setupHorizontalMetrics({name: (500, 0) for name in order})
+    fb.setupHorizontalHeader()
+    fb.setupPost()
+    fb.setupCFF2(
+        {
+            name: T2CharString(program=[0, 0, "rmoveto", -107, "callsubr"])
+            for name in order
+        },
+        fdArrayList=[{}, {}],
+    )
+    top = fb.font["CFF2"].cff[0]
+    top.FDSelect = FDSelect(format=3)
+    top.CharStrings.fdSelect = top.FDSelect
+    for i, fd in enumerate(top.FDArray):
+        private = fd.Private
+        private.Subrs = SubrsIndex()
+        private.Subrs.append(
+            T2CharString(
+                program=[100 * (i + 1), 0, "rlineto"],
+                private=private,
+                globalSubrs=top.GlobalSubrs,
+            )
+        )
+    for name, selector in zip(order, [0, 0, 1]):
+        charstring = top.CharStrings[name]
+        charstring.fdSelectIndex = selector
+        charstring.private = top.FDArray[selector].Private
+    fb.font["head"].created = fb.font["head"].modified = 0
+    fb.font.recalcTimestamp = False
+
+    font = reopen(save_bytes(fb.font), recalcBBoxes=False)
+    if not cff2:
+        convertCFF2ToCFF(font)
+        font = reopen(save_bytes(font))
+    return reopen(save_bytes(font))
+
+
+def fdselect_reordered(data, source):
+    """`test_reorder_glyphs_fdselect` on a saved font, up to its last save."""
+    font = reopen(data)
+    if source != "binary":
+        xml = io.BytesIO()
+        font.saveXML(xml)
+        font = TTFont(recalcTimestamp=False)
+        font.importXML(io.BytesIO(xml.getvalue()))
+        if source == "compiled_xml":
+            font.save(io.BytesIO())
+    order = font.getGlyphOrder()
+    new_order = order[:1] + list(reversed(order[1:]))
+    for glyph_order in [new_order, order, new_order]:
+        reorderGlyphs(font, glyph_order)
+        result = save_bytes(font)
+    return result
+
+
+def math_null_coverage():
+    fb = FontBuilder(1000, isTTF=True)
+    glyph_order = [".notdef", "a", "b", "c", "parenleft", "parenleft.size1"]
+    fb.setupGlyphOrder(glyph_order)
+    fb.setupGlyf({g: TTGlyphPen(None).glyph() for g in glyph_order})
+    fb.setupHorizontalMetrics({g: (500, 0) for g in glyph_order})
+    fb.setupHorizontalHeader()
+    fb.setupPost()
+    buildMathTable(
+        fb.font,
+        italicsCorrections={"a": 10, "c": 30, "b": 20},
+        vertGlyphVariants={
+            "parenleft": [("parenleft", 1000), ("parenleft.size1", 1500)]
+        },
+    )
+    return fb.font
+
+
+def sparse_cff2_reordered():
+    font = TTFont(recalcTimestamp=False)
+    font.importXML(TESTS / "cffLib" / "data" / "TestSparseCFF2VF.ttx")
+    font = reopen(save_bytes(font))
+    reorderGlyphs(font, reversed_order(font))
+    return save_bytes(font)
+
+
+def colrv1():
+    pen = TTGlyphPen(None)
+    pen.moveTo((0, 0))
+    pen.lineTo((0, 500))
+    pen.lineTo((500, 500))
+    pen.closePath()
+    glyph = pen.glyph()
+    glyphOrder = [".notdef", "A", "layer"]
+    fb = FontBuilder(1000, isTTF=True)
+    fb.setupGlyphOrder(glyphOrder)
+    fb.setupCharacterMap({0x41: "A"})
+    fb.setupGlyf({name: glyph for name in glyphOrder})
+    fb.setupHorizontalMetrics({name: (500, 0) for name in glyphOrder})
+    fb.setupHorizontalHeader()
+    fb.setupNameTable({"familyName": "TestCOLRv1", "styleName": "Regular"})
+    fb.setupOS2()
+    fb.setupPost()
+    fb.setupCPAL([[(1.0, 0.0, 0.0, 1.0)]])
+    fb.setupCOLR(
+        {
+            "A": {
+                "Format": ot.PaintFormat.PaintGlyph,
+                "Paint": (ot.PaintFormat.PaintSolid, 0),
+                "Glyph": "layer",
+            }
+        }
+    )
+    return fb.font
+
+
 def cff_no_font_matrix():
     fb = FontBuilder(1000, isTTF=False)
     fb.setupGlyphOrder([".notdef", "A"])
@@ -257,6 +397,22 @@ def main():
         ["GSUB", "GPOS"],
     )
 
+    for cff2 in (False, True):
+        name = "fdselect_cff2" if cff2 else "fdselect_cff"
+        data = save_bytes(fdselect_font(cff2))
+        (REORDER / f"{name}.otf").write_bytes(data)
+        print(f"{name}.otf")
+        for source in ("binary", "xml", "compiled_xml"):
+            path = REORDER / f"{name}_{source}.expected.otf"
+            path.write_bytes(fdselect_reordered(data, source))
+            print(path.name)
+
+    write_font(math_null_coverage(), REORDER / "math_null_coverage.ttx")
+
+    path = REORDER / "sparse_cff2.expected.otf"
+    path.write_bytes(sparse_cff2_reordered())
+    print(path.name)
+
     font = cff_no_font_matrix()
     path = SCALE / "cff_no_font_matrix.otf"
     font.save(path)
@@ -268,6 +424,14 @@ def main():
     write_tables(font, SCALE / "math.ttx", ["MATH"])
     font = scale_and_roundtrip(font)
     write_tables(font, SCALE / "math.expected.ttx", ["MATH"])
+
+    write_font(colrv1(), SCALE / "colrv1.ttx")
+    for factor in (0.5, 2, 3):
+        font = TTFont(recalcTimestamp=False)
+        font.importXML(SCALE / "colrv1.ttx")
+        font = roundtrip(font)
+        scale_upem(font, int(1000 * factor))
+        write_tables(roundtrip(font), SCALE / f"colrv1_{factor}.expected.ttx", ["COLR"])
 
 
 if __name__ == "__main__":

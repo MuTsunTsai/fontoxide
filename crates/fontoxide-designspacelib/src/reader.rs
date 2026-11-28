@@ -166,14 +166,23 @@ impl Reader<'_> {
 	fn read_rules(&mut self) -> Result<()> {
 		// we also need to read any conditions that are outside of a condition set.
 		let mut rules = Vec::new();
-		if let Some(rules_element) = find(self.root, "rules") {
-			let processing_value = rules_element.attr("processing").unwrap_or("first");
-			if processing_value != "first" && processing_value != "last" {
+		let mut processing_value = None;
+		for rules_element in children(self.root, "rules") {
+			let value = rules_element.attr("processing").unwrap_or("first");
+			if value != "first" && value != "last" {
 				return Err(err(format!(
 					"<rules> processing attribute value is not valid: {}, expected 'first' or 'last'",
-					py::str_repr(processing_value)
+					py::str_repr(value)
 				)));
 			}
+			if processing_value.is_some_and(|p| p != value) {
+				return Err(err(
+					"<rules> processing attributes must agree across all <rules> elements",
+				));
+			}
+			processing_value = Some(value);
+		}
+		if let Some(processing_value) = processing_value {
 			self.doc.rules_processing_last = processing_value == "last";
 		}
 		for rule_element in children(self.root, "rules").flat_map(|r| children(r, "rule")) {

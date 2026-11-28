@@ -768,6 +768,78 @@ mod glyph_test {
 	}
 
 	#[test]
+	fn test_get_coordinates_round_component_offsets() -> TestResult {
+		let order = order(&["base", "inner", "outer"]);
+		let base_coords = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0)];
+		for offset in [0.0, 1.0, 0.4, 0.5, 0.6, -0.4, -0.5, -0.6, -1.5] {
+			for offset_flags in [0, SCALED_COMPONENT_OFFSET, UNSCALED_COMPONENT_OFFSET] {
+				for nested in [false, true] {
+					let base = contours_glyph(&[&base_coords]);
+					let mut inner = composite(vec![component(0, [1.5, 0.0, 0.0, 1.5, 0.0, 0.0])]);
+					// `component.x, component.y = offset, -offset`: Python ints for
+					// the integral offsets.
+					let number = |v: f64| {
+						if v.fract() == 0.0 {
+							Number::Int(v as i64)
+						} else {
+							Number::Float(v)
+						}
+					};
+					inner.components[0].placement = ComponentPlacement::Offset {
+						x: number(offset),
+						y: number(-offset),
+					};
+					inner.components[0].flags = offset_flags;
+					let outer = composite(vec![component(1, [0.5, 0.0, 0.0, 0.5, 0.0, 0.0])]);
+					let glyf = glyf_of(vec![base, inner, outer]);
+					let gid = if nested { 2 } else { 1 };
+
+					let expected = |x: f64, y: f64| -> Coords {
+						let scale = if offset_flags == SCALED_COMPONENT_OFFSET {
+							1.5
+						} else {
+							1.0
+						};
+						let result: Coords = base_coords
+							.iter()
+							.map(|&(px, py)| (1.5 * px + scale * x, 1.5 * py + scale * y))
+							.collect();
+						if nested {
+							result
+								.iter()
+								.map(|&(px, py)| (px * 0.5, py * 0.5))
+								.collect()
+						} else {
+							result
+						}
+					};
+					let case = format!("{offset} {offset_flags} {nested}");
+					let rounded = expected(ot_round(offset) as f64, ot_round(-offset) as f64);
+					assert_eq!(glyf.coordinates(gid, &order, true)?.0, rounded, "{case}");
+					let actual = glyf.coordinates(gid, &order, false)?.0;
+					let wanted = expected(offset, -offset);
+					assert_eq!(actual.len(), wanted.len(), "{case}");
+					for (a, w) in actual.iter().zip(&wanted) {
+						let close = |a: f64, w: f64| (a - w).abs() <= 1e-6 * w.abs().max(1e-6);
+						assert!(close(a.0, w.0) && close(a.1, w.1), "{case}: {a:?} != {w:?}");
+					}
+					// The component keeps its offsets.
+					let placement = glyf.glyphs[&1].components[0].placement;
+					assert_eq!(
+						placement,
+						ComponentPlacement::Offset {
+							x: number(offset),
+							y: number(-offset),
+						},
+						"{case}"
+					);
+				}
+			}
+		}
+		Ok(())
+	}
+
+	#[test]
 	fn test_get_composite_maxp_values() -> TestResult {
 		// https://github.com/fonttools/fonttools/issues/2044
 		let order = order(&[

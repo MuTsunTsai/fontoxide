@@ -64,7 +64,7 @@ pub use table::{DefaultTable, Table, TableType, TableXml};
 pub use ttx::{TtxFile, TtxImportOptions};
 
 /// The fontTools release whose behavior this version matches.
-pub const FONTTOOLS_VERSION: &str = "4.68.0";
+pub const FONTTOOLS_VERSION: &str = "4.69.1";
 
 /// Facts about fontTools' table classes, generated from upstream.
 pub mod fonttools_tables {

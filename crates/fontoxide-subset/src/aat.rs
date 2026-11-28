@@ -14,11 +14,10 @@ fn unknown_format(tag: &str, format: u16) -> crate::Error {
 	TtError::Assertion(format!("unknown '{tag}' format {format}")).into()
 }
 
-/// `Counter(values).most_common(1)[0][0]`.
+/// `Counter(values).most_common(1)[0][0]`: ties go to the value seen first.
 ///
-/// UPSTREAM-BUG(B20): fontTools counts the values of a set of glyph names, whose
-/// order changes from one run to the next, and takes the first it saw among the
-/// most common ones. The first in glyph order is taken here.
+/// The values are given in glyph order (`sorted(s.glyphs,
+/// key=s.reverseOrigGlyphMap.__getitem__)`).
 fn most_common(values: impl Iterator<Item = u16>) -> Option<u16> {
 	let mut counts: BTreeMap<u16, (usize, usize)> = BTreeMap::new();
 	for (i, value) in values.enumerate() {

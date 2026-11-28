@@ -173,6 +173,11 @@ pub const MODULES: &[Module] = &[
 		main: |a| Ok(fontoxide_varlib::build::main(a)?),
 	},
 	Module {
+		name: "varLib.avar.analyze",
+		description: Some("Inspect avar structure or extract an output contour as JSON."),
+		main: |a| Ok(fontoxide_varlib::avar::cli::analyze_main(a)?),
+	},
+	Module {
 		name: "varLib.avar.build",
 		description: Some("Add `avar` table from designspace file to variable font."),
 		main: |a| Ok(fontoxide_varlib::avar::cli::build_main(a)?),
@@ -180,19 +185,27 @@ pub const MODULES: &[Module] = &[
 	Module {
 		name: "varLib.avar.map",
 		description: Some("Map variation coordinates through the `avar` table."),
-		main: |a| {
-			let lines = fontoxide_varlib::avar::map_main(a)?;
-			let mut out = std::io::stdout().lock();
-			for line in lines {
-				writeln!(out, "{line}")?;
-			}
-			Ok(0)
-		},
+		main: |a| Ok(fontoxide_varlib::avar::cli::map_main(a)?),
 	},
 	Module {
 		name: "varLib.avar.plan",
 		description: Some("Plan the standard axis mappings for a variable font"),
 		main: |a| Ok(fontoxide_varlib::avar::plan::main(a)?),
+	},
+	Module {
+		name: "varLib.avar.reachability",
+		description: Some("Check output reachability and print a verified input witness as JSON."),
+		main: |a| Ok(fontoxide_varlib::avar::cli::reachability_main(a)?),
+	},
+	Module {
+		name: "varLib.avar.reverse",
+		description: Some("Find pre-fvar inputs that produce post-avar targets (invert `avar`)."),
+		main: |a| Ok(fontoxide_varlib::avar::cli::reverse_main(a)?),
+	},
+	Module {
+		name: "varLib.avar.roundtrip",
+		description: Some("Map pre-fvar inputs through avar, then recover equivalent inputs."),
+		main: |a| Ok(fontoxide_varlib::avar::cli::roundtrip_main(a)?),
 	},
 	Module {
 		name: "varLib.avar.unbuild",
@@ -265,7 +278,13 @@ pub const MODULES: &[Module] = &[
 
 /// The command lines of fontTools that fontoxide does not have (yet), with the
 /// descriptions `fonttools help` shows for them.
-pub const MISSING_MODULES: &[(&str, &str)] = &[];
+///
+/// `varLib.avar.plot` draws with matplotlib, which fontoxide does not port; its
+/// data comes from `varLib.avar.analyze`.
+pub const MISSING_MODULES: &[(&str, &str)] = &[(
+	"varLib.avar.plot",
+	"Plot avar structure, level curves, and the mapped image of a slice.",
+)];
 
 /// The module named `name` (without `fontTools.`).
 pub fn find_module(name: &str) -> Option<&'static Module> {
@@ -299,7 +318,7 @@ impl Program {
 }
 
 /// The version that `fontoxide --version` prints, e.g.
-/// `fontoxide 0.1.0 (fontTools 4.68.0)`.
+/// `fontoxide 0.2.0 (fontTools 4.69.1)`.
 pub fn version() -> String {
 	format!(
 		"{FONTOXIDE} {} (fontTools {})",

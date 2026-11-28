@@ -77,7 +77,9 @@ macro_rules! otl_table {
 
 		impl TableXml for $name {
 			fn to_xml(&self, writer: &mut XmlWriter, font: &mut Font) -> Result<()> {
-				self.table.to_xml2(writer, font)
+				crate::ot::conv::with_stat_axis_names(&self.table, font, |font| {
+					self.table.to_xml2(writer, font)
+				})
 			}
 
 			fn from_xml(&mut self, element: &Element, font: &mut Font) -> Result<()> {

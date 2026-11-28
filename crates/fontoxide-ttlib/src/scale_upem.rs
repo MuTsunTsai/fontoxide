@@ -572,10 +572,8 @@ fn scale_colr(table: &mut ot::COLR, s: Scaler) -> Result<()> {
 
 /// `_setup_scale_paint`: a paint that scales `child` by `scale`.
 fn setup_scale_paint(scale: f64, child: Option<Box<ot::Paint>>) -> ot::Paint {
-	// UPSTREAM-BUG(B44): `2 - (1 >> 14)` is 2, where `2 - 1 / (1 << 14)`, the largest
-	// F2Dot14, was meant: a scale of 2 makes a PaintScaleUniform that cannot be
-	// compiled.
-	if (-2.0..=2.0).contains(&scale) {
+	// PaintScaleUniform stores the scale as F2Dot14, up to 2 - 1/16384.
+	if (-2.0..=2.0 - 1.0 / f64::from(1 << 14)).contains(&scale) {
 		return ot::Paint::Format20(ot::PaintFormat20 {
 			paint: child,
 			scale,

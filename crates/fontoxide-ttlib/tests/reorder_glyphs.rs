@@ -7,10 +7,12 @@
 
 use std::path::PathBuf;
 
+use fontoxide_pens::RecordingPen;
+use fontoxide_pens::recording_pen::PenOp;
 use fontoxide_ttlib::ot::types as ot;
 use fontoxide_ttlib::reorder_glyphs::reorder_glyphs;
-use fontoxide_ttlib::tables::{Cff, Gpos, Gsub};
-use fontoxide_ttlib::{Font, ReadOptions, WriteOptions};
+use fontoxide_ttlib::tables::{Cff, Cff2, Gpos, Gsub, Math};
+use fontoxide_ttlib::{Font, GlyphSet, ReadOptions, WriteOptions};
 
 type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
@@ -170,6 +172,187 @@ fn test_reorder_glyphs_cff() -> TestResult {
 		let i = a.glyph_index(name).expect("a glyph");
 		let j = b.glyph_index(name).expect("a glyph");
 		assert_eq!(a.calc_bounds(i)?, b.calc_bounds(j)?, "{name}");
+	}
+	Ok(())
+}
+
+fn fixture_path(name: &str) -> PathBuf {
+	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("tests/data/reorder_glyphs")
+		.join(name)
+}
+
+fn no_timestamp() -> ReadOptions {
+	ReadOptions {
+		recalc_timestamp: false,
+		..Default::default()
+	}
+}
+
+/// The outline of each glyph, by name, as recorded from the glyph set.
+fn outlines(font: &mut Font) -> TestResult<Vec<(String, Vec<PenOp>)>> {
+	let order = font.glyph_order()?.names().to_vec();
+	let glyph_set = GlyphSet::new(font)?;
+	let mut result = Vec::new();
+	for name in order {
+		let mut pen = RecordingPen::new();
+		glyph_set.draw(&name, &mut pen)?;
+		result.push((name, pen.value));
+	}
+	result.sort_by(|a, b| a.0.cmp(&b.0));
+	Ok(result)
+}
+
+/// `{name: top.CharStrings.getItemAndSelector(name)[1] for name in order}`.
+fn selectors(font: &mut Font, cff2: bool, order: &[String]) -> TestResult<Vec<Option<i64>>> {
+	let cff = if cff2 {
+		&font.require::<Cff2>()?.cff
+	} else {
+		&font.require::<Cff>()?.cff
+	};
+	let cs = cff.top_dicts[0]
+		.char_strings
+		.as_ref()
+		.ok_or("no CharStrings")?;
+	let mut result = Vec::new();
+	for name in order {
+		result.push(cs.selector(cs.index(name).ok_or("no charstring")?)?);
+	}
+	Ok(result)
+}
+
+/// `test_reorder_glyphs_fdselect`. The subsetting at the end of the binary case is
+/// not here (fontoxide-ttlib cannot use fontoxide-subset); the fonts saved after
+/// reordering are compared with fontTools'.
+fn test_reorder_glyphs_fdselect(cff2: bool, source: &str) -> TestResult {
+	let name = if cff2 {
+		"fdselect_cff2"
+	} else {
+		"fdselect_cff"
+	};
+	let data = std::fs::read(fixture_path(&format!("{name}.otf")))?;
+	let mut font = Font::read(data, no_timestamp())?;
+	let expected = outlines(&mut font)?;
+	if source != "binary" {
+		font = Font::from_ttx(&font.to_ttx(&fontoxide_ttlib::TtxOptions::default())?)?;
+		font.recalc_timestamp = false;
+		if source == "compiled_xml" {
+			font.write(&WriteOptions::default())?;
+		}
+	}
+
+	let order = font.glyph_order()?.names().to_vec();
+	let new_order = reversed_but_first(&mut font)?;
+	let fds = [Some(0), Some(0), Some(1)];
+	let mut saved = Vec::new();
+	for glyph_order in [&new_order, &order, &new_order] {
+		reorder_glyphs(&mut font, glyph_order.clone())?;
+		assert_eq!(selectors(&mut font, cff2, &order)?, fds);
+		assert_eq!(outlines(&mut font)?, expected);
+		saved = font.write(&WriteOptions::default())?;
+		let mut reopened = Font::read(saved.clone(), no_timestamp())?;
+		assert_eq!(outlines(&mut reopened)?, expected);
+		assert_eq!(selectors(&mut reopened, cff2, &order)?, fds);
+	}
+	let reference = std::fs::read(fixture_path(&format!("{name}_{source}.expected.otf")))?;
+	assert!(
+		saved == reference,
+		"{name} {source}: differs from fontTools"
+	);
+	Ok(())
+}
+
+#[test]
+fn test_reorder_glyphs_fdselect_cff_binary() -> TestResult {
+	test_reorder_glyphs_fdselect(false, "binary")
+}
+
+#[test]
+fn test_reorder_glyphs_fdselect_cff_xml() -> TestResult {
+	test_reorder_glyphs_fdselect(false, "xml")
+}
+
+#[test]
+fn test_reorder_glyphs_fdselect_cff_compiled_xml() -> TestResult {
+	test_reorder_glyphs_fdselect(false, "compiled_xml")
+}
+
+#[test]
+fn test_reorder_glyphs_fdselect_cff2_binary() -> TestResult {
+	test_reorder_glyphs_fdselect(true, "binary")
+}
+
+#[test]
+fn test_reorder_glyphs_fdselect_cff2_xml() -> TestResult {
+	test_reorder_glyphs_fdselect(true, "xml")
+}
+
+#[test]
+fn test_reorder_glyphs_fdselect_cff2_compiled_xml() -> TestResult {
+	test_reorder_glyphs_fdselect(true, "compiled_xml")
+}
+
+#[test]
+fn test_reorder_glyphs_math_null_coverage() -> TestResult {
+	// buildMathTable leaves ExtendedShapeCoverage and HorizGlyphCoverage as null
+	// offsets when there are no extended shapes or horizontal variants.
+	let mut font = fixture("math_null_coverage")?;
+	{
+		let math = &font.require::<Math>()?.table;
+		let info = math.math_glyph_info.as_deref().ok_or("no MathGlyphInfo")?;
+		assert!(info.extended_shape_coverage.is_none());
+		let variants = math.math_variants.as_deref().ok_or("no MathVariants")?;
+		assert!(variants.horiz_glyph_coverage.is_none());
+	}
+
+	let ga = reversed_but_first(&mut font)?;
+	reorder_glyphs(&mut font, ga)?;
+
+	let math = font.require::<Math>()?.table.clone();
+	let info = math.math_glyph_info.as_deref().ok_or("no MathGlyphInfo")?;
+	let italics = info
+		.math_italics_correction_info
+		.as_deref()
+		.ok_or("no MathItalicsCorrectionInfo")?;
+	let coverage = italics.coverage.as_ref().ok_or("no Coverage")?;
+	assert_eq!(names(&mut font, &coverage.glyphs)?, ["c", "b", "a"]);
+	let values: Vec<i16> = italics.italics_correction.iter().map(|v| v.value).collect();
+	assert_eq!(values, [30, 20, 10]);
+	let variants = math.math_variants.as_deref().ok_or("no MathVariants")?;
+	let vert = variants
+		.vert_glyph_coverage
+		.as_ref()
+		.ok_or("no VertGlyphCoverage")?;
+	assert_eq!(names(&mut font, &vert.glyphs)?, ["parenleft"]);
+	Ok(())
+}
+
+#[test]
+fn test_reorder_glyphs_cff2() -> TestResult {
+	// CFF2 has no charset: the charstrings must be read before the glyph order
+	// changes, or each glyph gets the outline of the old glyph at its position.
+	let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("../../upstream/fonttools/Tests/cffLib/data/TestSparseCFF2VF.ttx");
+	let mut font = Font::from_ttx(&std::fs::read_to_string(path)?)?;
+	font.recalc_timestamp = false;
+	let buf = font.write(&WriteOptions::default())?;
+	let mut font = Font::read(buf.clone(), no_timestamp())?;
+	let expected = outlines(&mut Font::read(buf, no_timestamp())?)?;
+
+	let ga = reversed_but_first(&mut font)?;
+	reorder_glyphs(&mut font, ga.clone())?;
+
+	assert_eq!(font.glyph_order()?.names(), ga.as_slice());
+	assert_eq!(outlines(&mut font)?, expected);
+	let buf = font.write(&WriteOptions::default())?;
+	assert_eq!(
+		outlines(&mut Font::read(buf.clone(), no_timestamp())?)?,
+		expected
+	);
+	// The font has a GSUB, which fontTools packs with the HarfBuzz repacker.
+	if cfg!(feature = "repacker") {
+		let reference = std::fs::read(fixture_path("sparse_cff2.expected.otf"))?;
+		assert!(buf == reference, "differs from fontTools");
 	}
 	Ok(())
 }

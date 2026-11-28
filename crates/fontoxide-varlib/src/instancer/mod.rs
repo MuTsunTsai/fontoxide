@@ -625,18 +625,6 @@ fn downgrade_cff2_to_cff(font: &mut Font) -> Result<()> {
 	font.recalc_bboxes = false;
 	let data = font.write(&WriteOptions::default())?;
 	let mut new = Font::read(data, read_options())?;
-	// UPSTREAM-BUG(B26): the conversion clears `cff2GetGlyphOrder` before the charstrings of
-	// the reloaded font are loaded, which read the FDSelect with it.
-	if new.contains(CFF2)
-		&& new
-			.require::<Cff2>()?
-			.cff
-			.top_dicts
-			.first()
-			.is_some_and(|t| t.raw.iter().any(|(k, _)| *k == "FDSelect"))
-	{
-		return Err(Error::ttlib("TypeError: 'NoneType' object is not callable"));
-	}
 	fontoxide_ttlib::cff::cff2_to_cff::convert_cff2_to_cff(&mut new, true)?;
 	let data = new.write(&WriteOptions::default())?;
 	let mut new = Font::read(data, read_options())?;

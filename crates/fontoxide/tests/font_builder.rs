@@ -391,6 +391,85 @@ fn test_setup_gvar_uses_selected_table_family() -> TestResult {
 	Ok(())
 }
 
+#[test]
+fn test_setup_avar_mappings() -> TestResult {
+	use fontoxide::designspacelib::{AxisDescriptor, AxisMappingDescriptor, Number as DsNumber};
+	let (mut fb, _, name_strings) = setup_font_builder(true, 1024)?;
+	fb.setup_name_table(&name_strings, true, true)?;
+
+	let axis = |name: &str, tag: &str, minimum: i64, default: i64, maximum: i64| AxisDescriptor {
+		name: Some(s(name)),
+		tag: Some(s(tag)),
+		minimum: DsNumber::Int(minimum),
+		default: DsNumber::Int(default),
+		maximum: DsNumber::Int(maximum),
+		..Default::default()
+	};
+	let axes = [
+		axis("Weight", "wght", 100, 400, 900),
+		axis("Width", "wdth", 50, 100, 200),
+	];
+	let fvar_axis = |tag: &[u8; 4], a: &AxisDescriptor| FvarAxis {
+		tag: Tag::new(tag),
+		minimum: a.minimum.to_f64(),
+		default: a.default.to_f64(),
+		maximum: a.maximum.to_f64(),
+		name: NameValue::from(a.name.as_deref().unwrap_or_default()),
+		hidden: false,
+	};
+	let fvar_axes = [fvar_axis(b"wght", &axes[0]), fvar_axis(b"wdth", &axes[1])];
+	fb.setup_fvar(&fvar_axes, &[])?;
+
+	// Mapping locations are keyed by axis name, as in designspace documents.
+	let location = |items: &[(&str, i64)]| {
+		items
+			.iter()
+			.map(|&(k, v)| (s(k), DsNumber::Int(v)))
+			.collect()
+	};
+	let mapping = AxisMappingDescriptor {
+		input_location: location(&[("Weight", 900), ("Width", 50)]),
+		output_location: location(&[("Weight", 700)]),
+		..Default::default()
+	};
+	fb.setup_avar_with_mappings(&axes, &[mapping])?;
+
+	let font = &mut fb.font;
+	assert_eq!(
+		font.require::<fontoxide::ttlib::tables::Avar>()?
+			.major_version,
+		2
+	);
+	let map = |font: &mut Font, wght: f64, wdth: f64| {
+		fontoxide::varlib::avar::map(
+			font,
+			&[(s("wght"), wght), (s("wdth"), wdth)],
+			false,
+			false,
+			false,
+		)
+	};
+	// Compared as dicts.
+	let mapped: BTreeMap<String, f64> = map(font, 900.0, 50.0)?
+		.ok_or("no fvar")?
+		.into_iter()
+		.collect();
+	assert_eq!(mapped.keys().collect::<Vec<_>>(), ["wdth", "wght"]);
+	assert!((mapped["wght"] - 700.0).abs() <= 0.1, "{mapped:?}");
+	assert!((mapped["wdth"] - 50.0).abs() <= 0.1, "{mapped:?}");
+	let mapped: BTreeMap<String, f64> = map(font, 900.0, 100.0)?
+		.ok_or("no fvar")?
+		.into_iter()
+		.collect();
+	assert_eq!(
+		mapped,
+		[(s("wght"), 900.0), (s("wdth"), 100.0)]
+			.into_iter()
+			.collect()
+	);
+	Ok(())
+}
+
 fn cubic_glyph(
 	order: &fontoxide::ttlib::GlyphOrder,
 	points: [(f64, f64); 4],
@@ -519,7 +598,7 @@ fn test_build_cff_to_cff2() -> TestResult {
 }
 
 /// Not an upstream test: `setupAvar` with mappings, as fontTools builds it (the
-/// mappings keyed by axis index, see `setup_avar_with_mappings`).
+/// mappings keyed by axis name).
 #[test]
 fn setup_avar_with_mappings_builds_avar2() -> TestResult {
 	use fontoxide::designspacelib::{AxisDescriptor, AxisMappingDescriptor, Number};
@@ -555,17 +634,17 @@ fn setup_avar_with_mappings_builds_avar2() -> TestResult {
 		],
 		..Default::default()
 	};
-	let location = |v: i64| [(s("0"), Number::Int(v))].into_iter().collect();
+	let location = |v: i64| [(s("Weight"), Number::Int(v))].into_iter().collect();
 	let mapping = AxisMappingDescriptor {
 		input_location: location(600),
 		output_location: location(700),
 		..Default::default()
 	};
-	// By axis name, as in fontTools, the axis is not found.
-	let mut by_name = mapping.clone();
-	by_name.input_location = [(s("Weight"), Number::Int(600))].into_iter().collect();
+	// By axis index, the axis is not found.
+	let mut by_index = mapping.clone();
+	by_index.input_location = [(s("0"), Number::Int(600))].into_iter().collect();
 	let err = fb
-		.setup_avar_with_mappings(std::slice::from_ref(&axis), &[by_name])
+		.setup_avar_with_mappings(std::slice::from_ref(&axis), &[by_index])
 		.expect_err("a KeyError");
 	assert!(err.to_string().contains("KeyError"), "{err}");
 

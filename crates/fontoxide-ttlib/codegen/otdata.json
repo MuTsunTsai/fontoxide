@@ -1,5 +1,5 @@
 {
-	"fonttools_version": "4.68.0",
+	"fonttools_version": "4.69.1",
 	"tables": [
 		{
 			"name": "LookupOrder",
@@ -6399,7 +6399,7 @@
 					"description": "Format, = 1"
 				},
 				{
-					"type": "uint16",
+					"type": "STATAxisIndex",
 					"name": "AxisIndex",
 					"repeat": null,
 					"aux": null,
@@ -6444,7 +6444,7 @@
 					"description": "Format, = 2"
 				},
 				{
-					"type": "uint16",
+					"type": "STATAxisIndex",
 					"name": "AxisIndex",
 					"repeat": null,
 					"aux": null,
@@ -6505,7 +6505,7 @@
 					"description": "Format, = 3"
 				},
 				{
-					"type": "uint16",
+					"type": "STATAxisIndex",
 					"name": "AxisIndex",
 					"repeat": null,
 					"aux": null,
@@ -6595,7 +6595,7 @@
 			"name": "AxisValueRecord",
 			"fields": [
 				{
-					"type": "uint16",
+					"type": "STATAxisIndex",
 					"name": "AxisIndex",
 					"repeat": null,
 					"aux": null,

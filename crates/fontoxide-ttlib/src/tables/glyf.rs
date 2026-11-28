@@ -1337,6 +1337,10 @@ impl Glyf {
 	}
 
 	/// `getCoordinates`: the outline, with composite glyphs flattened.
+	///
+	/// With `round`, `otRound` is applied to simple-glyph coordinates and XY
+	/// component offsets before their transforms. Intermediate coordinates of
+	/// nested components are not rounded.
 	pub fn coordinates(&self, gid: u32, order: &GlyphOrder, round: bool) -> Result<Flat> {
 		let mut cache = HashMap::new();
 		let mut visiting = Vec::new();
@@ -1396,7 +1400,11 @@ impl Glyf {
 					translate(&mut coords, (x1 - x2, y1 - y2));
 				}
 				ComponentPlacement::Offset { x, y } => {
-					let mv = (x.value(), y.value());
+					let mut mv = (x.value(), y.value());
+					if round {
+						// Match the offsets encoded by `GlyphComponent.compile`.
+						mv = (ot_round(mv.0) as f64, ot_round(mv.1) as f64);
+					}
 					match c.transform {
 						None => translate(&mut coords, mv),
 						Some(t) => {

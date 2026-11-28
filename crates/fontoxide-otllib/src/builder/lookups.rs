@@ -19,7 +19,7 @@ pub use super::chain::{
 };
 use super::class_def::ClassDefBuilder;
 use super::gpos::{
-	ValuePair, build_mark_array, build_mark2_record, build_pair_pos_classes_subtable,
+	ValuePair, build_mark_array, build_mark2_record, build_pair_pos_classes_subtable, value_format,
 };
 use super::{
 	LayoutTable, MaybeExtended, build_alternate_subst_subtable, build_coverage,
@@ -801,15 +801,26 @@ pub enum PairRule {
 	SubtableBreak,
 }
 
+/// A pair of glyph classes.
+type ClassPair = (Vec<String>, Vec<String>);
+
+/// The class pairs of a class-based PairPos subtable.
+type ClassPairs = IndexMap<ClassPair, ValuePair>;
+
 /// Builds class-based Pair Positioning (GPOS2 format 2) subtables
-/// (`ClassPairPosSubtableBuilder`), starting a new subtable whenever a pair's
+/// (`ClassPairPosSubtableBuilder`), starting a new batch whenever a pair's
 /// classes overlap the classes so far.
+///
+/// Partitions input classes when overlapping first-glyph coverages would hide
+/// pairs. Explicit subtable breaks remain separate.
 #[derive(Debug, Clone)]
 pub struct ClassPairPosSubtableBuilder {
 	glyph_map: GlyphMap,
 	class_def1: Option<ClassDefBuilder>,
 	class_def2: Option<ClassDefBuilder>,
-	values: IndexMap<(Vec<String>, Vec<String>), ValuePair>,
+	values: ClassPairs,
+	/// Completed batches within the current explicit block (`pending_`).
+	pending: Vec<ClassPairs>,
 	force_subtable_break: bool,
 	subtables: Vec<ot::PairPos>,
 }
@@ -822,6 +833,7 @@ impl ClassPairPosSubtableBuilder {
 			class_def1: None,
 			class_def2: None,
 			values: IndexMap::new(),
+			pending: Vec::new(),
 			force_subtable_break: false,
 			subtables: Vec::new(),
 		}
@@ -839,7 +851,11 @@ impl ClassPairPosSubtableBuilder {
 			&& self.class_def1.as_ref().is_some_and(|c| c.can_add(gc1))
 			&& self.class_def2.as_ref().is_some_and(|c| c.can_add(gc2));
 		if !mergeable {
-			self.flush()?;
+			if self.force_subtable_break {
+				self.flush()?;
+			} else if !self.values.is_empty() {
+				self.pending.push(std::mem::take(&mut self.values));
+			}
 			self.class_def1 = Some(ClassDefBuilder::new(true));
 			self.class_def2 = Some(ClassDefBuilder::new(false));
 			self.values = IndexMap::new();
@@ -866,15 +882,170 @@ impl ClassPairPosSubtableBuilder {
 		Ok(self.subtables.clone())
 	}
 
+	/// `flush_`.
 	fn flush(&mut self) -> Result<()> {
 		if self.class_def1.is_none() || self.class_def2.is_none() {
+			self.force_subtable_break = false;
 			return Ok(());
 		}
-		let st = build_pair_pos_classes_subtable(&self.values, &self.glyph_map, None, None)?;
-		self.subtables.push(st);
+		let mut batches = std::mem::take(&mut self.pending);
+		batches.push(std::mem::take(&mut self.values));
+		let mut subtables = Vec::new();
+		for group in group_batches(batches) {
+			if group.len() == 1 {
+				// fontTools skips subtables without a Coverage, which only an
+				// empty batch would give.
+				if !group[0].is_empty() {
+					subtables.push(build_pair_pos_classes_subtable(
+						&group[0],
+						&self.glyph_map,
+						None,
+						None,
+					)?);
+				}
+			} else {
+				subtables.extend(self.build_overlapping_subtables(&group)?);
+			}
+		}
+		self.subtables.extend(subtables);
+		self.class_def1 = None;
+		self.class_def2 = None;
 		self.force_subtable_break = false;
 		Ok(())
 	}
+
+	/// `buildOverlappingSubtables_`: the subtables of batches whose first-glyph
+	/// coverages overlap.
+	fn build_overlapping_subtables(&self, batches: &[ClassPairs]) -> Result<Vec<ot::PairPos>> {
+		// Keep the legacy batches' exact-pair replacement and first-match
+		// priority, but do not let their implicit class0 cells hide rules.
+		let pairs: Vec<(&ClassPair, &ValuePair)> =
+			batches.iter().flat_map(|values| values.iter()).collect();
+		let partition = |side: fn(&ClassPair) -> &Vec<String>| {
+			let (classes, _) =
+				fontoxide_misc::classify_tools::classify(pairs.iter().map(|(k, _)| side(k)), false);
+			let classes: Vec<Vec<String>> = classes
+				.into_iter()
+				.map(|group| group.into_iter().cloned().collect())
+				.collect();
+			let map: HashMap<String, usize> = classes
+				.iter()
+				.enumerate()
+				.flat_map(|(index, group)| group.iter().map(move |g| (g.clone(), index)))
+				.collect();
+			(classes, map)
+		};
+		let (classes1, class_map1) = partition(|k| &k.0);
+		let (classes2, class_map2) = partition(|k| &k.1);
+		let mut class_pairs: IndexMap<(usize, usize), &ValuePair> = IndexMap::new();
+		for ((gc1, gc2), value) in &pairs {
+			let c1s: std::collections::BTreeSet<usize> =
+				gc1.iter().map(|g| class_map1[g]).collect();
+			let c2s: std::collections::BTreeSet<usize> =
+				gc2.iter().map(|g| class_map2[g]).collect();
+			for &c1 in &c1s {
+				for &c2 in &c2s {
+					class_pairs.entry((c1, c2)).or_insert(value);
+				}
+			}
+		}
+
+		// A nonzero ValueFormat2 consumes the second glyph, even when its
+		// adjustment is zero. Preserve the first matching batch's behavior
+		// for each first-glyph class, including its implicit class0 cells.
+		let mut formats2: HashMap<&str, u16> = HashMap::new();
+		for values in batches {
+			let value_format2 = value_format(None, values.values(), 1);
+			for (gc1, _) in values.keys() {
+				for glyph in gc1 {
+					formats2.entry(glyph.as_str()).or_insert(value_format2);
+				}
+			}
+		}
+		let mut one_sided: ClassPairs = IndexMap::new();
+		let mut two_sided: ClassPairs = IndexMap::new();
+		let mut exceptions: IndexMap<(String, String), ValuePair> = IndexMap::new();
+		let mut two_sided_format = 0;
+		for (&(c1, c2), (value1, value2)) in &class_pairs {
+			let (gc1, gc2) = (&classes1[c1], &classes2[c2]);
+			let value_format2 = formats2[gc1[0].as_str()];
+			if value_format2 != 0 {
+				two_sided.insert((gc1.clone(), gc2.clone()), (value1.clone(), value2.clone()));
+				two_sided_format |= value_format2;
+			} else {
+				one_sided.insert((gc1.clone(), gc2.clone()), (value1.clone(), None));
+				if value2.as_ref().is_some_and(|v| v.format() != 0) {
+					// These newly reachable two-sided rules must consume the
+					// second glyph without changing adjacent one-sided rules.
+					// Glyph-pair subtables can fall through on a missing pair.
+					for a in gc1 {
+						for b in gc2 {
+							exceptions
+								.insert((a.clone(), b.clone()), (value1.clone(), value2.clone()));
+						}
+					}
+				}
+			}
+		}
+
+		let glyph_map = &self.glyph_map;
+		let mut subtables = build_pair_pos_glyphs(&exceptions, glyph_map)?;
+		if !one_sided.is_empty() {
+			subtables.push(build_pair_pos_classes_subtable(
+				&one_sided,
+				glyph_map,
+				None,
+				Some(0),
+			)?);
+		}
+		if !two_sided.is_empty() {
+			two_sided_format |= value_format(None, two_sided.values(), 1);
+			subtables.push(build_pair_pos_classes_subtable(
+				&two_sided,
+				glyph_map,
+				None,
+				Some(two_sided_format),
+			)?);
+		}
+		Ok(subtables)
+	}
+}
+
+/// `ClassPairPosSubtableBuilder.groupBatches_`: the batches connected by
+/// first-glyph coverage, in the order of their first batch.
+///
+/// Only batches connected by first-glyph coverage need repartitioning.
+/// Combining unrelated batches can turn many small matrices into one quadratic
+/// matrix, before GPOS compaction has a chance to run.
+fn group_batches(batches: Vec<ClassPairs>) -> Vec<Vec<ClassPairs>> {
+	let mut parents: Vec<usize> = (0..batches.len()).collect();
+	fn find(parents: &mut [usize], mut index: usize) -> usize {
+		while parents[index] != index {
+			parents[index] = parents[parents[index]];
+			index = parents[index];
+		}
+		index
+	}
+	let mut owners: HashMap<&str, usize> = HashMap::new();
+	for (index, values) in batches.iter().enumerate() {
+		for (gc1, _) in values.keys() {
+			for glyph in gc1 {
+				let other = *owners.entry(glyph.as_str()).or_insert(index);
+				let (root1, root2) = (find(&mut parents, index), find(&mut parents, other));
+				if root1 != root2 {
+					parents[root1.max(root2)] = root1.min(root2);
+				}
+			}
+		}
+	}
+	let roots: Vec<usize> = (0..batches.len())
+		.map(|index| find(&mut parents, index))
+		.collect();
+	let mut groups: IndexMap<usize, Vec<ClassPairs>> = IndexMap::new();
+	for (values, root) in batches.into_iter().zip(roots) {
+		groups.entry(root).or_default().push(values);
+	}
+	groups.into_values().collect()
 }
 
 /// Builds a Pair Positioning (GPOS2) lookup (`PairPosBuilder`).
@@ -1487,7 +1658,15 @@ impl LookupBuilder {
 							.map(|s| s.map(LookupSubTable::SingleSubst))
 					})
 					.collect::<Result<_>>()?;
-				b.common.build_lookup(subtables)
+				let mut lookup = b.common.build_lookup(subtables)?;
+				if let Some(lookup) = &mut lookup {
+					crate::optimize::gsub::compact_single_subst_with(
+						b.common.glyph_map.has_extended_glyph_ids(),
+						font.optimize_font_speed,
+						lookup,
+					)?;
+				}
+				Ok(lookup)
 			}
 			LookupBuilder::CursivePos(b) => {
 				let subtables = split_at_breaks(&b.attachments)

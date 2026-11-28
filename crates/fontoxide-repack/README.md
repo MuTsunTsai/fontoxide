@@ -16,7 +16,7 @@ uharfbuzz is installed, so most projects do not need it directly. The
 ## Compatibility
 
 The output is the same, byte for byte, as that of the HarfBuzz version bundled
-with uharfbuzz 0.57.0 (HarfBuzz 15.0.0), which fontTools 4.68.0 uses with
+with uharfbuzz 0.57.0 (HarfBuzz 15.0.0), which fontTools 4.69.1 uses with
 `fonttools[all]`. Differences from fontTools are listed in
 [COMPATIBILITY.md](https://github.com/MuTsunTsai/fontoxide/blob/main/COMPATIBILITY.md).
 

@@ -28,3 +28,16 @@ Glyph q was not compatible:
 === --ignore-missing
 --- return
 None
+=== --show-graph
+[0] '' (normalized: default)
+├── [1] 'ASCN=648.0' (normalized: ASCN=1.0)
+└── [2] 'wdth=60.0' (normalized: wdth=-1.0)
+--- return
+None
+=== --jobs	3	--show-all	--json
+{"a": [{"type": "nothing", "master_1": "''", "master_2": "'wdth=60.0'", "master_1_idx": 0, "master_2_idx": 2}], "b": [{"type": "nothing", "master_1": "''", "master_2": "'ASCN=648.0'", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "''", "master_2": "'wdth=60.0'", "master_1_idx": 0, "master_2_idx": 2}], "q": [{"type": "nothing", "master_1": "''", "master_2": "'ASCN=648.0'", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "''", "master_2": "'wdth=60.0'", "master_1_idx": 0, "master_2_idx": 2}]}
+--- return
+{"a": [{"type": "nothing", "master_1": "''", "master_2": "'wdth=60.0'", "master_1_idx": 0, "master_2_idx": 2}], "b": [{"type": "nothing", "master_1": "''", "master_2": "'ASCN=648.0'", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "''", "master_2": "'wdth=60.0'", "master_1_idx": 0, "master_2_idx": 2}], "q": [{"type": "nothing", "master_1": "''", "master_2": "'ASCN=648.0'", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "''", "master_2": "'wdth=60.0'", "master_1_idx": 0, "master_2_idx": 2}]}
+=== -j	2
+--- return
+None

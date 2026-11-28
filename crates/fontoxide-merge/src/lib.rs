@@ -38,10 +38,25 @@ use fontoxide_ttlib::tables::{
 	Base, Cff, Cmap, Cvt, Fpgm, Gasp, Gdef, Glyf, Gpos, Gsub, Head, Hmtx, Jstf, Loca, Math, Maxp,
 	Name, Os2, Post, Prep, Vmtx,
 };
-use fontoxide_ttlib::{Font, ReadOptions, Table, Tag};
+use fontoxide_ttlib::{Font, ReadOptions, Table, Tag, WriteOptions};
 
-pub use cli::{USAGE, main};
-pub use cmap::{DuplicateGlyphs, compute_mega_glyph_order, flatten_dmap, rename_cff_char_strings};
+pub use cli::{HELP, main, main_with};
+pub use cmap::{
+	DuplicateGlyphs, cmap_post_merge, compute_mega_glyph_order, flatten_dmap,
+	rename_cff_char_strings,
+};
+
+/// An input of [`Merger::merge_inputs`]: in fontTools, a file name or a
+/// `TTFont`.
+#[derive(Debug)]
+pub enum Input<'a> {
+	/// A font file.
+	Path(&'a std::path::Path),
+	/// The data of a font file.
+	Data(&'a [u8]),
+	/// A font object, serialized in memory.
+	Font(&'a mut Font),
+}
 pub use options::{Item, Options};
 pub use tables::merge_os2_fs_type;
 pub use unicode::is_default_ignorable;
@@ -198,6 +213,24 @@ impl Merger {
 			.iter()
 			.map(std::fs::read)
 			.collect::<std::io::Result<Vec<_>>>()?;
+		self.merge(&fontfiles)
+	}
+
+	/// Merges fonts given as file names, data of font files, or font objects,
+	/// which can be mixed (`merge`). Returns the merged font.
+	///
+	/// Font objects are serialized in memory (`save` to a `BytesIO`, here
+	/// [`Font::write`] with the default options), including any unsaved changes;
+	/// they are not otherwise changed.
+	pub fn merge_inputs(&mut self, inputs: &mut [Input<'_>]) -> Result<Font> {
+		let mut fontfiles: Vec<Vec<u8>> = Vec::with_capacity(inputs.len());
+		for input in inputs.iter_mut() {
+			fontfiles.push(match input {
+				Input::Path(path) => std::fs::read(path)?,
+				Input::Data(data) => data.to_vec(),
+				Input::Font(font) => font.write(&WriteOptions::default())?,
+			});
+		}
 		self.merge(&fontfiles)
 	}
 
@@ -382,6 +415,7 @@ impl Merger {
 	/// `_postMerge`. The layout tables were made whole when merged
 	/// (`layoutPostMerge`).
 	fn post_merge(&mut self, font: &mut Font) -> Result<()> {
+		cmap::cmap_post_merge(font)?;
 		// _dropPostGlyphNamesIfNeeded
 		if font.contains(Tag::new(b"post"))
 			&& font.glyph_order()?.len() > 0xFFFF

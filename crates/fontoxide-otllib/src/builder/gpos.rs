@@ -480,7 +480,11 @@ pub fn build_value(fields: &[(&str, i16)]) -> Result<ValueRecord> {
 
 /// `_getValueFormat`: the given format, or the union of the formats of the
 /// first (`i == 0`) or second value records.
-fn value_format<'a>(f: Option<u16>, values: impl Iterator<Item = &'a ValuePair>, i: usize) -> u16 {
+pub(crate) fn value_format<'a>(
+	f: Option<u16>,
+	values: impl Iterator<Item = &'a ValuePair>,
+	i: usize,
+) -> u16 {
 	if let Some(f) = f {
 		return f;
 	}

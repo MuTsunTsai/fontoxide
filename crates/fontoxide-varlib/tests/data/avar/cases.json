@@ -1,0 +1,1975 @@
+{
+ "cli": [
+  {
+   "command": "map",
+   "args": [
+    "map-none.ttf"
+   ],
+   "code": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-none.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=650\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-none.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=100\nwdth=50\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-none.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-none.ttf"
+   ],
+   "code": 0,
+   "stdout": "wght=400\nwdth=100\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-none.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=650\nwdth=100\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-none.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=100\nwdth=50\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-none.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wght=400\nwdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-none.ttf"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-none.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=0.5\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-none.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=-1\nwdth=-1\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-none.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=-0.25\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-none.ttf"
+   ],
+   "code": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-none.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=325400\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-none.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=650\nwdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-none.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wdth=2287.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-none.ttf"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-none.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=650\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-none.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=0.5\nwdth=-0.25\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-none.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar1.ttf"
+   ],
+   "code": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar1.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=775\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar1.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=100\nwdth=50\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar1.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-avar1.ttf"
+   ],
+   "code": 0,
+   "stdout": "wght=400\nwdth=100\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-avar1.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=775\nwdth=100\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-avar1.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=100\nwdth=50\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-avar1.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wght=400\nwdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-avar1.ttf"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-avar1.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=0.75\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-avar1.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=-1\nwdth=-1\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-avar1.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=-0.25\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-avar1.ttf"
+   ],
+   "code": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-avar1.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=325400\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-avar1.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=775\nwdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-avar1.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wdth=2287.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-avar1.ttf"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-avar1.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=650\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-avar1.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=0.75\nwdth=-0.25\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-avar1.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar2.ttf"
+   ],
+   "code": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar2.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=775\nwdth=104.688\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar2.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=100\nwdth=50\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar2.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-avar2.ttf"
+   ],
+   "code": 0,
+   "stdout": "wght=400\nwdth=100\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-avar2.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=775\nwdth=104.688\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-avar2.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=100\nwdth=50\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "map-avar2.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wght=400\nwdth=87.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-avar2.ttf"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-avar2.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=0.75\nwdth=0.1875\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-avar2.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=-1\nwdth=-1\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-f",
+    "-o",
+    "map-avar2.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=-0.25\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-avar2.ttf"
+   ],
+   "code": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-avar2.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=900\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-avar2.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=775\nwdth=96.875\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "map-avar2.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wdth=125\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-avar2.ttf"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-avar2.ttf",
+    "wght=650"
+   ],
+   "code": 0,
+   "stdout": "wght=1\nwdth=0\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-avar2.ttf",
+    "wght=0.5",
+    "wdth=-0.25"
+   ],
+   "code": 0,
+   "stdout": "wght=0.75\nwdth=-0.0625\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "-i",
+    "-f",
+    "-o",
+    "map-avar2.ttf",
+    "wdth=87.5"
+   ],
+   "code": 0,
+   "stdout": "wght=0\nwdth=1\n",
+   "stderr": ""
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar1.ttf",
+    "wght"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.map [-h] [-f] [-i] [-o]\n                                 varfont.ttf [[AXIS=value...] ...]\nfonttools varLib.avar.map: error: Invalid coordinate 'wght'. Expected AXIS=value, e.g. wght=500\n"
+  },
+  {
+   "command": "map",
+   "args": [
+    "map-avar1.ttf",
+    "XXXX=1"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.map [-h] [-f] [-i] [-o]\n                                 varfont.ttf [[AXIS=value...] ...]\nfonttools varLib.avar.map: error: Unknown axis tag(s): XXXX\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "identity3.ttf",
+    "aaaa=0.4"
+   ],
+   "code": 0,
+   "stdout": "aaaa=600.0\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "identity3.ttf",
+    "aaaa=600"
+   ],
+   "code": 0,
+   "stdout": "aaaa=600.0\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--vary",
+    "aaaa,bbbb",
+    "identity3.ttf",
+    "aaaa=0.5",
+    "bbbb=0.25"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.5\nbbbb=0.25\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--pin",
+    "bbbb=650,cccc",
+    "identity3.ttf",
+    "aaaa=0.3"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.3\nbbbb=0.5\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "--pin",
+    "bbbb",
+    "identity3.ttf",
+    "aaaa=0.3333333333333333"
+   ],
+   "code": 0,
+   "stdout": "aaaa=566.68\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "identity1.ttf",
+    "aaaa=0.6"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.6\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "identity1.ttf",
+    "aaaa=0.6"
+   ],
+   "code": 0,
+   "stdout": "aaaa=700.0\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "--pin",
+    "aaaa=1000",
+    "identity1.ttf",
+    "aaaa=0"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.reverse [-h] [-f] [-i] [-o] [--pin AXIS[=value]]\n                                     [--vary AXIS[,AXIS...]] [--show-error]\n                                     varfont.ttf [[AXIS=value...] ...]\nfonttools varLib.avar.reverse: error: Pinned coordinate for aaaa must be in [100.0, 900.0]\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "--pin",
+    "aaaa=nan",
+    "identity1.ttf",
+    "aaaa=0"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.reverse [-h] [-f] [-i] [-o] [--pin AXIS[=value]]\n                                     [--vary AXIS[,AXIS...]] [--show-error]\n                                     varfont.ttf [[AXIS=value...] ...]\nfonttools varLib.avar.reverse: error: Pinned coordinate for aaaa must be in [100.0, 900.0]\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "--pin",
+    "XXXX",
+    "identity1.ttf",
+    "aaaa=0"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.reverse [-h] [-f] [-i] [-o] [--pin AXIS[=value]]\n                                     [--vary AXIS[,AXIS...]] [--show-error]\n                                     varfont.ttf [[AXIS=value...] ...]\nfonttools varLib.avar.reverse: error: Unknown axis tag(s): XXXX\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "--pin",
+    "aaaa=",
+    "identity1.ttf",
+    "aaaa=0"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.reverse [-h] [-f] [-i] [-o] [--pin AXIS[=value]]\n                                     [--vary AXIS[,AXIS...]] [--show-error]\n                                     varfont.ttf [[AXIS=value...] ...]\nfonttools varLib.avar.reverse: error: Invalid coordinate 'aaaa='. Expected AXIS=value, e.g. wght=500\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "coupled.ttf"
+   ],
+   "code": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-f",
+    "coupled.ttf"
+   ],
+   "code": 0,
+   "stdout": "aaaa=400.0\nbbbb=400.0\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "-f",
+    "coupled.ttf"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.0\nbbbb=0.0\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "--show-error",
+    "coupled.ttf",
+    "aaaa=600",
+    "bbbb=700"
+   ],
+   "code": 0,
+   "stdout": "aaaa=600.0\nbbbb=599.98\n",
+   "stderr": "normalized residual error: 3.45267e-05\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "--show-error",
+    "-i",
+    "-o",
+    "coupled.ttf",
+    "aaaa=0.4",
+    "bbbb=0.6"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.4\nbbbb=0.39996\n",
+   "stderr": "normalized residual error: 3.45267e-05\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "coupled.ttf",
+    "bbbb=0.3"
+   ],
+   "code": 0,
+   "stdout": "bbbb=550.0\n",
+   "stderr": ""
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "--show-error",
+    "saturating.ttf",
+    "aaaa=1"
+   ],
+   "code": 0,
+   "stdout": "aaaa=899.96\n",
+   "stderr": "normalized residual error: 0.5\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "saturating.ttf",
+    "aaaa=0.3"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.6\n",
+   "stderr": "normalized residual error: 1.2207e-05\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "product.ttf",
+    "aaaa=0.2",
+    "bbbb=0.6",
+    "cccc=0.06"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.2\nbbbb=0.6\n",
+   "stderr": "normalized residual error: 2.74047e-05\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "--show-error",
+    "product.ttf",
+    "aaaa=600",
+    "bbbb=700"
+   ],
+   "code": 0,
+   "stdout": "aaaa=600.0\nbbbb=700.0\n",
+   "stderr": "normalized residual error: 3.45267e-05\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "product-steep.ttf",
+    "cccc=1"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.4714\nbbbb=0.4714\n",
+   "stderr": "normalized residual error: 0.942793\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "--show-error",
+    "sparse.ttf",
+    "cccc=0.75"
+   ],
+   "code": 0,
+   "stdout": "aaaa=775.0\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "--show-error",
+    "--pin",
+    "aaaa=400",
+    "sparse.ttf",
+    "cccc=0.75"
+   ],
+   "code": 0,
+   "stdout": "bbbb=775.0\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "clipping.ttf",
+    "aaaa=0.5"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.25\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "clipping.ttf",
+    "aaaa=1"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.5\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "clipping.ttf",
+    "aaaa=-1"
+   ],
+   "code": 0,
+   "stdout": "aaaa=-0.5\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "clipping.ttf",
+    "aaaa=0.123"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.0615\n",
+   "stderr": "normalized residual error: 4.6875e-05\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "jump05.ttf",
+    "aaaa=0",
+    "bbbb=0.5",
+    "cccc=0.25"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.5\nbbbb=0.4167\n",
+   "stderr": "normalized residual error: 0.204124\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "jump05.ttf",
+    "aaaa=-0.5",
+    "bbbb=0.5",
+    "cccc=0.5"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.5\nbbbb=0.6667\n",
+   "stderr": "normalized residual error: 0.408248\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "--vary",
+    "bbbb",
+    "jump05.ttf",
+    "aaaa=-0.5",
+    "bbbb=0.5",
+    "cccc=0.5"
+   ],
+   "code": 0,
+   "stdout": "bbbb=0.5\n",
+   "stderr": "normalized residual error: 0.707107\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "jump-neg05.ttf",
+    "aaaa=0.5",
+    "bbbb=0.5",
+    "cccc=0.5"
+   ],
+   "code": 0,
+   "stdout": "aaaa=-0.5\nbbbb=0.6667\n",
+   "stderr": "normalized residual error: 0.408248\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "jump1.ttf",
+    "aaaa=-1",
+    "bbbb=0.5",
+    "cccc=0.5"
+   ],
+   "code": 0,
+   "stdout": "aaaa=-1.0\nbbbb=0.5\n",
+   "stderr": "normalized residual error: 0.5\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "jump-neg1.ttf",
+    "aaaa=1",
+    "bbbb=0.5",
+    "cccc=0.5"
+   ],
+   "code": 0,
+   "stdout": "aaaa=1.0\nbbbb=0.5\n",
+   "stderr": "normalized residual error: 0.5\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "jump-planes.ttf",
+    "aaaa=-0.5",
+    "bbbb=-0.5",
+    "cccc=0.5",
+    "dddd=0.5"
+   ],
+   "code": 0,
+   "stdout": "aaaa=-0.5\nbbbb=-0.5\ncccc=0.5\n",
+   "stderr": "normalized residual error: 0.5\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "jump-folded.ttf",
+    "aaaa=-1",
+    "bbbb=0.5",
+    "cccc=0.5"
+   ],
+   "code": 0,
+   "stdout": "aaaa=-1.0\nbbbb=0.5\n",
+   "stderr": "normalized residual error: 0.5\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "mixed.ttf",
+    "aaaa=0.3",
+    "bbbb=0.2",
+    "cccc=0.4"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.1402\nbbbb=0.251\n",
+   "stderr": "normalized residual error: 0.365505\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "--show-error",
+    "mixed.ttf",
+    "aaaa=300",
+    "bbbb=750"
+   ],
+   "code": 0,
+   "stdout": "aaaa=262.5\nbbbb=750.0\n",
+   "stderr": "normalized residual error: 2.37262e-05\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "-o",
+    "--show-error",
+    "plateau1.ttf",
+    "aaaa=0.5"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.25\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "reverse",
+   "args": [
+    "-i",
+    "--show-error",
+    "plateau1.ttf",
+    "aaaa=0.2"
+   ],
+   "code": 0,
+   "stdout": "aaaa=450.0\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "coupled.ttf",
+    "aaaa=600",
+    "bbbb=700"
+   ],
+   "code": 0,
+   "stdout": "aaaa=600.0\nbbbb=699.98\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "-o",
+    "coupled.ttf",
+    "aaaa=600",
+    "bbbb=700"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.4\nbbbb=0.6\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "-f",
+    "-o",
+    "coupled.ttf",
+    "aaaa=600",
+    "bbbb=700"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.4\nbbbb=0.6\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "product.ttf",
+    "aaaa=600",
+    "bbbb=700"
+   ],
+   "code": 0,
+   "stdout": "aaaa=600.0\nbbbb=699.98\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "-o",
+    "product.ttf",
+    "aaaa=600",
+    "bbbb=700"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.4\nbbbb=0.6\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "-f",
+    "-o",
+    "product.ttf",
+    "aaaa=600",
+    "bbbb=700"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.4\nbbbb=0.6\ncccc=0.0\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "mixed.ttf",
+    "aaaa=300",
+    "bbbb=750"
+   ],
+   "code": 0,
+   "stdout": "aaaa=300.0\nbbbb=750.0\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "-o",
+    "mixed.ttf",
+    "aaaa=300",
+    "bbbb=750"
+   ],
+   "code": 0,
+   "stdout": "aaaa=-0.3333\nbbbb=0.7\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "-f",
+    "-o",
+    "mixed.ttf",
+    "aaaa=300",
+    "bbbb=750"
+   ],
+   "code": 0,
+   "stdout": "aaaa=-0.3333\nbbbb=0.7\ncccc=0.0\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "jump05.ttf",
+    "aaaa=650",
+    "bbbb=650"
+   ],
+   "code": 0,
+   "stdout": "aaaa=650.0\nbbbb=650.0\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "-o",
+    "jump05.ttf",
+    "aaaa=650",
+    "bbbb=650"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.5\nbbbb=0.5\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "--show-error",
+    "-f",
+    "-o",
+    "jump05.ttf",
+    "aaaa=650",
+    "bbbb=650"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.5\nbbbb=0.5\ncccc=0.0\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "roundtrip",
+   "args": [
+    "-o",
+    "--show-error",
+    "--vary",
+    "aaaa",
+    "--pin",
+    "bbbb=650,cccc",
+    "product.ttf",
+    "aaaa=600",
+    "bbbb=650"
+   ],
+   "code": 0,
+   "stdout": "aaaa=0.4\nbbbb=0.5\n",
+   "stderr": "normalized residual error: 0\n"
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "analyze-identity.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"defaultOutput\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1.0,\n      1.0\n    ],\n    \"wdth\": [\n      -1.0,\n      1.0\n    ],\n    \"priv\": [\n      0,\n      0\n    ]\n  },\n  \"boundaries\": [],\n  \"regions\": []\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "analyze-hidden.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        0.5,\n        1.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        -0.5,\n        0.0,\n        1.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"defaultOutput\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ],\n    \"priv\": [\n      0.0,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wght\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            -1.0,\n            0.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wght\",\n      \"value\": 0.5,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            -1.0,\n            0.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wght\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            -1.0,\n            0.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wdth\",\n      \"value\": -1.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wdth\",\n      \"value\": -0.5,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wdth\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 1,\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            -1.0,\n            0.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"priv\": 1.0\n      },\n      \"interaction\": true\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "analyze-preimages.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": 100.0,\n      \"default\": 400.0,\n      \"maximum\": 900.0,\n      \"knots\": [\n        100.0,\n        400.0,\n        525.0,\n        650.0,\n        900.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"defaultOutput\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ],\n    \"priv\": [\n      0.0,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"segment\",\n      \"axis\": \"wght\",\n      \"value\": 400.0\n    },\n    {\n      \"kind\": \"segment\",\n      \"axis\": \"wght\",\n      \"value\": 525.0\n    },\n    {\n      \"kind\": \"segment\",\n      \"axis\": \"wght\",\n      \"value\": 650.0\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 525.0,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 650.0,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"priv\": 1.0\n      },\n      \"interaction\": false\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "analyze-bounds.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        -0.5,\n        0.0,\n        0.5,\n        1.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"defaultOutput\": {\n    \"wght\": 0.0999755859375,\n    \"wdth\": 0.0,\n    \"priv\": 0.25\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ],\n    \"priv\": [\n      -0.25,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wght\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wght\",\n      \"value\": 0.5,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wght\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 2,\n      \"axis\": \"wght\",\n      \"value\": -1.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 2,\n      \"axis\": \"wght\",\n      \"value\": -0.5,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 2,\n      \"axis\": \"wght\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 2,\n      \"axis\": \"wdth\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            -1.0,\n            0.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 2,\n      \"axis\": \"wdth\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            -1.0,\n            0.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {},\n      \"outputs\": {\n        \"wght\": 0.0999755859375,\n        \"priv\": 0.25\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 1,\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"wght\": 0.75,\n        \"priv\": -0.5\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 2,\n      \"ranges\": {\n        \"wght\": [\n          [\n            -1.0,\n            0.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"wght\": -0.5,\n        \"priv\": 1.0\n      },\n      \"interaction\": true\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "analyze-bias.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"defaultOutput\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 1.0\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ],\n    \"priv\": [\n      1,\n      1\n    ]\n  },\n  \"boundaries\": [],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {},\n      \"outputs\": {\n        \"priv\": 2.0\n      },\n      \"interaction\": false\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "analyze-tent.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        0.5,\n        1.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"defaultOutput\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ],\n    \"priv\": [\n      0.0,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 0.5,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"priv\": 1.0\n      },\n      \"interaction\": false\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "analyze-hyperbola.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"defaultOutput\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ],\n    \"priv\": [\n      0.0,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wdth\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wdth\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"priv\": 1.0\n      },\n      \"interaction\": true\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "analyze-peak.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        0.5,\n        1.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        0.5,\n        1.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"defaultOutput\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ],\n    \"priv\": [\n      0.0,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 0.5,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wdth\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wdth\",\n      \"value\": 0.5,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wdth\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"priv\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"priv\": 1.0\n      },\n      \"interaction\": true\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "analyze-saddle.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        1.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": -1.0,\n      \"default\": 0.0,\n      \"maximum\": 1.0,\n      \"knots\": [\n        -1.0,\n        0.0,\n        0.4000244140625,\n        1.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"defaultOutput\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ],\n    \"priv\": [\n      -0.75,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"segment\",\n      \"axis\": \"wdth\",\n      \"value\": 0.0\n    },\n    {\n      \"kind\": \"segment\",\n      \"axis\": \"wdth\",\n      \"value\": 0.4000244140625\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": -1.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wght\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"wght\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 2,\n      \"axis\": \"wdth\",\n      \"value\": -1.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 2,\n      \"axis\": \"wdth\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 3,\n      \"axis\": \"wdth\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 3,\n      \"axis\": \"wdth\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 4,\n      \"axis\": \"wght\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 4,\n      \"axis\": \"wght\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 4,\n      \"axis\": \"wdth\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 4,\n      \"axis\": \"wdth\",\n      \"value\": 1.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"wght\",\n        \"priv\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {\n        \"wght\": [\n          [\n            -1.0,\n            0.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"priv\": 0.25\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 1,\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"priv\": -0.5\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 2,\n      \"ranges\": {\n        \"wdth\": [\n          [\n            -1.0,\n            0.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"priv\": 0.75\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 3,\n      \"ranges\": {\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"priv\": -0.25\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 4,\n      \"ranges\": {\n        \"wght\": [\n          [\n            0.0,\n            1.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            0.0,\n            1.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"wght\": -0.25,\n        \"priv\": 1.5\n      },\n      \"interaction\": true\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "map-avar2.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"wght\": {\n      \"minimum\": 100.0,\n      \"default\": 400.0,\n      \"maximum\": 900.0,\n      \"knots\": [\n        100.0,\n        400.0,\n        650.0,\n        900.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": 50.0,\n      \"default\": 100.0,\n      \"maximum\": 125.0,\n      \"knots\": [\n        50.0,\n        100.0,\n        125.0\n      ]\n    }\n  },\n  \"fixed\": {},\n  \"defaultOutput\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0\n  },\n  \"outputBounds\": {\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"segment\",\n      \"axis\": \"wght\",\n      \"value\": 400.0\n    },\n    {\n      \"kind\": \"segment\",\n      \"axis\": \"wght\",\n      \"value\": 650.0\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"wdth\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"wght\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"wdth\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"wdth\": 0.25\n      },\n      \"interaction\": false\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "jump05.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"aaaa\": {\n      \"minimum\": 100.0,\n      \"default\": 400.0,\n      \"maximum\": 900.0,\n      \"knots\": [\n        100.0,\n        400.0,\n        650.0,\n        900.0\n      ]\n    },\n    \"bbbb\": {\n      \"minimum\": 100.0,\n      \"default\": 400.0,\n      \"maximum\": 900.0,\n      \"knots\": [\n        100.0,\n        400.0,\n        900.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"cccc\": 400.0\n  },\n  \"defaultOutput\": {\n    \"aaaa\": 0.0,\n    \"bbbb\": 0.0,\n    \"cccc\": 0.0\n  },\n  \"outputBounds\": {\n    \"aaaa\": [\n      -1,\n      1\n    ],\n    \"bbbb\": [\n      -1,\n      1\n    ],\n    \"cccc\": [\n      0.0,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"aaaa\",\n      \"value\": 650.0,\n      \"roles\": [\n        \"end\",\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"bbbb\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"aaaa\",\n        \"cccc\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"bbbb\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"aaaa\": [\n          [\n            650.0,\n            650.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"aaaa\",\n        \"cccc\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"bbbb\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"aaaa\": [\n          [\n            650.0,\n            650.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"aaaa\",\n        \"cccc\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {\n        \"aaaa\": [\n          [\n            650.0,\n            650.0\n          ]\n        ],\n        \"bbbb\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"aaaa\": -1.0,\n        \"cccc\": 1.0\n      },\n      \"interaction\": true\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "mixed.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"aaaa\": {\n      \"minimum\": 100.0,\n      \"default\": 400.0,\n      \"maximum\": 900.0,\n      \"knots\": [\n        100.0,\n        400.0,\n        650.0,\n        733.3163784333673,\n        900.0\n      ]\n    },\n    \"bbbb\": {\n      \"minimum\": 100.0,\n      \"default\": 400.0,\n      \"maximum\": 900.0,\n      \"knots\": [\n        100.0,\n        400.0,\n        750.006103515625,\n        900.0\n      ]\n    }\n  },\n  \"fixed\": {\n    \"cccc\": 400.0\n  },\n  \"defaultOutput\": {\n    \"aaaa\": 0.125,\n    \"bbbb\": 0.0,\n    \"cccc\": 0.0\n  },\n  \"outputBounds\": {\n    \"aaaa\": [\n      -0.875,\n      1\n    ],\n    \"bbbb\": [\n      -1,\n      1\n    ],\n    \"cccc\": [\n      0.0,\n      0.5\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"segment\",\n      \"axis\": \"aaaa\",\n      \"value\": 400.0\n    },\n    {\n      \"kind\": \"segment\",\n      \"axis\": \"aaaa\",\n      \"value\": 650.0\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"aaaa\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"bbbb\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"aaaa\",\n        \"cccc\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"aaaa\",\n      \"value\": 733.3163784333673,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"bbbb\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"aaaa\",\n        \"cccc\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"aaaa\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"bbbb\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"aaaa\",\n        \"cccc\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"bbbb\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"aaaa\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"aaaa\",\n        \"cccc\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"bbbb\",\n      \"value\": 750.006103515625,\n      \"roles\": [\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"aaaa\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"aaaa\",\n        \"cccc\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"bbbb\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"aaaa\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"aaaa\",\n        \"cccc\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {},\n      \"outputs\": {\n        \"aaaa\": 0.125\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 1,\n      \"ranges\": {\n        \"aaaa\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"bbbb\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"aaaa\": 0.5,\n        \"cccc\": 0.5\n      },\n      \"interaction\": true\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "Amstelvar-avar2.subset.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": {\n    \"GRAD\": {\n      \"minimum\": -300.0,\n      \"default\": 0.0,\n      \"maximum\": 500.0,\n      \"knots\": [\n        -300.0,\n        0.0,\n        500.0\n      ]\n    },\n    \"XTRA\": {\n      \"minimum\": 324.0,\n      \"default\": 562.0,\n      \"maximum\": 640.0,\n      \"knots\": [\n        324.0,\n        562.0,\n        640.0\n      ]\n    },\n    \"XOPQ\": {\n      \"minimum\": 18.0,\n      \"default\": 176.0,\n      \"maximum\": 263.0,\n      \"knots\": [\n        18.0,\n        176.0,\n        263.0\n      ]\n    },\n    \"YOPQ\": {\n      \"minimum\": 15.0,\n      \"default\": 124.0,\n      \"maximum\": 132.0,\n      \"knots\": [\n        15.0,\n        124.0,\n        132.0\n      ]\n    },\n    \"YTLC\": {\n      \"minimum\": 420.0,\n      \"default\": 500.0,\n      \"maximum\": 570.0,\n      \"knots\": [\n        420.0,\n        500.0,\n        570.0\n      ]\n    },\n    \"YTUC\": {\n      \"minimum\": 500.0,\n      \"default\": 750.0,\n      \"maximum\": 1000.0,\n      \"knots\": [\n        500.0,\n        750.0,\n        1000.0\n      ]\n    },\n    \"YTAS\": {\n      \"minimum\": 500.0,\n      \"default\": 767.0,\n      \"maximum\": 983.0,\n      \"knots\": [\n        500.0,\n        767.0,\n        983.0\n      ]\n    },\n    \"YTDE\": {\n      \"minimum\": -500.0,\n      \"default\": -240.0,\n      \"maximum\": -138.0,\n      \"knots\": [\n        -500.0,\n        -240.0,\n        -138.0\n      ]\n    },\n    \"YTFI\": {\n      \"minimum\": 425.0,\n      \"default\": 760.0,\n      \"maximum\": 1000.0,\n      \"knots\": [\n        425.0,\n        760.0,\n        1000.0\n      ]\n    },\n    \"wght\": {\n      \"minimum\": 100.0,\n      \"default\": 400.0,\n      \"maximum\": 900.0,\n      \"knots\": [\n        100.0,\n        400.0,\n        900.0\n      ]\n    },\n    \"wdth\": {\n      \"minimum\": 50.0,\n      \"default\": 100.0,\n      \"maximum\": 125.0,\n      \"knots\": [\n        50.0,\n        100.0,\n        125.0\n      ]\n    },\n    \"opsz\": {\n      \"minimum\": 8.0,\n      \"default\": 14.0,\n      \"maximum\": 144.0,\n      \"knots\": [\n        8.0,\n        14.0,\n        144.0\n      ]\n    }\n  },\n  \"fixed\": {},\n  \"defaultOutput\": {\n    \"GRAD\": 0.0,\n    \"XTRA\": 0.0,\n    \"XOPQ\": 0.0,\n    \"YOPQ\": 0.0,\n    \"YTLC\": 0.0,\n    \"YTUC\": 0.0,\n    \"YTAS\": 0.0,\n    \"YTDE\": 0.0,\n    \"YTFI\": 0.0,\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"opsz\": 0.0\n  },\n  \"outputBounds\": {\n    \"GRAD\": [\n      -1,\n      1\n    ],\n    \"XTRA\": [\n      -1,\n      1\n    ],\n    \"XOPQ\": [\n      -1,\n      1\n    ],\n    \"YOPQ\": [\n      -1,\n      1\n    ],\n    \"YTLC\": [\n      -1,\n      1\n    ],\n    \"YTUC\": [\n      -1,\n      1\n    ],\n    \"YTAS\": [\n      -1,\n      1\n    ],\n    \"YTDE\": [\n      -1,\n      1\n    ],\n    \"YTFI\": [\n      -1,\n      1\n    ],\n    \"wght\": [\n      -1,\n      1\n    ],\n    \"wdth\": [\n      -1,\n      1\n    ],\n    \"opsz\": [\n      -1,\n      1\n    ]\n  },\n  \"boundaries\": [\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"GRAD\",\n      \"value\": -300.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 0,\n      \"axis\": \"GRAD\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"GRAD\",\n      \"value\": 0.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 1,\n      \"axis\": \"GRAD\",\n      \"value\": 500.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 2,\n      \"axis\": \"XTRA\",\n      \"value\": 324.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"XTRA\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 2,\n      \"axis\": \"XTRA\",\n      \"value\": 562.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"XTRA\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 3,\n      \"axis\": \"XTRA\",\n      \"value\": 562.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"XTRA\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 3,\n      \"axis\": \"XTRA\",\n      \"value\": 640.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"XTRA\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 4,\n      \"axis\": \"XOPQ\",\n      \"value\": 18.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 4,\n      \"axis\": \"XOPQ\",\n      \"value\": 176.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 5,\n      \"axis\": \"XOPQ\",\n      \"value\": 176.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 5,\n      \"axis\": \"XOPQ\",\n      \"value\": 263.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 6,\n      \"axis\": \"YOPQ\",\n      \"value\": 15.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 6,\n      \"axis\": \"YOPQ\",\n      \"value\": 124.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 7,\n      \"axis\": \"YOPQ\",\n      \"value\": 124.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 7,\n      \"axis\": \"YOPQ\",\n      \"value\": 132.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 8,\n      \"axis\": \"YTAS\",\n      \"value\": 500.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 8,\n      \"axis\": \"YTAS\",\n      \"value\": 767.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 9,\n      \"axis\": \"YTAS\",\n      \"value\": 767.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 9,\n      \"axis\": \"YTAS\",\n      \"value\": 983.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 10,\n      \"axis\": \"YTDE\",\n      \"value\": -500.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YTDE\",\n        \"YTFI\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 10,\n      \"axis\": \"YTDE\",\n      \"value\": -240.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YTDE\",\n        \"YTFI\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 11,\n      \"axis\": \"YTDE\",\n      \"value\": -240.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YTDE\",\n        \"YTFI\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 11,\n      \"axis\": \"YTDE\",\n      \"value\": -138.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"YTDE\",\n        \"YTFI\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 12,\n      \"axis\": \"wght\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 12,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 13,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 13,\n      \"axis\": \"wght\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 14,\n      \"axis\": \"wdth\",\n      \"value\": 50.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 14,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 15,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 15,\n      \"axis\": \"wdth\",\n      \"value\": 125.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 16,\n      \"axis\": \"opsz\",\n      \"value\": 8.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 16,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 17,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\",\n        \"YTDE\",\n        \"YTFI\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 17,\n      \"axis\": \"opsz\",\n      \"value\": 144.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {},\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\",\n        \"YTDE\",\n        \"YTFI\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 18,\n      \"axis\": \"wght\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 18,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 18,\n      \"axis\": \"opsz\",\n      \"value\": 8.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 18,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 19,\n      \"axis\": \"wght\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 19,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 19,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 19,\n      \"axis\": \"opsz\",\n      \"value\": 144.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 20,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 20,\n      \"axis\": \"wght\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 20,\n      \"axis\": \"opsz\",\n      \"value\": 8.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 20,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 21,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 21,\n      \"axis\": \"wght\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 21,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 21,\n      \"axis\": \"opsz\",\n      \"value\": 144.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 22,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 22,\n      \"axis\": \"wdth\",\n      \"value\": 125.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 22,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 22,\n      \"axis\": \"opsz\",\n      \"value\": 144.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 23,\n      \"axis\": \"wght\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 23,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 23,\n      \"axis\": \"wdth\",\n      \"value\": 50.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 23,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 23,\n      \"axis\": \"opsz\",\n      \"value\": 8.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 23,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"XTRA\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 24,\n      \"axis\": \"wght\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 24,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 24,\n      \"axis\": \"wdth\",\n      \"value\": 50.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 24,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 24,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 24,\n      \"axis\": \"opsz\",\n      \"value\": 144.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 25,\n      \"axis\": \"wght\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 25,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 25,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 25,\n      \"axis\": \"wdth\",\n      \"value\": 125.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 25,\n      \"axis\": \"opsz\",\n      \"value\": 8.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 25,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 26,\n      \"axis\": \"wght\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 26,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 26,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 26,\n      \"axis\": \"wdth\",\n      \"value\": 125.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 26,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 26,\n      \"axis\": \"opsz\",\n      \"value\": 144.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 27,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 27,\n      \"axis\": \"wght\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 27,\n      \"axis\": \"wdth\",\n      \"value\": 50.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 27,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 27,\n      \"axis\": \"opsz\",\n      \"value\": 8.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 27,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 28,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 28,\n      \"axis\": \"wght\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 28,\n      \"axis\": \"wdth\",\n      \"value\": 50.0,\n      \"roles\": [\n        \"peak\",\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 28,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"end\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 28,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 28,\n      \"axis\": \"opsz\",\n      \"value\": 144.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\",\n        \"YTAS\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 30,\n      \"axis\": \"wght\",\n      \"value\": 400.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 30,\n      \"axis\": \"wght\",\n      \"value\": 900.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 30,\n      \"axis\": \"wdth\",\n      \"value\": 100.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 30,\n      \"axis\": \"wdth\",\n      \"value\": 125.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 30,\n      \"axis\": \"opsz\",\n      \"value\": 14.0,\n      \"roles\": [\n        \"start\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    },\n    {\n      \"kind\": \"region\",\n      \"region\": 30,\n      \"axis\": \"opsz\",\n      \"value\": 144.0,\n      \"roles\": [\n        \"end\",\n        \"peak\"\n      ],\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ]\n      },\n      \"outputs\": [\n        \"GRAD\",\n        \"XTRA\",\n        \"XOPQ\",\n        \"YOPQ\",\n        \"YTLC\",\n        \"YTUC\"\n      ]\n    }\n  ],\n  \"regions\": [\n    {\n      \"index\": 0,\n      \"ranges\": {\n        \"GRAD\": [\n          [\n            -300.0,\n            0.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": -0.74285888671875,\n        \"XTRA\": 0.00213623046875,\n        \"XOPQ\": -0.74285888671875,\n        \"YOPQ\": -0.58251953125,\n        \"YTLC\": -0.58251953125,\n        \"YTUC\": -0.58251953125\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 1,\n      \"ranges\": {\n        \"GRAD\": [\n          [\n            0.0,\n            500.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.28729248046875,\n        \"XOPQ\": 0.28729248046875,\n        \"YOPQ\": 0.14288330078125,\n        \"YTLC\": 0.14288330078125,\n        \"YTUC\": 0.14288330078125\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 2,\n      \"ranges\": {\n        \"XTRA\": [\n          [\n            324.0,\n            562.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"XTRA\": -0.74212646484375\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 3,\n      \"ranges\": {\n        \"XTRA\": [\n          [\n            562.0,\n            640.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"XTRA\": 0.6383056640625\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 4,\n      \"ranges\": {\n        \"XOPQ\": [\n          [\n            18.0,\n            176.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": -1.0,\n        \"XTRA\": -0.31390380859375,\n        \"XOPQ\": -1.0\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 5,\n      \"ranges\": {\n        \"XOPQ\": [\n          [\n            176.0,\n            263.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.948486328125,\n        \"XTRA\": 0.74468994140625,\n        \"XOPQ\": 0.948486328125\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 6,\n      \"ranges\": {\n        \"YOPQ\": [\n          [\n            15.0,\n            124.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"YOPQ\": -0.92230224609375,\n        \"YTLC\": -0.92230224609375,\n        \"YTUC\": -0.92230224609375\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 7,\n      \"ranges\": {\n        \"YOPQ\": [\n          [\n            124.0,\n            132.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"YOPQ\": 1.0,\n        \"YTLC\": 1.0,\n        \"YTUC\": 1.0\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 8,\n      \"ranges\": {\n        \"YTAS\": [\n          [\n            500.0,\n            767.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"YTAS\": -1.0\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 9,\n      \"ranges\": {\n        \"YTAS\": [\n          [\n            767.0,\n            983.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"YTAS\": 1.0\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 10,\n      \"ranges\": {\n        \"YTDE\": [\n          [\n            -500.0,\n            -240.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"YTDE\": -1.0,\n        \"YTFI\": -1.0\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 11,\n      \"ranges\": {\n        \"YTDE\": [\n          [\n            -240.0,\n            -138.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"YTDE\": 1.0,\n        \"YTFI\": 1.0\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 12,\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": -0.71429443359375,\n        \"XTRA\": 0.0850830078125,\n        \"XOPQ\": -0.71429443359375,\n        \"YOPQ\": -0.67962646484375,\n        \"YTLC\": -0.67962646484375,\n        \"YTUC\": -0.67962646484375,\n        \"YTAS\": -0.04998779296875\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 13,\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.86993408203125,\n        \"XTRA\": 0.044677734375,\n        \"XOPQ\": 0.86993408203125,\n        \"YOPQ\": 0.21429443359375,\n        \"YTLC\": 0.21429443359375,\n        \"YTUC\": 0.21429443359375\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 14,\n      \"ranges\": {\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": -0.0714111328125,\n        \"XTRA\": -0.82958984375,\n        \"XOPQ\": -0.0714111328125,\n        \"YOPQ\": -0.038818359375,\n        \"YTLC\": -0.038818359375,\n        \"YTUC\": -0.038818359375\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 15,\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.0108642578125,\n        \"XTRA\": 0.8212890625,\n        \"XOPQ\": 0.0108642578125\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 16,\n      \"ranges\": {\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.1192626953125,\n        \"XTRA\": 0.0936279296875,\n        \"XOPQ\": 0.1192626953125,\n        \"YOPQ\": 0.35711669921875,\n        \"YTLC\": 0.35711669921875,\n        \"YTUC\": 0.35711669921875\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 17,\n      \"ranges\": {\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": -0.09283447265625,\n        \"XTRA\": -0.26007080078125,\n        \"XOPQ\": -0.09283447265625,\n        \"YOPQ\": -0.92230224609375,\n        \"YTLC\": -0.92230224609375,\n        \"YTUC\": -0.92230224609375,\n        \"YTAS\": -0.0460205078125,\n        \"YTDE\": 0.0980224609375,\n        \"YTFI\": 0.0980224609375\n      },\n      \"interaction\": false\n    },\n    {\n      \"index\": 18,\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.19500732421875,\n        \"XOPQ\": 0.19500732421875,\n        \"YOPQ\": 0.12835693359375,\n        \"YTLC\": 0.12835693359375,\n        \"YTUC\": 0.12835693359375\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 19,\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"XTRA\": 0.00457763671875,\n        \"YOPQ\": 0.6019287109375,\n        \"YTLC\": 0.6019287109375,\n        \"YTUC\": 0.6019287109375,\n        \"YTAS\": 0.00799560546875\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 20,\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": -6.103515625e-05,\n        \"XOPQ\": -6.103515625e-05\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 21,\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.0576171875,\n        \"XTRA\": 0.00238037109375,\n        \"XOPQ\": 0.0576171875,\n        \"YOPQ\": 0.13519287109375,\n        \"YTLC\": 0.13519287109375,\n        \"YTUC\": 0.13519287109375\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 22,\n      \"ranges\": {\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.0177001953125,\n        \"XTRA\": 0.01324462890625,\n        \"XOPQ\": 0.0177001953125\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 23,\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"XTRA\": 0.0096435546875,\n        \"YOPQ\": -6.103515625e-05,\n        \"YTLC\": -6.103515625e-05,\n        \"YTUC\": -6.103515625e-05,\n        \"YTAS\": 0.010009765625\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 24,\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": -6.103515625e-05,\n        \"XOPQ\": -6.103515625e-05,\n        \"YOPQ\": 0.04852294921875,\n        \"YTLC\": 0.04852294921875,\n        \"YTUC\": 0.04852294921875,\n        \"YTAS\": 0.00799560546875\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 25,\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.01776123046875,\n        \"XOPQ\": 0.01776123046875,\n        \"YOPQ\": -0.03887939453125,\n        \"YTLC\": -0.03887939453125,\n        \"YTUC\": -0.03887939453125\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 26,\n      \"ranges\": {\n        \"wght\": [\n          [\n            100.0,\n            400.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": -0.05712890625,\n        \"XTRA\": -0.00457763671875,\n        \"XOPQ\": -0.05712890625,\n        \"YOPQ\": 0.0582275390625,\n        \"YTLC\": 0.0582275390625,\n        \"YTUC\": 0.0582275390625\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 27,\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            8.0,\n            14.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.0443115234375,\n        \"XTRA\": 0.027587890625,\n        \"XOPQ\": 0.0443115234375,\n        \"YOPQ\": 0.01025390625,\n        \"YTLC\": 0.01025390625,\n        \"YTUC\": 0.01025390625\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 28,\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            50.0,\n            100.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": 0.0443115234375,\n        \"XTRA\": 0.24212646484375,\n        \"XOPQ\": 0.0443115234375,\n        \"YOPQ\": -0.00970458984375,\n        \"YTLC\": -0.00970458984375,\n        \"YTUC\": -0.00970458984375,\n        \"YTAS\": 0.0040283203125\n      },\n      \"interaction\": true\n    },\n    {\n      \"index\": 30,\n      \"ranges\": {\n        \"wght\": [\n          [\n            400.0,\n            900.0\n          ]\n        ],\n        \"wdth\": [\n          [\n            100.0,\n            125.0\n          ]\n        ],\n        \"opsz\": [\n          [\n            14.0,\n            144.0\n          ]\n        ]\n      },\n      \"outputs\": {\n        \"GRAD\": -0.01776123046875,\n        \"XTRA\": -0.00238037109375,\n        \"XOPQ\": -0.01776123046875,\n        \"YOPQ\": -0.0194091796875,\n        \"YTLC\": -0.0194091796875,\n        \"YTUC\": -0.0194091796875\n      },\n      \"interaction\": true\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght",
+    "--contour",
+    "priv=0.25",
+    "--samples",
+    "2",
+    "analyze-tent.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.25,\n  \"fixed\": {\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"points\": [\n    [\n      0.125\n    ],\n    [\n      0.875\n    ]\n  ],\n  \"lines\": [],\n  \"boxes\": [],\n  \"approximate\": false\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght",
+    "--contour",
+    "priv=0",
+    "--samples",
+    "2",
+    "analyze-tent.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.0,\n  \"fixed\": {\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"points\": [\n    [\n      1.0\n    ]\n  ],\n  \"lines\": [\n    [\n      [\n        -1.0\n      ],\n      [\n        0.0\n      ]\n    ]\n  ],\n  \"boxes\": [],\n  \"approximate\": false\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght",
+    "--contour",
+    "priv=0.3",
+    "analyze-saddle.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.3,\n  \"fixed\": {\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"points\": [],\n  \"lines\": [],\n  \"boxes\": [],\n  \"approximate\": false\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wdth",
+    "--contour",
+    "priv=0.1",
+    "--at",
+    "wght=0.5",
+    "analyze-saddle.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wdth\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.1,\n  \"fixed\": {\n    \"wght\": 0.5,\n    \"priv\": 0.0\n  },\n  \"points\": [\n    [\n      -0.4666666666666667\n    ],\n    [\n      0.5500457735733905\n    ]\n  ],\n  \"lines\": [],\n  \"boxes\": [],\n  \"approximate\": false\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght,wdth",
+    "--contour",
+    "priv=0.25",
+    "--samples",
+    "17",
+    "analyze-hyperbola.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\",\n    \"wdth\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.25,\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"points\": [],\n  \"lines\": [\n    [\n      [\n        0.25,\n        1.0\n      ],\n      [\n        0.2857142857142857,\n        0.875\n      ],\n      [\n        0.33333333333333337,\n        0.75\n      ],\n      [\n        0.375,\n        0.6666666666666667\n      ],\n      [\n        0.4,\n        0.625\n      ],\n      [\n        0.5,\n        0.5\n      ],\n      [\n        0.5,\n        0.5\n      ],\n      [\n        0.625,\n        0.4\n      ],\n      [\n        0.6666666666666667,\n        0.375\n      ],\n      [\n        0.75,\n        0.33333333333333337\n      ],\n      [\n        0.875,\n        0.2857142857142857\n      ],\n      [\n        1.0,\n        0.25\n      ]\n    ]\n  ],\n  \"boxes\": [],\n  \"approximate\": true\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght,wdth",
+    "--contour",
+    "priv=1",
+    "--samples",
+    "3",
+    "analyze-peak.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\",\n    \"wdth\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 1.0,\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"points\": [\n    [\n      0.5,\n      0.5\n    ]\n  ],\n  \"lines\": [],\n  \"boxes\": [],\n  \"approximate\": true\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght,wdth",
+    "--contour",
+    "priv=0.5",
+    "--samples",
+    "9",
+    "analyze-peak.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\",\n    \"wdth\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.5,\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"points\": [],\n  \"lines\": [\n    [\n      [\n        0.25,\n        0.5\n      ],\n      [\n        0.5,\n        0.25\n      ],\n      [\n        0.75,\n        0.5\n      ],\n      [\n        0.5,\n        0.75\n      ],\n      [\n        0.25,\n        0.5\n      ]\n    ]\n  ],\n  \"boxes\": [],\n  \"approximate\": true\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght,wdth",
+    "--contour",
+    "priv=0.3",
+    "--samples",
+    "13",
+    "analyze-saddle.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\",\n    \"wdth\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.3,\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"points\": [],\n  \"lines\": [\n    [\n      [\n        0.9,\n        -1.0\n      ],\n      [\n        0.8333333333333333,\n        -0.9555555555555555\n      ],\n      [\n        0.6666666666666667,\n        -0.8444444444444446\n      ],\n      [\n        0.65,\n        -0.8333333333333334\n      ],\n      [\n        0.5,\n        -0.7333333333333334\n      ],\n      [\n        0.4,\n        -0.6666666666666667\n      ],\n      [\n        0.33333333333333326,\n        -0.6222222222222222\n      ],\n      [\n        0.16666666666666674,\n        -0.5111111111111112\n      ],\n      [\n        0.15000000000000002,\n        -0.5\n      ],\n      [\n        0.0,\n        -0.4\n      ],\n      [\n        -0.16666666666666663,\n        -0.3444444444444445\n      ],\n      [\n        -0.2,\n        -0.33333333333333337\n      ],\n      [\n        -0.33333333333333337,\n        -0.28888888888888886\n      ],\n      [\n        -0.5,\n        -0.23333333333333334\n      ],\n      [\n        -0.6666666666666667,\n        -0.17777777777777776\n      ],\n      [\n        -0.7000000000000002,\n        -0.16666666666666663\n      ],\n      [\n        -0.8333333333333333,\n        -0.12222222222222219\n      ],\n      [\n        -1.0,\n        -0.06666666666666664\n      ]\n    ],\n    [\n      [\n        0.55,\n        1.0\n      ],\n      [\n        0.6266760259618709,\n        0.8333333333333333\n      ],\n      [\n        0.6666666666666667,\n        0.766690401112128\n      ],\n      [\n        0.741695915356834,\n        0.6666666666666667\n      ],\n      [\n        0.8333333333333333,\n        0.5750432305970908\n      ],\n      [\n        0.9334113338081188,\n        0.5\n      ],\n      [\n        1.0,\n        0.4600549282880683\n      ]\n    ]\n  ],\n  \"boxes\": [],\n  \"approximate\": true\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght,wdth",
+    "--contour",
+    "priv=0",
+    "--samples",
+    "11",
+    "analyze-saddle.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\",\n    \"wdth\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.0,\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"points\": [],\n  \"lines\": [\n    [\n      [\n        1.0,\n        -0.6666666666666667\n      ],\n      [\n        0.8999999999999999,\n        -0.6\n      ],\n      [\n        0.8,\n        -0.5333333333333334\n      ],\n      [\n        0.6000000000000001,\n        -0.4\n      ],\n      [\n        0.6000000000000001,\n        -0.4\n      ],\n      [\n        0.3999999999999999,\n        -0.2666666666666666\n      ],\n      [\n        0.29999999999999993,\n        -0.19999999999999996\n      ],\n      [\n        0.19999999999999996,\n        -0.1333333333333333\n      ],\n      [\n        0.0,\n        0.0\n      ],\n      [\n        0.0,\n        0.0\n      ],\n      [\n        -0.19999999999999996,\n        0.13334689725330617\n      ],\n      [\n        -0.2999694842844064,\n        0.19999999999999996\n      ],\n      [\n        -0.4,\n        0.2666937945066124\n      ],\n      [\n        -0.5999389685688128,\n        0.3999999999999999\n      ],\n      [\n        -0.5999755859375,\n        0.4000244140625\n      ],\n      [\n        -0.6,\n        0.400061031431187\n      ],\n      [\n        -0.7333062054933877,\n        0.6000000000000001\n      ],\n      [\n        -0.8,\n        0.7000305157155937\n      ],\n      [\n        -0.8666531027466937,\n        0.8\n      ],\n      [\n        -1.0,\n        1.0\n      ]\n    ],\n    [\n      [\n        0.25,\n        1.0\n      ],\n      [\n        0.27083598260383024,\n        0.8\n      ],\n      [\n        0.30556497558328805,\n        0.6000000000000001\n      ],\n      [\n        0.3750190752327179,\n        0.4000244140625\n      ],\n      [\n        0.3750476917207175,\n        0.3999999999999999\n      ],\n      [\n        0.3999999999999999,\n        0.3809911350094464\n      ],\n      [\n        0.6000000000000001,\n        0.3077236090460912\n      ],\n      [\n        0.8,\n        0.2807303100069604\n      ],\n      [\n        1.0,\n        0.2666937945066124\n      ]\n    ]\n  ],\n  \"boxes\": [],\n  \"approximate\": true\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght,wdth",
+    "--contour",
+    "wght=0.1",
+    "--samples",
+    "8",
+    "analyze-saddle.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\",\n    \"wdth\"\n  ],\n  \"output\": \"wght\",\n  \"level\": 0.1,\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"points\": [],\n  \"lines\": [\n    [\n      [\n        0.13333333333333333,\n        1.0\n      ],\n      [\n        0.12537237289216444,\n        0.7142857142857142\n      ],\n      [\n        0.11830850304754864,\n        0.4285714285714286\n      ],\n      [\n        0.11764621405234625,\n        0.4000244140625\n      ],\n      [\n        0.10565976900312066,\n        0.1428571428571428\n      ],\n      [\n        0.10000000000000002,\n        0.0\n      ],\n      [\n        0.10000000000000002,\n        -0.1428571428571429\n      ],\n      [\n        0.10000000000000002,\n        -0.4285714285714286\n      ],\n      [\n        0.10000000000000002,\n        -0.7142857142857143\n      ],\n      [\n        0.10000000000000002,\n        -1.0\n      ]\n    ]\n  ],\n  \"boxes\": [],\n  \"approximate\": true\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght,wdth",
+    "--contour",
+    "priv=0",
+    "--samples",
+    "5",
+    "analyze-tent.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wght\",\n    \"wdth\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.0,\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"points\": [],\n  \"lines\": [\n    [\n      [\n        1.0,\n        -1.0\n      ],\n      [\n        1.0,\n        -0.5\n      ],\n      [\n        1.0,\n        0.0\n      ],\n      [\n        1.0,\n        0.5\n      ],\n      [\n        1.0,\n        1.0\n      ]\n    ],\n    [\n      [\n        0.0,\n        1.0\n      ],\n      [\n        0.0,\n        0.5\n      ],\n      [\n        0.0,\n        0.0\n      ],\n      [\n        0.0,\n        -0.5\n      ],\n      [\n        0.0,\n        -1.0\n      ]\n    ]\n  ],\n  \"boxes\": [\n    [\n      -1.0,\n      -1.0,\n      -0.5,\n      -0.5\n    ],\n    [\n      -0.5,\n      -1.0,\n      0.0,\n      -0.5\n    ],\n    [\n      -1.0,\n      -0.5,\n      -0.5,\n      0.0\n    ],\n    [\n      -0.5,\n      -0.5,\n      0.0,\n      0.0\n    ],\n    [\n      -1.0,\n      0.0,\n      -0.5,\n      0.5\n    ],\n    [\n      -0.5,\n      0.0,\n      0.0,\n      0.5\n    ],\n    [\n      -1.0,\n      0.5,\n      -0.5,\n      1.0\n    ],\n    [\n      -0.5,\n      0.5,\n      0.0,\n      1.0\n    ]\n  ],\n  \"approximate\": true\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wdth,wght",
+    "--contour",
+    "priv=0.2",
+    "--samples",
+    "7",
+    "analyze-bounds.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"wdth\",\n    \"wght\"\n  ],\n  \"output\": \"priv\",\n  \"level\": 0.2,\n  \"fixed\": {\n    \"priv\": 0.0\n  },\n  \"points\": [],\n  \"lines\": [\n    [\n      [\n        1.0,\n        0.049999999999999996\n      ],\n      [\n        0.6666666666666667,\n        0.049999999999999996\n      ],\n      [\n        0.33333333333333326,\n        0.049999999999999996\n      ],\n      [\n        0.0,\n        0.049999999999999996\n      ],\n      [\n        -0.33333333333333337,\n        0.049999999999999996\n      ],\n      [\n        -0.6666666666666667,\n        0.049999999999999996\n      ],\n      [\n        -1.0,\n        0.049999999999999996\n      ]\n    ],\n    [\n      [\n        -1.0,\n        0.95\n      ],\n      [\n        -0.6666666666666667,\n        0.95\n      ],\n      [\n        -0.33333333333333337,\n        0.95\n      ],\n      [\n        0.0,\n        0.95\n      ],\n      [\n        0.33333333333333326,\n        0.95\n      ],\n      [\n        0.6666666666666667,\n        0.95\n      ],\n      [\n        1.0,\n        0.95\n      ]\n    ]\n  ],\n  \"boxes\": [],\n  \"approximate\": true\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "aaaa",
+    "--contour",
+    "cccc=0.5",
+    "jump05.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"axes\": [\n    \"aaaa\"\n  ],\n  \"output\": \"cccc\",\n  \"level\": 0.5,\n  \"fixed\": {\n    \"bbbb\": 400.0,\n    \"cccc\": 400.0\n  },\n  \"points\": [],\n  \"lines\": [],\n  \"boxes\": [],\n  \"approximate\": false\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "priv",
+    "--contour",
+    "priv=0",
+    "analyze-tent.ttf"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.analyze [-h] [--axes AXES] [--contour AXIS=value]\n                                     [--samples SAMPLES] [--at AXIS=value]\n                                     font\nfonttools varLib.avar.analyze: error: Slice axes must be non-hidden, non-collapsed input axes\n"
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght,wght",
+    "--contour",
+    "priv=0",
+    "analyze-tent.ttf"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.analyze [-h] [--axes AXES] [--contour AXIS=value]\n                                     [--samples SAMPLES] [--at AXIS=value]\n                                     font\nfonttools varLib.avar.analyze: error: Choose one or two distinct input axes\n"
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght,wdth",
+    "--contour",
+    "priv=0",
+    "--samples",
+    "1000",
+    "analyze-tent.ttf"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.analyze [-h] [--axes AXES] [--contour AXIS=value]\n                                     [--samples SAMPLES] [--at AXIS=value]\n                                     font\nfonttools varLib.avar.analyze: error: Slice grid exceeds 65536 points; reduce samples\n"
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--contour",
+    "priv=0",
+    "analyze-tent.ttf"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.analyze [-h] [--axes AXES] [--contour AXIS=value]\n                                     [--samples SAMPLES] [--at AXIS=value]\n                                     font\nfonttools varLib.avar.analyze: error: --contour requires --axes\n"
+  },
+  {
+   "command": "analyze",
+   "args": [
+    "--axes",
+    "wght",
+    "analyze-tent.ttf"
+   ],
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: fonttools varLib.avar.analyze [-h] [--axes AXES] [--contour AXIS=value]\n                                     [--samples SAMPLES] [--at AXIS=value]\n                                     font\nfonttools varLib.avar.analyze: error: --axes and --at require --contour\n"
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "-i",
+    "analyze-identity.ttf",
+    "priv=0.5"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"unreachable\",\n  \"target\": {\n    \"priv\": 0.5\n  },\n  \"tolerance\": 6.103515625e-05,\n  \"errorLowerBound\": 0.5,\n  \"input\": null,\n  \"output\": null,\n  \"error\": null\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "analyze-identity.ttf",
+    "wght=2"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"unreachable\",\n  \"target\": {\n    \"wght\": 2.0\n  },\n  \"tolerance\": 6.103515625e-05,\n  \"errorLowerBound\": 1.0,\n  \"input\": null,\n  \"output\": null,\n  \"error\": null\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "-i",
+    "analyze-identity.ttf"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"reachable\",\n  \"target\": {},\n  \"tolerance\": 6.103515625e-05,\n  \"errorLowerBound\": 0.0,\n  \"input\": {},\n  \"output\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"error\": 0.0\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "-i",
+    "analyze-identity.ttf",
+    "wght=0"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"reachable\",\n  \"target\": {\n    \"wght\": 0.0\n  },\n  \"tolerance\": 6.103515625e-05,\n  \"errorLowerBound\": 0.0,\n  \"input\": {},\n  \"output\": {\n    \"wght\": 0.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"error\": 0.0\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "-i",
+    "--tolerance",
+    "0.11",
+    "analyze-identity.ttf",
+    "wght=1.1"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"reachable\",\n  \"target\": {\n    \"wght\": 1.1\n  },\n  \"tolerance\": 0.11,\n  \"errorLowerBound\": 0.10000000000000009,\n  \"input\": {\n    \"wght\": 1.0\n  },\n  \"output\": {\n    \"wght\": 1.0,\n    \"wdth\": 0.0,\n    \"priv\": 0.0\n  },\n  \"error\": 0.10000000000000009\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "-i",
+    "analyze-hyperbola.ttf",
+    "priv=0.25"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"reachable\",\n  \"target\": {\n    \"priv\": 0.25\n  },\n  \"tolerance\": 6.103515625e-05,\n  \"errorLowerBound\": 0.0,\n  \"input\": {\n    \"wght\": 0.5000000001194195,\n    \"wdth\": 0.5000000001194193\n  },\n  \"output\": {\n    \"wght\": 0.5,\n    \"wdth\": 0.5,\n    \"priv\": 0.25\n  },\n  \"error\": 0.0\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "-i",
+    "analyze-tent.ttf",
+    "priv=0.5"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"reachable\",\n  \"target\": {\n    \"priv\": 0.5\n  },\n  \"tolerance\": 6.103515625e-05,\n  \"errorLowerBound\": 0.0,\n  \"input\": {\n    \"wght\": 0.749999999549554\n  },\n  \"output\": {\n    \"wght\": 0.75,\n    \"wdth\": 0.0,\n    \"priv\": 0.5\n  },\n  \"error\": 0.0\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "-i",
+    "analyze-tent.ttf",
+    "wght=0.75",
+    "priv=0.25"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"undetermined\",\n  \"target\": {\n    \"wght\": 0.75,\n    \"priv\": 0.25\n  },\n  \"tolerance\": 6.103515625e-05,\n  \"errorLowerBound\": 0.0,\n  \"input\": {\n    \"wght\": 0.8499999999999723\n  },\n  \"output\": {\n    \"wght\": 0.8499755859375,\n    \"wdth\": 0.0,\n    \"priv\": 0.29998779296875\n  },\n  \"error\": 0.11177610312331102\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "-i",
+    "identity3.ttf",
+    "aaaa=0.5"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"reachable\",\n  \"target\": {\n    \"aaaa\": 0.5\n  },\n  \"tolerance\": 6.103515625e-05,\n  \"errorLowerBound\": 0.0,\n  \"input\": {\n    \"aaaa\": 650.0\n  },\n  \"output\": {\n    \"aaaa\": 0.5,\n    \"bbbb\": 0.0,\n    \"cccc\": 0.0\n  },\n  \"error\": 0.0\n}\n",
+   "stderr": ""
+  },
+  {
+   "command": "reachability",
+   "args": [
+    "-i",
+    "mixed.ttf",
+    "cccc=0.3"
+   ],
+   "code": 0,
+   "stdout": "{\n  \"status\": \"reachable\",\n  \"target\": {\n    \"cccc\": 0.3\n  },\n  \"tolerance\": 6.103515625e-05,\n  \"errorLowerBound\": 0.0,\n  \"input\": {\n    \"aaaa\": 602.9062447453476,\n    \"bbbb\": 695.6985471586855\n  },\n  \"output\": {\n    \"aaaa\": 0.9931640625,\n    \"bbbb\": 0.59136962890625,\n    \"cccc\": 0.29998779296875\n  },\n  \"error\": 1.2207031249988898e-05\n}\n",
+   "stderr": ""
+  }
+ ],
+ "reverse": [
+  {
+   "font": "mixed.ttf",
+   "target": {
+    "aaaa": 0.3,
+    "bbbb": 0.2,
+    "cccc": 0.4
+   },
+   "location": {
+    "aaaa": 0.14019119267472022,
+    "bbbb": 0.25094998206980706,
+    "cccc": 0.0
+   },
+   "error": 0.36550455677163873
+  },
+  {
+   "font": "product.ttf",
+   "target": {
+    "aaaa": 0.2,
+    "bbbb": 0.6,
+    "cccc": 0.06
+   },
+   "location": {
+    "aaaa": 0.20000000011797833,
+    "bbbb": 0.5999999954812255,
+    "cccc": 0.0
+   },
+   "error": 2.740471718826078e-05
+  },
+  {
+   "font": "product-steep.ttf",
+   "target": {
+    "cccc": 1
+   },
+   "location": {
+    "aaaa": 0.47137432954413216,
+    "bbbb": 0.47137432954413233,
+    "cccc": 0.0
+   },
+   "error": 0.942793419679336
+  },
+  {
+   "font": "jump05.ttf",
+   "target": {
+    "aaaa": 0,
+    "bbbb": 0.5,
+    "cccc": 0.25
+   },
+   "location": {
+    "aaaa": 0.5,
+    "bbbb": 0.4166666666666667,
+    "cccc": 0.0
+   },
+   "error": 0.20412414827361827
+  },
+  {
+   "font": "Amstelvar-avar2.subset.ttf",
+   "target": {
+    "GRAD": 0.40911865234375,
+    "XTRA": -0.24365234375,
+    "XOPQ": 0.40911865234375,
+    "YOPQ": 0.0296630859375,
+    "YTLC": 0.0296630859375,
+    "YTUC": 0.0296630859375,
+    "YTAS": -0.00347900390625,
+    "YTDE": 0.007568359375,
+    "YTFI": 0.007568359375,
+    "wght": 0.5,
+    "wdth": -0.29998779296875,
+    "opsz": 0.076904296875
+   },
+   "location": {
+    "GRAD": 0.0,
+    "XTRA": 0.0,
+    "XOPQ": 0.0,
+    "YOPQ": 0.0,
+    "YTLC": 0.0,
+    "YTUC": 0.0,
+    "YTAS": 0.0,
+    "YTDE": 0.0,
+    "YTFI": 0.0,
+    "wght": 0.49999118655242786,
+    "wdth": -0.29998838839059533,
+    "opsz": 0.07689997488991346
+   },
+   "error": 0.0
+  }
+ ]
+}

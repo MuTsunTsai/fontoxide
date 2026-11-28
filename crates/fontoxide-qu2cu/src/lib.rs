@@ -25,26 +25,41 @@ use fontoxide_misc::complex::Complex;
 #[error("{0}")]
 pub struct Error(pub String);
 
-/// `cubic_farthest_fit_inside`, copied from cu2qu.
+/// `MAX_HALVINGS`: the fit test gives up halving a curve after this many
+/// times.
+const MAX_HALVINGS: u32 = 64;
+
+/// `cubic_farthest_fit_inside`, copied from cu2qu. `depth` is how many times
+/// the curve tested was halved to get this piece of it: 0 for the curve
+/// itself.
+#[allow(clippy::neg_cmp_op_on_partial_ord)] // A NaN fails the test, as in fontTools.
 fn cubic_farthest_fit_inside(
 	p0: Complex,
 	p1: Complex,
 	p2: Complex,
 	p3: Complex,
 	tolerance: f64,
+	depth: u32,
 ) -> bool {
 	// First p2 then p1, as p2 has a higher error early on.
 	if p2.abs() <= tolerance && p1.abs() <= tolerance {
 		return true;
 	}
-	// Split.
+	// Split. The test is written for a NaN to end the recursion as well.
 	let mid = (p0 + 3.0 * (p1 + p2) + p3) * 0.125;
-	if mid.abs() > tolerance {
+	if !(mid.abs() <= tolerance) {
 		return false;
 	}
+	// A curve that touches the tolerance can be split without end: a control
+	// point stays the last bit outside while the middle stays inside, and one
+	// half is the same curve again. After this many halvings the points of a
+	// piece differ by rounding alone, and the piece is where its middle is.
+	if depth == MAX_HALVINGS {
+		return true;
+	}
 	let deriv3 = (p3 + p2 - p1 - p0) * 0.125;
-	cubic_farthest_fit_inside(p0, (p0 + p1) * 0.5, mid - deriv3, mid, tolerance)
-		&& cubic_farthest_fit_inside(mid, mid + deriv3, (p2 + p3) * 0.5, p3, tolerance)
+	cubic_farthest_fit_inside(p0, (p0 + p1) * 0.5, mid - deriv3, mid, tolerance, depth + 1)
+		&& cubic_farthest_fit_inside(mid, mid + deriv3, (p2 + p3) * 0.5, p3, tolerance, depth + 1)
 }
 
 /// `elevate_quadratic`: the cubic equal to a quadratic curve.
@@ -140,6 +155,7 @@ pub fn quadratic_to_curves(
 }
 
 /// [`quadratic_to_curves`] with complex points.
+#[allow(clippy::neg_cmp_op_on_partial_ord)] // A NaN fails the test, as in fontTools.
 pub fn quadratic_to_curves_c(
 	quads: &[Vec<Complex>],
 	max_err: f64,
@@ -148,7 +164,8 @@ pub fn quadratic_to_curves_c(
 	if quads.is_empty() {
 		return Ok(Vec::new());
 	}
-	if max_err <= 0.0 {
+	// Written for a NaN to be rejected as well.
+	if !(max_err > 0.0) {
 		return Err(Error("max_err must be greater than zero".into()));
 	}
 	if quads.iter().any(|s| s.len() < 3) {
@@ -295,7 +312,7 @@ pub fn spline_to_curves(
 			for (k, reconst) in reconstructed.iter().enumerate() {
 				let orig = elevated[j + k];
 				let [p0, p1, p2, p3] = [0, 1, 2, 3].map(|m| reconst[m] - orig[m]);
-				if !cubic_farthest_fit_inside(p0, p1, p2, p3, tolerance) {
+				if !cubic_farthest_fit_inside(p0, p1, p2, p3, tolerance, 0) {
 					error = tolerance + 1.0;
 					break;
 				}

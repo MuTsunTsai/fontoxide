@@ -36,7 +36,7 @@ behaves as fontTools does without that Python package:
 
 ## Compatibility
 
-This version follows **fontTools 4.68.0**. The TTX dumps, binary round trips and
+This version follows **fontTools 4.69.1**. The TTX dumps, binary round trips and
 fonts compiled from TTX are the same as fontTools', byte for byte, as checked
 against fontTools on a corpus of fonts. Compressed data (WOFF 2.0, WOFF 1.0 with
 zopfli, LZ4 in Graphite tables) decompresses to the same content, but the

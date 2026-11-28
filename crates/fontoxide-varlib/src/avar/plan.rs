@@ -1101,14 +1101,10 @@ pub fn main(args: &[&str]) -> Result<i32> {
 	)
 }
 
-/// The `main` of `fonttools varLib.avarPlanner`, which runs [`main`] and
-/// ignores its exit code.
-///
-/// UPSTREAM-BUG(B75): so "Not a variable font." exits 0 here, but 1 with
-/// `varLib.avar.plan`.
+/// `fontTools.varLib.avarPlanner.main`: runs [`main`] and returns its exit
+/// code.
 pub fn avar_planner_main(args: &[&str]) -> Result<i32> {
-	main(args)?;
-	Ok(0)
+	main(args)
 }
 
 /// [`main`], printing to `out` and the `argparse` messages to `err`.

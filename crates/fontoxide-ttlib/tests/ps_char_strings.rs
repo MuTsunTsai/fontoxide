@@ -544,3 +544,135 @@ fn test_cff2_inherited_vsindex() -> Result<()> {
 	}
 	Ok(())
 }
+
+/// `test_t2_unknown_operator`.
+#[test]
+fn test_t2_unknown_operator() -> Result<()> {
+	for is_cff2 in [false, true] {
+		for (operator, token) in [(&b"\x02"[..], "unknown_2"), (b"\x0c\x28", "unknown_12_40")] {
+			// An undefined operator is ignored and the stack is cleared, as the
+			// CFF2 specification requires.
+			let private = if is_cff2 {
+				Private::default()
+			} else {
+				Private::new()
+			};
+			let end = if is_cff2 { "" } else { " endchar" };
+			let mut head = string_to_t2_char_string("0 0 rmoveto 100 0 rlineto");
+			let mut tail = string_to_t2_char_string(&format!("0 100 rlineto{end}"));
+			head.compile(is_cff2)?;
+			tail.compile(is_cff2)?;
+			// The operands 1 2 before the operator are dropped with the stack.
+			let mut bytecode = head.bytecode.unwrap_or_default();
+			bytecode.extend_from_slice(b"\x8c\x8d");
+			bytecode.extend_from_slice(operator);
+			bytecode.extend(tail.bytecode.unwrap_or_default());
+
+			let mut cs = T2CharString::from_bytecode(bytecode.clone());
+			let mut pen = RecordingPen::new();
+			run(&mut cs, &private, Some(&mut pen), None)?;
+			assert_eq!(
+				pen.value,
+				[
+					PenOp::MoveTo((0.0, 0.0)),
+					PenOp::LineTo((100.0, 0.0)),
+					PenOp::LineTo((100.0, 100.0)),
+					PenOp::ClosePath,
+				]
+			);
+
+			let mut cs = T2CharString::from_bytecode(bytecode.clone());
+			run(&mut cs, &private, None, None)?;
+			assert_eq!(
+				cs.program[6..9],
+				[Token::Int(1), Token::Int(2), Token::Op(token)]
+			);
+			let mut writer = XmlWriter::new();
+			cs.to_xml(&mut writer)?;
+			// `getXML` erases the XML declaration.
+			let xml = writer.into_string();
+			let xml: Vec<&str> = xml.lines().skip(1).collect();
+			cs.compile(is_cff2)?;
+			assert_eq!(cs.bytecode.as_ref(), Some(&bytecode));
+
+			let e = fontoxide_misc::xml_reader::parse(&format!(
+				"<CharString>{}</CharString>",
+				xml.join(" ")
+			))
+			.map_err(|e| Error::value(e.to_string()))?;
+			let mut cs = T2CharString::from_xml(&e)?;
+			cs.compile(is_cff2)?;
+			assert_eq!(cs.bytecode.as_ref(), Some(&bytecode));
+		}
+	}
+	Ok(())
+}
+
+/// `test_t1_unknown_operator`.
+#[test]
+fn test_t1_unknown_operator() -> Result<()> {
+	use fontoxide_ttlib::cff::t1_charstring::T1CharString;
+	let mut head = T1CharString::from_program(vec![
+		Token::Int(0),
+		Token::Int(500),
+		Token::Op("hsbw"),
+		Token::Int(0),
+		Token::Int(0),
+		Token::Op("rmoveto"),
+	]);
+	let mut tail = T1CharString::from_program(vec![
+		Token::Int(0),
+		Token::Int(100),
+		Token::Op("rlineto"),
+		Token::Op("closepath"),
+		Token::Op("endchar"),
+	]);
+	head.compile()?;
+	tail.compile()?;
+	let mut bytecode = head.bytecode.unwrap_or_default();
+	bytecode.extend_from_slice(b"\x8c\x8d\x02");
+	bytecode.extend(tail.bytecode.unwrap_or_default());
+
+	let mut cs = T1CharString::from_bytecode(bytecode.clone());
+	let mut pen = RecordingPen::new();
+	cs.draw(&mut pen, &mut [])?;
+	assert_eq!(
+		pen.value,
+		[
+			PenOp::MoveTo((0.0, 0.0)),
+			PenOp::LineTo((0.0, 100.0)),
+			PenOp::ClosePath,
+		]
+	);
+
+	let mut cs = T1CharString::from_bytecode(bytecode.clone());
+	cs.decompile()?;
+	assert_eq!(
+		cs.program[6..9],
+		[Token::Int(1), Token::Int(2), Token::Op("unknown_2")]
+	);
+	cs.compile()?;
+	assert_eq!(cs.bytecode.as_ref(), Some(&bytecode));
+	Ok(())
+}
+
+/// `test_unknown_operator_token_compile_error`.
+#[test]
+fn test_unknown_operator_token_compile_error() {
+	// Only operators that are actually undefined can be written this way.
+	for token in [
+		"unknown_5",
+		"unknown_12",
+		"unknown_12_0",
+		"unknown_28",
+		"unknown_256",
+	] {
+		let mut cs = T2CharString {
+			bytecode: None,
+			program: vec![Token::Op(token)],
+			fd_select_index: None,
+		};
+		let err = cs.compile(false).expect_err(token);
+		assert!(err.to_string().contains("illegal operator"), "{err}");
+	}
+}

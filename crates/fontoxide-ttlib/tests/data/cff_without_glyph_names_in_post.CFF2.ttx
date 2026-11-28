@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+  <CFF2>
+    <major value="2"/>
+    <minor value="0"/>
+    <CFFFont name="CFF2Font">
+      <FontMatrix value="0.001 0 0 0.001 0 0"/>
+      <FDArray>
+        <FontDict index="0">
+          <Private>
+            <BlueScale value="0.039625"/>
+            <BlueShift value="7"/>
+            <BlueFuzz value="1"/>
+            <LanguageGroup value="0"/>
+            <ExpansionFactor value="0.06"/>
+          </Private>
+        </FontDict>
+      </FDArray>
+      <CharStrings>
+        <CharString name=".notdef">
+          0 hmoveto
+          100 hlineto
+          -100 100 rlineto
+        </CharString>
+        <CharString name="A">
+          0 hmoveto
+          110 hlineto
+          -110 100 rlineto
+        </CharString>
+        <CharString name="glyph00002">
+          0 hmoveto
+          120 hlineto
+          -120 100 rlineto
+        </CharString>
+      </CharStrings>
+    </CFFFont>
+
+    <GlobalSubrs>
+      <!-- The 'index' attribute is only for humans; it is ignored when parsed. -->
+    </GlobalSubrs>
+  </CFF2>
+
+</ttFont>

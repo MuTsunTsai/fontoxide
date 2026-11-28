@@ -57,6 +57,7 @@ const NO_RECALC: ReadOptions = ReadOptions {
 	use_legacy_ttc: false,
 	use_harfbuzz_repacker: None,
 	optimize_font_speed: false,
+	woff_limits: fontoxide_ttlib::sfnt::WoffLimits::DEFAULT,
 };
 
 /// `TT_WOFF2` and `CFF_WOFF2` of `setUpModule`.
@@ -1333,5 +1334,158 @@ mod main_test {
 			);
 		}
 		Ok(())
+	}
+}
+
+/// `WOFF2DecompressionBombTest`. The `tracemalloc` peak memory checks are not
+/// ported: decompression stops once the output exceeds the declared size.
+mod decompression_bomb {
+	use super::*;
+
+	/// `brotli.compress(data)`.
+	fn brotli_compress(data: &[u8], quality: i32) -> Vec<u8> {
+		let params = brotli::enc::BrotliEncoderParams {
+			quality,
+			..Default::default()
+		};
+		let mut out = Vec::new();
+		brotli::BrotliCompress(&mut &data[..], &mut out, &params).expect("compressed data");
+		out
+	}
+
+	/// `_brotli_zeros(64 * 1024 * 1024)`.
+	fn bomb() -> &'static [u8] {
+		static DATA: OnceLock<Vec<u8>> = OnceLock::new();
+		DATA.get_or_init(|| brotli_compress(&vec![0; 64 * 1024 * 1024], 5))
+	}
+
+	const BOMB_SIZE: u32 = 64 * 1024 * 1024;
+
+	/// `_make_woff2`.
+	fn make_woff2(
+		comp_stream: &[u8],
+		declared_len: u32,
+		num_tables: u16,
+		meta_comp: &[u8],
+		meta_orig: u32,
+		total_compressed_size: Option<u32>,
+	) -> Vec<u8> {
+		let mut body = Vec::new();
+		if num_tables == 1 {
+			body.push(1); // the known tag index of `head`
+			body.extend(pack_base128(declared_len));
+		}
+		body.extend_from_slice(comp_stream);
+		let meta_offset = if meta_comp.is_empty() {
+			0
+		} else {
+			48 + body.len() as u32
+		};
+		let total_len = 48 + body.len() as u32 + meta_comp.len() as u32;
+		let mut file = Vec::new();
+		file.extend_from_slice(b"wOF2");
+		file.extend_from_slice(b"\0\x01\0\0");
+		file.extend_from_slice(&total_len.to_be_bytes());
+		file.extend_from_slice(&num_tables.to_be_bytes());
+		file.extend_from_slice(&[0, 0]); // reserved
+		file.extend_from_slice(&declared_len.saturating_add(12).to_be_bytes());
+		let compressed_size = total_compressed_size.unwrap_or(comp_stream.len() as u32);
+		file.extend_from_slice(&compressed_size.to_be_bytes());
+		file.extend_from_slice(&[0, 1, 0, 0]); // majorVersion, minorVersion
+		for v in [meta_offset, meta_comp.len() as u32, meta_orig, 0, 0] {
+			file.extend_from_slice(&v.to_be_bytes());
+		}
+		file.extend_from_slice(&body);
+		file.extend_from_slice(meta_comp);
+		file
+	}
+
+	fn font(data: Vec<u8>) -> fontoxide_ttlib::Result<Font> {
+		Font::read(data, ReadOptions::default())
+	}
+
+	#[test]
+	fn test_lying_header_bounded_decompression() {
+		for (num_tables, declared) in [(1, 54), (0, 0)] {
+			err_contains(
+				font(make_woff2(bomb(), declared, num_tables, b"", 0, None)),
+				"unexpected size for decompressed font data: exceeds expected",
+			);
+		}
+	}
+
+	#[test]
+	fn test_declared_size_and_ratio_limits() {
+		// An honest 2 GiB bomb exceeds WOFF_MAX_DECOMPRESSED_SIZE.
+		err_contains(
+			font(make_woff2(bomb(), 2 * 1024 * 1024 * 1024, 1, b"", 0, None)),
+			"exceeds maximum allowed size",
+		);
+		// An honest 64 MiB bomb from a ~200 byte stream exceeds
+		// WOFF_MAX_COMPRESSION_RATIO.
+		err_contains(
+			font(make_woff2(bomb(), BOMB_SIZE, 1, b"", 0, None)),
+			"exceeds maximum compression ratio",
+		);
+	}
+
+	#[test]
+	fn test_metadata_decompression_bomb() {
+		let empty_font = brotli_compress(b"", 11);
+		// A lying metaOrigLength=0 aborts via bounded brotli decompression.
+		err_contains(
+			font(make_woff2(&empty_font, 0, 0, bomb(), 0, None)),
+			"unexpected size for decompressed WOFF metadata: exceeds expected",
+		);
+		// An honest metaOrigLength exceeding WOFF_MAX_METADATA_SIZE.
+		err_contains(
+			font(make_woff2(&empty_font, 0, 0, bomb(), BOMB_SIZE, None)),
+			"exceeds maximum allowed size",
+		);
+	}
+
+	#[test]
+	fn test_truncated_compressed_size_on_real_file_does_not_preallocate() -> TestResult {
+		let data = make_woff2(b"", 0, 0, b"", 0, Some(0xFFFF_FFFF));
+		let dir = std::env::temp_dir().join(format!(
+			"fontoxide-woff2-truncated-compressed-size-{}",
+			std::process::id()
+		));
+		std::fs::create_dir_all(&dir)?;
+		let path = dir.join("test.woff2");
+		std::fs::write(&path, data)?;
+		let result = std::fs::read(&path);
+		std::fs::remove_dir_all(&dir)?;
+		err_contains(font(result?), "unexpected end of compressed font data");
+		Ok(())
+	}
+
+	#[test]
+	fn test_truncated_brotli_stream_raises_error() {
+		let valid = brotli_compress(&[b'A'; 100], 11);
+		let truncated = &valid[..valid.len() - 2];
+		assert!(reader(&make_woff2(truncated, 100, 1, b"", 0, None)).is_err());
+	}
+
+	/// `test_old_brotli_chunked_fallback` simulates brotli < 1.2.0, whose
+	/// decompressor takes no output limit; the Brotli decoder here always takes
+	/// one, so this checks the results only: a valid stream decodes, and the bomb
+	/// stops at the declared size.
+	#[test]
+	fn test_old_brotli_chunked_fallback() -> TestResult {
+		let valid_payload = b"hello world".repeat(100);
+		let valid = brotli_compress(&valid_payload, 11);
+		let file = make_woff2(&valid, valid_payload.len() as u32, 1, b"", 0, None);
+		let reader = reader(&file)?;
+		assert_eq!(reader.stored_table_data(HEAD)?, valid_payload);
+		err_contains(
+			reader_bomb(),
+			"unexpected size for decompressed font data: exceeds expected 54 bytes",
+		);
+		Ok(())
+	}
+
+	fn reader_bomb() -> fontoxide_ttlib::Result<SfntReader> {
+		reader(&make_woff2(bomb(), 54, 1, b"", 0, None))
 	}
 }

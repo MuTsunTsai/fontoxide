@@ -24,3 +24,8 @@ Glyph zero.tf was not compatible:
 === --ignore-missing
 --- return
 None
+=== --show-graph
+[0] InconsistentUseMyMetrics-Bold
+└── [1] InconsistentUseMyMetrics-Regular
+--- return
+None

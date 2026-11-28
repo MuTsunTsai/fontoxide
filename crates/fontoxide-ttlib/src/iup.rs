@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 
 use fontoxide_misc::array_tools::Point;
 
-pub use crate::var::{iup_delta, iup_segment};
+pub use crate::var::{iup_contour, iup_delta, iup_segment};
 use crate::{Error, Result};
 
 const MAX_LOOKBACK: i64 = 8;
@@ -20,8 +20,34 @@ fn at(points: &[Point], i: i64) -> Point {
 	points[if i < 0 { points.len() as i64 + i } else { i } as usize]
 }
 
-/// `can_iup_in_between`.
-fn can_iup_in_between(deltas: &[Point], coords: &[Point], i: i64, j: i64, tolerance: f64) -> bool {
+/// The rounded deltas and coordinates of a contour (`rounded_deltas`,
+/// `rounded_coords`), when any of them is fractional.
+#[derive(Clone, Copy)]
+struct Rounded<'a> {
+	deltas: &'a [Point],
+	coords: &'a [Point],
+}
+
+/// `_iup_round_points`: the points rounded with `floor(v + 0.5)`, or `None` if
+/// they are all integral already (fontTools returns the same list).
+///
+/// This follows the compiled (Cython) module, which uses the C `floor`; pure
+/// Python's `math.floor` raises on infinite and NaN values.
+fn round_points(points: &[Point]) -> Option<Vec<Point>> {
+	points
+		.iter()
+		.any(|&(x, y)| x != x.floor() || y != y.floor())
+		.then(|| {
+			points
+				.iter()
+				.map(|&(x, y)| ((x + 0.5).floor(), (y + 0.5).floor()))
+				.collect()
+		})
+}
+
+/// Whether the deltas between `i` and `j` interpolate from theirs within
+/// `tolerance`.
+fn interpolates(deltas: &[Point], coords: &[Point], i: i64, j: i64, tolerance: f64) -> bool {
 	let between = (i + 1) as usize..j as usize;
 	let interp = iup_segment(
 		&coords[between.clone()],
@@ -34,6 +60,26 @@ fn can_iup_in_between(deltas: &[Point], coords: &[Point], i: i64, j: i64, tolera
 		// `abs(complex(...))`.
 		(d.0 - p.0).hypot(d.1 - p.1) <= tolerance
 	})
+}
+
+/// `can_iup_in_between`: whether the deltas between `i` and `j` interpolate
+/// within `tolerance`, both as they are and, if given, after rounding the
+/// coordinates and deltas.
+fn can_iup_in_between(
+	deltas: &[Point],
+	coords: &[Point],
+	i: i64,
+	j: i64,
+	tolerance: f64,
+	rounded: Option<Rounded<'_>>,
+) -> bool {
+	if !interpolates(deltas, coords, i, j, tolerance) {
+		return false;
+	}
+	match rounded {
+		None => true,
+		Some(r) => interpolates(r.deltas, r.coords, i, j, tolerance),
+	}
 }
 
 /// `_iup_contour_bound_forced_set`: the points that must be encoded explicitly.
@@ -116,6 +162,7 @@ fn optimize_dp(
 	forced: &BTreeSet<usize>,
 	tolerance: f64,
 	lookback: Option<usize>,
+	rounded: Option<Rounded<'_>>,
 ) -> Dp {
 	let n = deltas.len() as i64;
 	let lookback = (lookback.map_or(n, |l| l as i64)).min(MAX_LOOKBACK);
@@ -135,7 +182,7 @@ fn optimize_dp(
 		let mut j = i - 2;
 		while j > stop {
 			let cost = dp.cost(j) + 1;
-			if cost < best_cost && can_iup_in_between(deltas, coords, j, i, tolerance) {
+			if cost < best_cost && can_iup_in_between(deltas, coords, j, i, tolerance, rounded) {
 				best_cost = cost;
 				dp.costs[(i + 1) as usize] = cost;
 				dp.chain[(i + 1) as usize] = j;
@@ -167,7 +214,7 @@ pub fn iup_contour_optimize_dp(
 	forced: &BTreeSet<usize>,
 	tolerance: f64,
 ) -> (Vec<i64>, Vec<i64>) {
-	let dp = optimize_dp(deltas, coords, forced, tolerance, None);
+	let dp = optimize_dp(deltas, coords, forced, tolerance, None, None);
 	(dp.chain, dp.costs)
 }
 
@@ -181,6 +228,9 @@ fn rot_list(l: &[Point], k: usize) -> Vec<Point> {
 }
 
 /// `iup_contour_optimize`: which deltas of a contour must be explicit.
+///
+/// Omitted deltas must be reconstructible within tolerance both before and
+/// after OpenType rounding of the coordinates and explicit deltas.
 pub fn iup_contour_optimize(
 	deltas: &[Point],
 	coords: &[Point],
@@ -188,7 +238,12 @@ pub fn iup_contour_optimize(
 ) -> Result<Vec<bool>> {
 	let n = deltas.len();
 	// If all are within tolerance distance of 0, encode nothing.
-	if deltas.iter().all(|p| p.0.hypot(p.1) <= tolerance) {
+	let negligible = |p: &Point| {
+		(*p == (0.0, 0.0) && tolerance >= 0.0)
+			|| (p.0.hypot(p.1) <= tolerance
+				&& (tolerance < 0.5 || (p.0 + 0.5).floor().hypot((p.1 + 0.5).floor()) <= tolerance))
+	};
+	if deltas.iter().all(negligible) {
 		return Ok(vec![false; n]);
 	}
 	// If there's exactly one point, return it.
@@ -202,7 +257,18 @@ pub fn iup_contour_optimize(
 		return Ok(keep);
 	}
 
-	let forced = bound_forced_set(deltas, coords, tolerance);
+	let (rounded_deltas, rounded_coords) = match (round_points(deltas), round_points(coords)) {
+		(None, None) => (None, None),
+		(d, c) => (
+			Some(d.unwrap_or_else(|| deltas.to_vec())),
+			Some(c.unwrap_or_else(|| coords.to_vec())),
+		),
+	};
+
+	let mut forced = bound_forced_set(deltas, coords, tolerance);
+	if let (Some(rd), Some(rc)) = (&rounded_deltas, &rounded_coords) {
+		forced.extend(bound_forced_set(rd, rc, tolerance));
+	}
 	let not_subset = || Error::Assertion("forced <= solution".into());
 	if let Some(&last) = forced.last() {
 		// Rotate the contour such that the last point is a forced one.
@@ -210,12 +276,20 @@ pub fn iup_contour_optimize(
 		let rotated_deltas = rot_list(deltas, k);
 		let rotated_coords = rot_list(coords, k);
 		let rotated_forced: BTreeSet<usize> = forced.iter().map(|v| (v + k) % n).collect();
+		let rotated_rounded = rounded_deltas
+			.as_deref()
+			.zip(rounded_coords.as_deref())
+			.map(|(d, c)| (rot_list(d, k), rot_list(c, k)));
 		let dp = optimize_dp(
 			&rotated_deltas,
 			&rotated_coords,
 			&rotated_forced,
 			tolerance,
 			None,
+			rotated_rounded.as_ref().map(|(d, c)| Rounded {
+				deltas: d,
+				coords: c,
+			}),
 		);
 		let mut solution = BTreeSet::new();
 		let mut i = n as i64 - 1;
@@ -236,12 +310,20 @@ pub fn iup_contour_optimize(
 		// circular problem in the solution for the linear one.
 		let doubled_deltas = [deltas, deltas].concat();
 		let doubled_coords = [coords, coords].concat();
+		let doubled_rounded = rounded_deltas
+			.as_deref()
+			.zip(rounded_coords.as_deref())
+			.map(|(d, c)| ([d, d].concat(), [c, c].concat()));
 		let dp = optimize_dp(
 			&doubled_deltas,
 			&doubled_coords,
 			&forced,
 			tolerance,
 			Some(n),
+			doubled_rounded.as_ref().map(|(d, c)| Rounded {
+				deltas: d,
+				coords: c,
+			}),
 		);
 		let n = n as i64;
 		let mut best: Option<BTreeSet<usize>> = None;

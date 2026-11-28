@@ -784,7 +784,9 @@ impl FontBuilder {
 
 	/// Adds an `avar` table for designspace axes and axis mappings (`setupAvar`
 	/// with `mappings`, which make it `avar` version 2); see
-	/// [`fontoxide_varlib::build::add_avar`]. `fvar` must be set up first. Errors
+	/// [`fontoxide_varlib::build::add_avar`]. The locations of the mappings are
+	/// keyed by axis name, as in designspace documents. `fvar` must be set up
+	/// first. Errors
 	/// of varLib that aren't ones of fontoxide-ttlib are passed on as
 	/// [`Error::TtLib`] with their message.
 	///
@@ -805,14 +807,11 @@ impl FontBuilder {
 			.iter()
 			.map(|a| Tag::new(&a.axis_tag).to_string())
 			.collect();
-		// Only the values are used.
-		// UPSTREAM-BUG(B50): but `_add_avar` looks the axes of the mappings up by the
-		// keys of their locations, so mappings by axis name fail with a KeyError:
-		// only locations keyed by the index of the axis ("0", "1", ...) work.
+		// Keyed by axis name, as the locations of the mappings are. (An axis
+		// without a name is keyed by `None` in fontTools, here the empty string.)
 		let axes: fontoxide_varlib::build::Axes = axes
 			.iter()
-			.enumerate()
-			.map(|(i, a)| (i.to_string(), a.clone()))
+			.map(|a| (a.name.clone().unwrap_or_default(), a.clone()))
 			.collect();
 		match fontoxide_varlib::build::add_avar(&mut self.font, &axes, mappings, &axis_tags) {
 			Ok(_) => Ok(()),

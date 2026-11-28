@@ -1537,6 +1537,25 @@ fn compile_format_2(items: &[(u32, u32)], language: Option<u32>) -> Result<Vec<u
 		.filter(|&&(_, gid)| gid != 0)
 		.map(|&(c, g)| (c as i64, g as i64))
 		.collect();
+	// A byte cannot be both a single-byte code and the first byte of a two-byte
+	// code: report the lowest.
+	let single_bytes: BTreeSet<i64> = items
+		.iter()
+		.map(|&(code, _)| code)
+		.filter(|&code| code <= 0xFF)
+		.collect();
+	if let Some(conflict) = items
+		.iter()
+		.filter(|&&(code, _)| code > 0xFF)
+		.map(|&(code, _)| code >> 8)
+		.filter(|lead| single_bytes.contains(lead))
+		.min()
+	{
+		return Err(Error::Struct(format!(
+			"cmap format 2 cannot use byte 0x{conflict:02X} both as a single-byte code \
+			 and as the first byte of a two-byte code"
+		)));
+	}
 	// Force subheader 0 to exist when no one-byte char code is mapped.
 	if items.first().is_none_or(|&(code, _)| code > 255) {
 		list.push(new_sub_header(0, 0, 0));

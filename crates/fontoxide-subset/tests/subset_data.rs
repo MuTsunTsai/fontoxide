@@ -358,6 +358,77 @@ fn test_subset_prop_1() -> TestResult {
 	)
 }
 
+/// Subsets a TTX file of `Tests/subset/data` in memory to some glyphs.
+fn subset_glyph_names(ttx: &str, glyphs: &[&str]) -> TestResult<fontoxide_ttlib::Font> {
+	let mut font = import(&getpath(ttx))?;
+	let mut subsetter = Subsetter::new(Options {
+		glyph_names: true,
+		..Default::default()
+	});
+	subsetter.populate(glyphs, &[], &[], "");
+	subsetter.subset(&mut font)?;
+	Ok(font)
+}
+
+/// A glyph-keyed lookup with glyph names.
+fn named_lookup(
+	font: &mut fontoxide_ttlib::Font,
+	lookup: &std::collections::BTreeMap<u32, u16>,
+) -> TestResult<std::collections::BTreeMap<String, u16>> {
+	let names = glyph_names(font)?;
+	Ok(lookup
+		.iter()
+		.map(|(&g, &v)| (names[g as usize].clone(), v))
+		.collect())
+}
+
+/// `test_subset_bsln_default_tie`. fontTools calls `subset_glyphs` with each
+/// order of the glyph set; the glyph set has no order here, and the glyphs are
+/// subset as a whole.
+#[test]
+fn test_subset_bsln_default_tie() -> TestResult {
+	use fontoxide_ttlib::ot::types::Baseline;
+	use fontoxide_ttlib::tables::otl::Bsln;
+	for (ttx, glyphs) in [
+		("TestBSLN-1.ttx", &[".notdef", "space"][..]),
+		("TestBSLN-3.ttx", &[".notdef", "space", "P", "uni2EA2"][..]),
+	] {
+		let mut font = subset_glyph_names(ttx, glyphs)?;
+		assert_eq!(glyph_names(&mut font)?, glyphs, "{ttx}");
+		let (default, values) = match &font.require::<Bsln>()?.table.baseline {
+			Baseline::Format1(t) => (t.default_baseline, t.baseline_values.clone()),
+			Baseline::Format3(t) => (t.default_baseline, t.baseline_values.clone()),
+			_ => return Err(format!("{ttx}: unexpected format").into()),
+		};
+		assert_eq!(default, 0, "{ttx}");
+		let expected: std::collections::BTreeMap<String, u16> = glyphs
+			.iter()
+			.filter(|g| matches!(**g, "space" | "uni2EA2"))
+			.map(|g| ((*g).to_owned(), 1))
+			.collect();
+		assert_eq!(named_lookup(&mut font, &values)?, expected, "{ttx}");
+	}
+	Ok(())
+}
+
+/// `test_subset_prop_default_tie`, as `test_subset_bsln_default_tie`.
+#[test]
+fn test_subset_prop_default_tie() -> TestResult {
+	use fontoxide_ttlib::ot::types::GlyphProperties;
+	use fontoxide_ttlib::tables::otl::Prop;
+	let glyphs = [".notdef", "space", "two"];
+	let mut font = subset_glyph_names("TestPROP.ttx", &glyphs)?;
+	assert_eq!(glyph_names(&mut font)?, glyphs);
+	let GlyphProperties::Format1(prop) = &font.require::<Prop>()?.table.glyph_properties else {
+		return Err("not format 1".into());
+	};
+	assert_eq!(prop.default_properties, 0);
+	let properties = prop.properties.clone();
+	let expected = [("space".to_owned(), 10), ("two".to_owned(), 3)].into();
+	assert_eq!(named_lookup(&mut font, &properties)?, expected);
+	Ok(())
+}
+
 /// The glyph data of a strike is keyed by name in fontTools.
 fn strike_has(font: &mut fontoxide_ttlib::Font, name: &str) -> TestResult<bool> {
 	let gid = glyph_names(font)?.iter().position(|n| n == name);
@@ -654,6 +725,32 @@ fn test_recalc_max_context() -> TestResult {
 		&output,
 	])?;
 	assert_eq!(open(&subsetpath)?.require::<Os2>()?.us_max_context, 0);
+	Ok(())
+}
+
+#[test]
+fn test_recalc_max_context_old_os2_version() -> TestResult {
+	for os2_version in [0, 1] {
+		// usMaxContext only exists in OS/2 version 2 and later.
+		let mut temp = TempDir::new()?;
+		let mut font = import(&getpath("Lobster.subset.ttx"))?;
+		font.require::<Os2>()?.version = os2_version;
+		let fontpath = temp.path(".otf");
+		std::fs::write(&fontpath, font.write(&WriteOptions::default())?)?;
+		let subsetpath = temp.path(".otf");
+		let output = format!("--output-file={subsetpath}");
+		subset_main(&[
+			&fontpath,
+			"--recalc-max-context",
+			"--drop-tables+=GSUB,GPOS",
+			&output,
+		])?;
+		let mut subset = open(&subsetpath)?;
+		assert_eq!(subset.require::<Os2>()?.version, os2_version);
+		// Without usMaxContext and the fields of version 2 before it.
+		let length = if os2_version == 0 { 78 } else { 86 };
+		assert_eq!(subset.table_data(Tag::new(b"OS/2"))?.len(), length);
+	}
 	Ok(())
 }
 
@@ -1097,6 +1194,49 @@ fn test_prune_user_name_ids_with_keep_all() -> TestResult {
 	let ids = name_ids(&mut font)?;
 	assert!(ids.iter().all(|&n| n <= 255));
 	assert_eq!(ids, keep);
+	Ok(())
+}
+
+/// Adds the trademark (7) and license (13) names of the name ID tests.
+fn add_trademark_and_license(font: &mut fontoxide_ttlib::Font) -> TestResult {
+	let name = font.require::<Name>()?;
+	name.set_name("Test trademark", 7, 3, 1, 0x409);
+	name.set_name("Test license", 13, 3, 1, 0x409);
+	Ok(())
+}
+
+#[test]
+fn test_preserve_all_standard_name_ids_by_default() -> TestResult {
+	let mut temp = TempDir::new()?;
+	let mut font = open(ttf_path(&mut temp)?)?;
+	add_trademark_and_license(&mut font)?;
+	let mut subsetter = Subsetter::new(Options {
+		name_legacy: true,
+		name_languages: vec![Item::from("*")],
+		..Default::default()
+	});
+	subsetter.populate(&[], &[], &best_cmap_unicodes(&mut font)?, "");
+	subsetter.subset(&mut font)?;
+	let ids = name_ids(&mut font)?;
+	assert!(ids.contains(&7) && ids.contains(&13));
+	Ok(())
+}
+
+#[test]
+fn test_subtract_name_id_from_default() -> TestResult {
+	let mut temp = TempDir::new()?;
+	let mut font = open(ttf_path(&mut temp)?)?;
+	add_trademark_and_license(&mut font)?;
+	let mut options = Options::default();
+	options.parse_opts(&["--name-IDs-=7"], &[])?;
+	options.name_legacy = true;
+	options.name_languages = vec![Item::from("*")];
+	let mut subsetter = Subsetter::new(options);
+	subsetter.populate(&[], &[], &best_cmap_unicodes(&mut font)?, "");
+	subsetter.subset(&mut font)?;
+	let ids = name_ids(&mut font)?;
+	assert!(!ids.contains(&7));
+	assert!(ids.contains(&13));
 	Ok(())
 }
 

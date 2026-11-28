@@ -1,5 +1,5 @@
 {
-	"fonttools_version": "4.68.0",
+	"fonttools_version": "4.69.1",
 	"formats": [
 		{
 			"module": "fontTools.ttLib.tables.BitmapGlyphMetrics",

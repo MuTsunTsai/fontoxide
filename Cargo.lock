@@ -248,7 +248,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-colorlib",
  "fontoxide-cu2qu",
@@ -275,7 +275,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide",
  "fontoxide-cu2qu",
@@ -298,7 +298,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-colorlib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-misc",
  "fontoxide-ttlib",
@@ -309,7 +309,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-cu2qu"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-misc",
  "fontoxide-pens",
@@ -320,7 +320,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-designspacelib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-misc",
  "indexmap",
@@ -330,7 +330,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-diff"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-misc",
  "fontoxide-ttlib",
@@ -340,11 +340,11 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-encodings"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "fontoxide-fealib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-designspacelib",
  "fontoxide-encodings",
@@ -359,7 +359,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-merge"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide",
  "fontoxide-misc",
@@ -371,7 +371,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-misc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-encodings",
  "indexmap",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-mtilib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-misc",
  "fontoxide-otllib",
@@ -394,7 +394,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-otllib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-misc",
  "fontoxide-ttlib",
@@ -405,7 +405,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-pens"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-misc",
  "log",
@@ -414,7 +414,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-qu2cu"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-misc",
  "fontoxide-pens",
@@ -425,7 +425,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-repack"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "log",
  "thiserror",
@@ -433,7 +433,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-subset"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-colorlib",
  "fontoxide-misc",
@@ -447,7 +447,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-svglib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-misc",
  "fontoxide-pens",
@@ -457,7 +457,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-t1lib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-encodings",
  "fontoxide-misc",
@@ -469,7 +469,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-ttlib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "brotli",
  "flate2",
@@ -490,7 +490,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-ufolib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "flate2",
  "fontoxide-misc",
@@ -503,11 +503,11 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-unicodedata"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "fontoxide-varlib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-colorlib",
  "fontoxide-designspacelib",
@@ -525,7 +525,7 @@ dependencies = [
 
 [[package]]
 name = "fontoxide-voltlib"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fontoxide-fealib",
  "fontoxide-misc",

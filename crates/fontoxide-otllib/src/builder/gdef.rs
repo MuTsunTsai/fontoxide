@@ -131,8 +131,10 @@ pub fn build_lig_caret_list(
 	}))
 }
 
-/// Builds the carets of a ligature glyph from coordinates and contour points,
-/// each sorted (`buildLigGlyph`); `None` without carets.
+/// Builds the carets of a ligature glyph from coordinates, which are sorted,
+/// and contour points, which keep their order (`buildLigGlyph`); `None`
+/// without carets. The points must be in increasing caret coordinate order,
+/// which need not be numerical contour point order.
 pub fn build_lig_glyph(
 	coords: Option<&[CaretCoord]>,
 	points: Option<&[u16]>,
@@ -144,9 +146,7 @@ pub fn build_lig_glyph(
 		carets.extend(coords.iter().map(build_caret_value_for_coord));
 	}
 	if let Some(points) = points {
-		let mut points = points.to_vec();
-		points.sort_unstable();
-		carets.extend(points.into_iter().map(build_caret_value_for_point));
+		carets.extend(points.iter().copied().map(build_caret_value_for_point));
 	}
 	if carets.is_empty() {
 		return None;

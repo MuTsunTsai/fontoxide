@@ -10,7 +10,7 @@ type TestResult = std::result::Result<(), Box<dyn std::error::Error>>;
 /// A font with a `GSUB` table of two lookups and a `Debg` table with an entry
 /// for the second; `DEBG_GSUB` is the JSON object for `GSUB`.
 const FONT_TTX: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
-<ttFont sfntVersion="\x00\x01\x00\x00" ttLibVersion="4.68">
+<ttFont sfntVersion="\x00\x01\x00\x00" ttLibVersion="4.69">
 
   <GlyphOrder>
     <GlyphID id="0" name=".notdef"/>
@@ -73,7 +73,7 @@ const DEBG_ONE_ENTRY: &str =
 
 /// fontTools' `saveXML(tables=["GSUB"])` of the font with `DEBG_ONE_ENTRY`.
 const EXPECTED_ONE_ENTRY: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
-<ttFont sfntVersion="\x00\x01\x00\x00" ttLibVersion="4.68">
+<ttFont sfntVersion="\x00\x01\x00\x00" ttLibVersion="4.69">
 
   <GSUB>
     <Version value="0x00010000"/>

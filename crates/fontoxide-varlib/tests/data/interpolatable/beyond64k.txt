@@ -358,3 +358,13 @@ Glyph semicolon was not compatible:
 === --ignore-missing
 --- return
 None
+=== --show-graph
+[0] '' (normalized: default)
+└── [2] 'wght=700.0122' (normalized: wght=0.70001220703125)
+    ├── [3] 'wght=1000.0' (normalized: wght=1.0)
+    └── [4] 'wdth=569.0918 wght=700.0122' (normalized: wdth=0.569091796875 wght=0.70001220703125)
+        └── [5] 'wdth=1000.0 wght=700.0122' (normalized: wdth=1.0 wght=0.70001220703125)
+            ├── [1] 'wdth=1000.0' (normalized: wdth=1.0)
+            └── [6] 'wdth=1000.0 wght=1000.0' (normalized: wdth=1.0 wght=1.0)
+--- return
+None

@@ -157,15 +157,18 @@ def text(codec, single, double, overrides):
 	) + "\n"
 
 
-def main():
-	text_dir = None
-	if sys.argv[1:2] == ["--text"]:
-		text_dir = Path(sys.argv[2])
+def export(out_dir=OUT, text_dir=None):
+	"""Writes the tables of all codecs to `out_dir`, and the multi-byte codecs also in
+	the previous text format to `text_dir` if given."""
+	out_dir = Path(out_dir)
+	out_dir.mkdir(parents=True, exist_ok=True)
+	if text_dir:
+		text_dir = Path(text_dir)
 		text_dir.mkdir(parents=True, exist_ok=True)
 	for codec in SINGLE_BYTE:
 		cps = [decode1(codec, bytes([b])) for b in range(256)]
 		line = " ".join("-" if c is None else f"{ord(c):04X}" for c in cps)
-		(OUT / f"{codec}.txt").write_bytes(
+		(out_dir / f"{codec}.txt").write_bytes(
 			f"# Python {sys.version.split()[0]} codec {codec}: byte -> code point\n{line}\n".encode()
 		)
 	for codec in MULTI_BYTE:
@@ -173,8 +176,13 @@ def main():
 		if text_dir:
 			(text_dir / f"{codec}.txt").write_bytes(text(codec, single, double, dict(overrides)).encode())
 		jamo = makeup(double, overrides)
-		(OUT / f"{codec}.bin").write_bytes(binary(single, double, overrides, jamo))
+		(out_dir / f"{codec}.bin").write_bytes(binary(single, double, overrides, jamo))
 		print(codec, len(single), len(double), len(overrides), "make-up" if jamo else "")
+
+
+def main():
+	text_dir = sys.argv[2] if sys.argv[1:2] == ["--text"] else None
+	export(OUT, text_dir)
 
 
 if __name__ == "__main__":

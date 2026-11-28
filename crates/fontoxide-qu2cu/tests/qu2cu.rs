@@ -128,6 +128,62 @@ fn test_reject_non_positive_tolerance() {
 	}
 }
 
+#[test]
+fn test_reject_nan_tolerance() {
+	// Used to recurse without end in the fit test.
+	// `curve_to_quadratic([(0, 0), (0, 100), (100, 200), (200, 200)], 1)`.
+	let spline = vec![
+		(0.0, 0.0),
+		(0.0, 37.5),
+		(33.854166666666664, 108.85416666666667),
+		(91.14583333333333, 166.14583333333334),
+		(162.5, 200.0),
+		(200.0, 200.0),
+	];
+	let e = quadratic_to_curves(&[spline], f64::NAN, false);
+	assert!(matches!(e, Err(Error(m)) if m.contains("max_err must be greater than zero")));
+}
+
+#[test]
+fn test_fit_test_ends() -> Result<(), Error> {
+	// An error curve of these touches the tolerance. The fit test used to
+	// split it without end.
+	let cases: [(Vec<Point>, f64); 2] = [
+		(
+			vec![
+				(0.0, 0.0),
+				(0.0, 0.0),
+				(12.5, 0.0),
+				(75.0, 0.0),
+				(150.0, 0.0),
+			],
+			1.1718750000000078,
+		),
+		(
+			vec![
+				(19.0, 27.0),
+				(16.0, 19.0),
+				(6.0, 9.0),
+				(-6.0, 4.0),
+				(-14.0, 3.0),
+				(-15.0, 5.0),
+				(-4.0, 8.0),
+				(22.0, 12.0),
+				(46.0, 13.0),
+			],
+			0.4999999999999975,
+		),
+	];
+	for all_cubic in [false, true] {
+		for (spline, tolerance) in &cases {
+			let curves = quadratic_to_curves(std::slice::from_ref(spline), *tolerance, all_cubic)?;
+			assert_eq!(curves[0][0], spline[0]);
+			assert_eq!(curves.last().and_then(|c| c.last()), spline.last());
+		}
+	}
+	Ok(())
+}
+
 fn parse_points(s: &str) -> Vec<Point> {
 	s.split(' ')
 		.filter(|p| !p.is_empty())

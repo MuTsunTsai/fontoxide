@@ -294,6 +294,14 @@ pub fn format_g_lower(value: f64, precision: usize) -> String {
 /// assert!(round_digits(-1e-9, 6).is_sign_negative());
 /// ```
 pub fn round_digits(value: f64, ndigits: i32) -> f64 {
+	// `NDIGITS_MAX` and `NDIGITS_MIN` of CPython: past them, the value is
+	// already exact, or rounds to a zero of its sign.
+	if ndigits > 323 {
+		return value;
+	}
+	if ndigits < -308 {
+		return 0.0 * value;
+	}
 	if !value.is_finite() || value == 0.0 {
 		return value;
 	}

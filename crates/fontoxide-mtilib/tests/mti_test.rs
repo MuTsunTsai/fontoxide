@@ -335,21 +335,36 @@ fn short_script_tags_are_not_merged() -> TestResult {
 	Ok(())
 }
 
-/// UPSTREAM-BUG(B59), LENIENT(L43): fontTools loops forever on a `Subtable End`
-/// that is not in lowercase.
+/// `test_subtable_end_case_insensitive` (a hang would show as the test not
+/// finishing; the Rust parser has no daemon thread to time out).
 #[test]
-fn mixed_case_subtable_end_is_an_error() {
-	let src = "lookup\tl0\tsingle\na\tb\nSubtable End\nb\tc\nlookup end\n";
-	assert!(build_gsub(src).is_err());
-	// In lowercase, it separates two subtables.
-	let src = "lookup\tl0\tsingle\na\tb\nsubtable end\nb\tc\nlookup end\n";
-	let Ok(table) = build_gsub(src) else {
-		panic!("lowercase separators are fine");
-	};
-	let mut font = Font::new();
-	font.set_glyph_order(vec![".notdef".into(), "a".into(), "b".into(), "c".into()]);
-	let xml = table_xml(table.as_ref(), &mut font).expect("xml");
-	assert!(xml.contains("<!-- SubTableCount=2 -->"));
+fn subtable_end_case_insensitive() -> TestResult {
+	let text = read_text(&getpath("mti/gposkernset.txt"))?.replace("subtable end", "Subtable End");
+	let mut font = create_font();
+	let table = fontoxide_mtilib::build(&text, &mut font, Some("GPOS"))?;
+	let xml = table_xml(table.as_ref(), &mut font)?;
+	let counts: Vec<&str> = xml
+		.split("<!-- SubTableCount=")
+		.skip(1)
+		.filter_map(|s| s.split(' ').next())
+		.collect();
+	assert_eq!(counts, ["2"]);
+	Ok(())
+}
+
+/// A `subtable end` separator in any case separates two subtables.
+#[test]
+fn mixed_case_subtable_end_separates_subtables() {
+	for end in ["subtable end", "Subtable End", "SUBTABLE END", "% subtable"] {
+		let src = format!("lookup\tl0\tsingle\na\tb\n{end}\nb\tc\nlookup end\n");
+		let Ok(table) = build_gsub(&src) else {
+			panic!("{end:?} is a separator");
+		};
+		let mut font = Font::new();
+		font.set_glyph_order(vec![".notdef".into(), "a".into(), "b".into(), "c".into()]);
+		let xml = table_xml(table.as_ref(), &mut font).expect("xml");
+		assert!(xml.contains("<!-- SubTableCount=2 -->"), "{end}");
+	}
 }
 
 /// UPSTREAM-BUG(B60): a numeric feature name that is not the feature's index makes

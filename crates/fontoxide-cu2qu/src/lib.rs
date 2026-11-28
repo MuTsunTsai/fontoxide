@@ -186,31 +186,64 @@ fn calc_intersect(a: Complex, b: Complex, c: Complex, d: Complex) -> Complex {
 	c + cd * h
 }
 
+/// `MAX_HALVINGS`: how many times the fit test halves a curve at most.
+pub const MAX_HALVINGS: u32 = 64;
+
 /// `cubic_farthest_fit_inside`: whether the inside of the curve is within
-/// `tolerance` of the origin.
+/// `tolerance` of the origin. `depth` is how many times the curve tested was
+/// halved to get this piece of it: 0 for the curve itself.
+#[allow(clippy::neg_cmp_op_on_partial_ord)] // A NaN fails the test, as in fontTools.
 pub fn cubic_farthest_fit_inside(
 	p0: Complex,
 	p1: Complex,
 	p2: Complex,
 	p3: Complex,
 	tolerance: f64,
+	depth: u32,
 ) -> bool {
 	// First p2 then p1, as p2 has a higher error early on.
 	if p2.abs() <= tolerance && p1.abs() <= tolerance {
 		return true;
 	}
-	// Split.
+	// Split. The test is written for a NaN to end the recursion as well.
 	let mid = (p0 + 3.0 * (p1 + p2) + p3) * 0.125;
-	if mid.abs() > tolerance {
+	if !(mid.abs() <= tolerance) {
 		return false;
 	}
+	// A curve that touches the tolerance can be split without end: a control
+	// point stays the last bit outside while the middle stays inside, and one
+	// half is the same curve again. After this many halvings the points of a
+	// piece differ by rounding alone, and the piece is where its middle is.
+	if depth == MAX_HALVINGS {
+		return true;
+	}
 	let deriv3 = (p3 + p2 - p1 - p0) * 0.125;
-	cubic_farthest_fit_inside(p0, (p0 + p1) * 0.5, mid - deriv3, mid, tolerance)
-		&& cubic_farthest_fit_inside(mid, mid + deriv3, (p2 + p3) * 0.5, p3, tolerance)
+	cubic_farthest_fit_inside(p0, (p0 + p1) * 0.5, mid - deriv3, mid, tolerance, depth + 1)
+		&& cubic_farthest_fit_inside(mid, mid + deriv3, (p2 + p3) * 0.5, p3, tolerance, depth + 1)
 }
 
+/// `cubic_third_difference`: `abs(p3 - 3*p2 + 3*p1 - p0)`, zero for a cubic
+/// that is a quadratic, and what decides how many quadratics another one
+/// takes.
+fn cubic_third_difference(cubic: &[Complex; 4]) -> f64 {
+	let [p0, p1, p2, p3] = *cubic;
+	(p3 - 3.0 * p2 + 3.0 * p1 - p0).abs()
+}
+
+/// `QUADRATIC_MAX_D3`: a single quadratic is not tried for a third difference
+/// of more than this many times the tolerance. A quadratic with the end points
+/// of a cubic gets at least sqrt(3)/36 of the cubic's third difference away
+/// from it, wherever its off-curve point is, so none fits above 36/sqrt(3) =
+/// 20.78; this is past that by more than the fit test can be wrong.
+pub const QUADRATIC_MAX_D3: f64 = 21.0;
+
 /// `cubic_approx_quadratic`: a single quadratic within the tolerance.
+#[allow(clippy::neg_cmp_op_on_partial_ord)] // A NaN fails the test, as in fontTools.
 fn cubic_approx_quadratic(cubic: &[Complex; 4], tolerance: f64) -> Option<Vec<Complex>> {
+	// Not worth trying if the third difference rules it out.
+	if !(cubic_third_difference(cubic) <= tolerance * QUADRATIC_MAX_D3) {
+		return None;
+	}
 	let q1 = calc_intersect(cubic[0], cubic[1], cubic[2], cubic[3]);
 	if q1.im.is_nan() {
 		return None;
@@ -220,81 +253,75 @@ fn cubic_approx_quadratic(cubic: &[Complex; 4], tolerance: f64) -> Option<Vec<Co
 	let c1 = c0 + (q1 - c0) * (2.0 / 3.0);
 	let c2 = c3 + (q1 - c3) * (2.0 / 3.0);
 	let zero = Complex::real(0.0);
-	if !cubic_farthest_fit_inside(zero, c1 - cubic[1], c2 - cubic[2], zero, tolerance) {
+	if !cubic_farthest_fit_inside(zero, c1 - cubic[1], c2 - cubic[2], zero, tolerance, 0) {
 		return None;
 	}
 	Some(vec![c0, q1, c3])
 }
 
-/// `cubic_approx_spline`: a spline of `n` quadratics within the tolerance
-/// (`n + 2` points). Without `all_quadratic`, two segments mean the cubic
-/// itself.
-fn cubic_approx_spline(
-	cubic: &[Complex; 4],
-	n: usize,
-	tolerance: f64,
-	all_quadratic: bool,
-) -> Option<Vec<Complex>> {
-	if n == 1 {
-		return cubic_approx_quadratic(cubic, tolerance);
-	}
-	if n == 2 && !all_quadratic {
-		return Some(cubic.to_vec());
-	}
-
+/// `cubic_spline`: a cubic approximated with a spline of `n` > 1 quadratics
+/// (`n + 2` points).
+///
+/// The cubic is split into `n` pieces of equal parameter length, and each
+/// piece gives one off-curve point: between the two that its end tangents
+/// suggest (see `cubic_approx_control`), going from the first for the first
+/// piece to the second for the last. How far the spline gets from the cubic
+/// depends only on `n` and on the cubic's third difference (see
+/// [`spline_error_factor`]), so nothing is tested here: [`cubic_spline_n`]
+/// gives the `n` for a tolerance.
+fn cubic_spline(cubic: &[Complex; 4], n: usize) -> Vec<Complex> {
 	let cubics = split_cubic_into_n(cubic[0], cubic[1], cubic[2], cubic[3], n);
-
-	// Calculate the spline of quadratics, checking the errors at the same time.
-	let mut next_cubic = cubics[0];
-	let mut next_q1 = cubic_approx_control(
-		0.0,
-		next_cubic[0],
-		next_cubic[1],
-		next_cubic[2],
-		next_cubic[3],
-	);
-	let mut q2 = cubic[0];
-	let mut d1 = Complex::new(0.0, 0.0);
-	let mut spline = vec![cubic[0], next_q1];
-	for i in 1..=n {
-		// The current cubic to convert.
-		let [_c0, c1, c2, c3] = next_cubic;
-
-		// The current quadratic approximation of the current cubic.
-		let q0 = q2;
-		let q1 = next_q1;
-		if i < n {
-			next_cubic = *cubics.get(i).unwrap_or(&next_cubic);
-			next_q1 = cubic_approx_control(
-				i as f64 / (n - 1) as f64,
-				next_cubic[0],
-				next_cubic[1],
-				next_cubic[2],
-				next_cubic[3],
-			);
-			spline.push(next_q1);
-			q2 = (q1 + next_q1) * 0.5;
-		} else {
-			q2 = c3;
-		}
-
-		// End-point deltas.
-		let d0 = d1;
-		d1 = q2 - c3;
-
-		if d1.abs() > tolerance
-			|| !cubic_farthest_fit_inside(
-				d0,
-				q0 + (q1 - q0) * (2.0 / 3.0) - c1,
-				q2 + (q1 - q2) * (2.0 / 3.0) - c2,
-				d1,
-				tolerance,
-			) {
-			return None;
-		}
+	let mut spline = Vec::with_capacity(n + 2);
+	spline.push(cubic[0]);
+	for (i, [c0, c1, c2, c3]) in cubics.into_iter().enumerate() {
+		spline.push(cubic_approx_control(
+			i as f64 / (n - 1) as f64,
+			c0,
+			c1,
+			c2,
+			c3,
+		));
 	}
 	spline.push(cubic[3]);
-	Some(spline)
+	spline
+}
+
+/// `spline_error_factor`: how far the spline of `n` > 1 quadratics gets from
+/// its cubic, as a multiple of the third difference of each of the `n` pieces
+/// of the cubic: 4/27 for 2, 27/128 for 3, growing with `n` towards
+/// `1/4 + sqrt(3)/36`.
+///
+/// fontTools derives it in its docstring; this is the same arithmetic, without
+/// `powf`, for the same result everywhere.
+pub fn spline_error_factor(n: usize) -> f64 {
+	let g = (n as f64 - 2.0) / (4.0 * (n as f64 - 1.0));
+	let mut error = (4.0 / 27.0) * (1.0 + g) * (1.0 + g) * (1.0 + g);
+	if n > 3 {
+		let c = (n as f64 - 3.0) / (4.0 * (n as f64 - 1.0));
+		let w = c / 3.0;
+		// `max(error, ...)`.
+		let candidate = c + 2.0 * w * w.sqrt();
+		if candidate > error {
+			error = candidate;
+		}
+	}
+	error
+}
+
+/// `SPLINE_MAX_D3[n]`: the longest third difference that a cubic may have, as
+/// a multiple of the tolerance, for its spline of `n` quadratics to be within
+/// tolerance: 54 for two quadratics, 128 for three, about 272 for four, ...
+fn spline_max_d3(n: usize) -> f64 {
+	(n * n * n) as f64 / spline_error_factor(n)
+}
+
+/// `cubic_spline_n`: the least `n` > 1 for which [`cubic_spline`] is within
+/// tolerance, up to [`MAX_N`], or 0 if none is.
+fn cubic_spline_n(cubic: &[Complex; 4], tolerance: f64) -> usize {
+	let d3 = cubic_third_difference(cubic);
+	(2..=MAX_N)
+		.find(|&n| d3 <= tolerance * spline_max_d3(n))
+		.unwrap_or(0)
 }
 
 /// `repr` of a list of complex numbers.
@@ -313,12 +340,19 @@ pub fn curve_to_quadratic(
 	all_quadratic: bool,
 ) -> Result<Vec<Point>, Error> {
 	let curve = curve.map(Complex::from_point);
-	for n in 1..=MAX_N {
-		if let Some(spline) = cubic_approx_spline(&curve, n, max_err, all_quadratic) {
-			return Ok(spline.into_iter().map(Complex::to_point).collect());
+	let spline = match cubic_approx_quadratic(&curve, max_err) {
+		Some(spline) => spline,
+		None if !all_quadratic => curve.to_vec(),
+		None => {
+			// No need to try: how many quadratics it takes is known.
+			let n = cubic_spline_n(&curve, max_err);
+			if n == 0 {
+				return Err(Error::ApproxNotFound(repr_list(&curve)));
+			}
+			cubic_spline(&curve, n)
 		}
-	}
-	Err(Error::ApproxNotFound(repr_list(&curve)))
+	};
+	Ok(spline.into_iter().map(Complex::to_point).collect())
 }
 
 /// `curves_to_quadratic`: quadratic splines approximating the cubic curves,
@@ -336,39 +370,40 @@ pub fn curves_to_quadratic(
 		return Ok(Vec::new());
 	}
 
-	let l = curves.len();
-	let mut splines: Vec<Option<Vec<Complex>>> = vec![None; l];
-	let mut last_i = 0;
-	let mut i = 0;
-	let mut n = 1;
-	loop {
-		match cubic_approx_spline(&curves[i], n, max_errors[i], all_quadratic) {
-			None => {
-				if n == MAX_N {
-					break;
-				}
-				n += 1;
-				last_i = i;
-				continue;
-			}
-			Some(spline) => splines[i] = Some(spline),
-		}
-		i = (i + 1) % l;
-		if i == last_i {
-			// Done.
-			return Ok(splines
-				.into_iter()
-				.map(|s| {
-					s.unwrap_or_default()
-						.into_iter()
-						.map(Complex::to_point)
-						.collect()
-				})
-				.collect());
-		}
+	let to_points = |splines: Vec<Vec<Complex>>| -> Vec<Vec<Point>> {
+		splines
+			.into_iter()
+			.map(|s| s.into_iter().map(Complex::to_point).collect())
+			.collect()
+	};
+
+	// A single quadratic each, if every curve fits one.
+	let quadratics: Option<Vec<Vec<Complex>>> = curves
+		.iter()
+		.zip(max_errors)
+		.map(|(curve, &max_err)| cubic_approx_quadratic(curve, max_err))
+		.collect();
+	if let Some(splines) = quadratics {
+		return Ok(to_points(splines));
 	}
-	let all: Vec<String> = curves.iter().map(|c| repr_list(c)).collect();
-	Err(Error::ApproxNotFound(format!("[{}]", all.join(", "))))
+
+	if !all_quadratic {
+		return Ok(to_points(curves.iter().map(|c| c.to_vec()).collect()));
+	}
+	// The same number of quadratics for all: the most that any takes. A spline
+	// of more quadratics than a curve takes is within tolerance too.
+	let mut n = 0;
+	for (curve, &max_err) in curves.iter().zip(max_errors) {
+		let n_i = cubic_spline_n(curve, max_err);
+		if n_i == 0 {
+			let all: Vec<String> = curves.iter().map(|c| repr_list(c)).collect();
+			return Err(Error::ApproxNotFound(format!("[{}]", all.join(", "))));
+		}
+		n = n.max(n_i);
+	}
+	Ok(to_points(
+		curves.iter().map(|curve| cubic_spline(curve, n)).collect(),
+	))
 }
 
 #[cfg(test)]

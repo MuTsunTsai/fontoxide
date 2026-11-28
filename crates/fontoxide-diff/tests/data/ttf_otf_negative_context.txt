@@ -1,9 +1,9 @@
 --- <file1>	<mtime1>
-+++ <file2>	<mtime2>
++++ <file2>	<mtime1>
 @@ -4,-2 +4,-2 @@
 @@ -4,-3 +4,-3 @@
--<ttFont sfntVersion="\x00\x01\x00\x00" ttLibVersion="4.68">
-+<ttFont sfntVersion="OTTO" ttLibVersion="4.68">
+-<ttFont sfntVersion="\x00\x01\x00\x00" ttLibVersion="4.69">
++<ttFont sfntVersion="OTTO" ttLibVersion="4.69">
 @@ -20,-3 +20,-3 @@
 -    <checkSumAdjustment value="0x28b4d96e"/>
 +    <checkSumAdjustment value="0x4e5f578f"/>

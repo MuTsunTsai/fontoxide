@@ -1114,7 +1114,9 @@ fn test_dmap_uvs_fallback() -> TestResult {
 			"<cmap_format_{format} platformID=\"0\" platEncID=\"5\"><map uv=\"0x41\" uvs=\"0xfe00\"{name}/></cmap_format_{format}>"
 		)
 	}
-	for cmap_format in [14, 15] {
+	for (retain_all_variation_sequences, cmap_format) in
+		[false, true].into_iter().flat_map(|r| [(r, 14), (r, 15)])
+	{
 		for dmap_format in [14, 15] {
 			for glyph_zero in [".notdef", "zero"] {
 				for dmap_mapping in ["zero", "default", "nonzero"] {
@@ -1131,7 +1133,16 @@ fn test_dmap_uvs_fallback() -> TestResult {
 						&uvs_table(dmap_format, dmap_glyph),
 					)?;
 					let mut font = save_and_read(&mut font)?;
-					subset_with(&mut font, glyph_names_options(true), &[0x41, 0xFE00], &[])?;
+					let options = Options {
+						retain_all_variation_sequences,
+						..glyph_names_options(true)
+					};
+					let unicodes: &[u32] = if retain_all_variation_sequences {
+						&[0x41]
+					} else {
+						&[0x41, 0xFE00]
+					};
+					subset_with(&mut font, options, unicodes, &[])?;
 					let mut expected = vec![glyph_zero, "baseA"];
 					match dmap_mapping {
 						"zero" => expected.push("cmapA.var"),
@@ -1168,5 +1179,212 @@ fn test_dmap_uvs_fallback() -> TestResult {
 			}
 		}
 	}
+	Ok(())
+}
+
+#[test]
+fn test_retain_all_variation_sequences() -> TestResult {
+	for cmap_format in [14, 15] {
+		for unicodes in [&[0x4E05][..], &[0x4E05, 0xE0100][..]] {
+			let mut temp = TempDir::new()?;
+			let fontpath = temp.compile_font(&getpath("cmap14_font1.ttx"), ".otf")?;
+			let mut font = open(&fontpath)?;
+			let g13 = font.glyph_id("g13")?;
+			let g14 = font.glyph_id("g14")?;
+			let g16 = font.glyph_id("g16")?;
+			let cmap = font.require::<Cmap>()?;
+			let at = cmap
+				.tables
+				.iter()
+				.position(|t| t.format == 14)
+				.ok_or("no 14")?;
+			let old = &cmap.tables[at];
+			let mut table = CmapSubtable::new(cmap_format);
+			table.platform_id = old.platform_id;
+			table.plat_enc_id = old.plat_enc_id;
+			table.language = old.language;
+			let mut uvs = old.uvs_dict.clone().ok_or("no uvsDict")?;
+			uvs.insert(0xFE00, vec![(0x4E05, Some(g14)), (0x4E06, Some(g16))]);
+			uvs.insert(0xE0101, vec![(0x4E05, Some(g13)), (0x4E06, Some(g16))]);
+			table.uvs_dict = Some(uvs);
+			cmap.tables[at] = table;
+
+			let options = Options {
+				glyph_names: true,
+				retain_all_variation_sequences: true,
+				..Default::default()
+			};
+			subset_with(&mut font, options, unicodes, &[])?;
+
+			let mut font = save_and_read(&mut font)?;
+			assert_eq!(
+				font_best(&mut font, &DEFAULT_CMAP_PREFERENCES)?,
+				mapping(&[(0x4E05, "g15")])
+			);
+			assert_eq!(glyph_names(&mut font)?, [".notdef", "g13", "g14", "g15"]);
+			let cmap = font.require::<Cmap>()?;
+			let table = cmap
+				.tables
+				.iter()
+				.find(|t| t.format == cmap_format)
+				.ok_or("no UVS")?;
+			let expected: fontoxide_ttlib::tables::cmap::UvsDict = [
+				(0xFE00, vec![(0x4E05, Some(2))]),
+				(0xE0100, vec![(0x4E05, None)]),
+				(0xE0101, vec![(0x4E05, Some(1))]),
+			]
+			.into();
+			assert_eq!(table.uvs_dict.as_ref(), Some(&expected), "{unicodes:x?}");
+		}
+	}
+	Ok(())
+}
+
+#[test]
+fn test_subset_device_of_missing_delta_set() -> TestResult {
+	// A variation Device whose delta set the GDEF VarStore lacks contributes zero;
+	// subsetting must not fail on it, but map it to NO_VARIATION_INDEX like a
+	// ConditionTable.
+	for var_idx in [1, 7, 0x10000] {
+		let mut font = fixture(&format!("device_missing_delta_set_{var_idx}"))?;
+		subset_with(&mut font, Options::default(), &[0x66], &[])?;
+		let mut roundtripped = save_and_read(&mut font)?;
+		let ot::SinglePos::Format1(subtable) = single_pos(&mut roundtripped)? else {
+			return Err("not format 1".into());
+		};
+		let value = subtable.value.as_ref().ok_or("no value")?;
+		let device = value
+			.x_adv_device
+			.as_ref()
+			.and_then(|d| d.as_deref())
+			.ok_or("no XAdvDevice")?;
+		let new_var_idx = (u32::from(device.start_size) << 16) + u32::from(device.end_size);
+		let expected = if var_idx == 1 { 0 } else { NO_VARIATION_INDEX };
+		assert_eq!(new_var_idx, expected, "{var_idx}");
+		// The evaluated delta: 2 for the delta set that is kept, and none without a
+		// VarStore.
+		if var_idx == 1 {
+			let gdef = roundtripped.require::<Gdef>()?;
+			let store = gdef.var_store.as_ref().ok_or("no VarStore")?;
+			let data = store.var_data[0].as_ref().ok_or("no VarData")?;
+			assert_eq!(data.item, [vec![2]]);
+		} else {
+			assert!(!roundtripped.contains(Tag::new(b"GDEF")), "{var_idx}");
+		}
+	}
+	Ok(())
+}
+
+#[test]
+fn test_subset_colrv1_keeps_v0_layer_order() -> TestResult {
+	// The v0 layers of a COLRv1 table are rebuilt from the retained glyphs. They
+	// must follow the base glyph order.
+	let mut font = subset_colrv1("colrv1_v0_layer_order", &["--unicodes=E000-E01E"])?;
+	let names = glyph_names(&mut font)?;
+	let colr = font.require::<Colr>()?;
+	let table = colr.table.as_ref().ok_or("no table")?;
+	assert_eq!(table.version, 1);
+	let records = &table
+		.base_glyph_record_array
+		.as_ref()
+		.ok_or("no BaseGlyphRecordArray")?
+		.base_glyph_record;
+	let base_glyphs: Vec<&str> = records
+		.iter()
+		.map(|r| names[r.base_glyph as usize].as_str())
+		.collect();
+	let expected: Vec<String> = (0xE001..0xE000 + 31)
+		.map(|i| format!("uni{i:04X}"))
+		.collect();
+	assert_eq!(base_glyphs, expected);
+	let mut first_layer_index = 0;
+	for record in records {
+		assert_eq!(record.first_layer_index, first_layer_index);
+		first_layer_index += record.num_layers;
+	}
+	let layers = table
+		.layer_record_array
+		.as_ref()
+		.ok_or("no LayerRecordArray")?;
+	assert_eq!(usize::from(first_layer_index), layers.layer_record.len());
+	Ok(())
+}
+
+/// `_subset_ebdt_font`: subsets the font of `_make_ebdt_composite_font` (saved by
+/// `tools/reference/subset_fixtures.py`) to some glyph IDs, keeping `EBDT` and
+/// `EBLC`. Returns the glyph order after subsetting and the saved font.
+fn subset_ebdt_font(gids: &[u32]) -> TestResult<(Vec<String>, Font)> {
+	let path =
+		std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/ebdt_composite.ttf");
+	let mut font = open(path)?;
+	// EBDT/EBLC are dropped by default; keep them.
+	let mut options = Options::default();
+	options
+		.drop_tables
+		.retain(|t| !matches!(t, Item::Str(s) if s == "EBDT" || s == "EBLC"));
+	let mut subsetter = Subsetter::new(options);
+	subsetter.populate(&[], gids, &[], "");
+	subsetter.subset(&mut font)?;
+	let retained_order = glyph_names(&mut font)?;
+	let saved = save_and_read(&mut font)?;
+	Ok((retained_order, saved))
+}
+
+/// `_ebdt_components`: the glyph IDs and names of the components of `f`.
+fn ebdt_components(font: &mut Font) -> TestResult<Vec<(u32, String)>> {
+	use fontoxide_ttlib::tables::Ebdt;
+	let names = glyph_names(font)?;
+	let f = font.glyph_id("f")?;
+	let ebdt = font.require::<Ebdt>()?;
+	let strike = ebdt.strike_data[0].as_ref().ok_or("no strike")?;
+	let index = strike.get(f).ok_or("no f")?;
+	let glyph = ebdt.glyphs[index].parsed()?;
+	Ok(glyph
+		.components
+		.iter()
+		.flatten()
+		.map(|c| (c.glyph, names[c.glyph as usize].clone()))
+		.collect())
+}
+
+#[test]
+fn test_subset_ebdt_composite_components_kept() -> TestResult {
+	// All components of the composite are in the subset already; their glyph
+	// IDs must be remapped to the new glyph order.
+	let (_, mut subsetfont) = subset_ebdt_font(&[0, 1, 3, 6, 12])?;
+	assert_eq!(
+		glyph_names(&mut subsetfont)?,
+		[".notdef", "a", "c", "f", "l"]
+	);
+	assert_eq!(
+		ebdt_components(&mut subsetfont)?,
+		[(1, "a".into()), (2, "c".into()), (4, "l".into())]
+	);
+	Ok(())
+}
+
+#[test]
+fn test_subset_ebdt_composite_components_closed_over() -> TestResult {
+	use fontoxide_ttlib::tables::Ebdt;
+	// The components are not requested; the subsetter must retain them (and
+	// their bitmaps) and remap the component references.
+	let (retained_order, mut subsetfont) = subset_ebdt_font(&[0, 3, 6, 9, 12])?;
+	assert_eq!(retained_order, [".notdef", "a", "c", "f", "i", "l"]);
+	let components = ebdt_components(&mut subsetfont)?;
+	let gids: Vec<u32> = components.iter().map(|c| c.0).collect();
+	assert_eq!(gids, [1, 2, 5]);
+	let names: Vec<&str> = gids
+		.iter()
+		.map(|&g| retained_order[g as usize].as_str())
+		.collect();
+	assert_eq!(names, ["a", "c", "l"]);
+	let ebdt = subsetfont.require::<Ebdt>()?;
+	let strike = ebdt.strike_data[0].as_ref().ok_or("no strike")?;
+	let strike_glyphs: std::collections::BTreeSet<&str> = strike
+		.glyph_ids()
+		.iter()
+		.map(|&g| retained_order[g as usize].as_str())
+		.collect();
+	assert_eq!(strike_glyphs, ["a", "c", "f", "l"].into());
 	Ok(())
 }

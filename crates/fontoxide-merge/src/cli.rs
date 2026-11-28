@@ -1,11 +1,16 @@
 //! `fontTools.merge.main` and `__main__`: the command line.
 
+use std::io::Write;
+
 use fontoxide_ttlib::WriteOptions;
 
 use crate::{Merger, Options, Result};
 
-/// The usage message, printed to standard error without files to merge.
-pub const USAGE: &str = "\
+/// The help (the module's `__doc__`), printed to standard output with `-h` or
+/// `--help`, and to standard error without files to merge.
+pub const HELP: &str = "\
+Merge multiple fonts into one.
+
 usage: fonttools merge [font1 ... fontN] [--input-file=filelist.txt] [--output-file=merged.ttf] [--import-file=tables.ttx]
                                    [--drop-tables=tags] [--verbose] [--timing]
 
@@ -15,7 +20,9 @@ usage: fonttools merge [font1 ... fontN] [--input-file=filelist.txt] [--output-f
  --import-file=<filename>     TTX file to import after merging. This can be used to set metadata.
  --drop-tables=<table tags>   Comma separated list of table tags to skip, case sensitive.
  --verbose                    Output progress information.
- --timing                     Output progress timing.";
+ --timing                     Output progress timing.
+ -h, --help                   Show this help message and exit.
+";
 
 /// Merges multiple fonts into one (`main`), with the arguments of
 /// `fonttools merge`. Returns the exit code.
@@ -23,6 +30,18 @@ usage: fonttools merge [font1 ... fontN] [--input-file=filelist.txt] [--output-f
 /// `--verbose` and `--timing` are accepted, but the logging is up to the
 /// caller's `log` implementation.
 pub fn main(args: &[&str]) -> Result<i32> {
+	main_with(args, &mut std::io::stdout(), &mut std::io::stderr())
+}
+
+/// [`main`], writing the help to `out` and the usage errors to `err`.
+pub fn main_with(args: &[&str], out: &mut dyn Write, err: &mut dyn Write) -> Result<i32> {
+	let help = || fontoxide_misc::cli_tools::program_text(HELP, "fonttools merge", "merge");
+	if args.iter().any(|&a| a == "--help" || a == "-h") {
+		// `print(__doc__)`
+		writeln!(out, "{}", help())?;
+		return Ok(0);
+	}
+
 	let mut options = Options::default();
 	let args = options.parse_opts(args, &[])?;
 	let mut fontfiles = Vec::new();
@@ -42,10 +61,7 @@ pub fn main(args: &[&str]) -> Result<i32> {
 	fontfiles.extend(args);
 
 	if fontfiles.is_empty() {
-		eprintln!(
-			"{}",
-			fontoxide_misc::cli_tools::program_text(USAGE, "fonttools merge", "merge")
-		);
+		writeln!(err, "{}", help())?;
 		return Ok(1);
 	}
 

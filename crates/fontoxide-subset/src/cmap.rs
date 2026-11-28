@@ -60,7 +60,8 @@ fn cmap_closure_glyphs(
 			};
 			let mut table_uvs = BTreeSet::new();
 			for (&vs, records) in uvs {
-				if !s.unicodes_requested.contains(&vs) {
+				if !s.options.retain_all_variation_sequences && !s.unicodes_requested.contains(&vs)
+				{
 					continue;
 				}
 				for &(u, g) in records {
@@ -170,7 +171,9 @@ pub(crate) fn subset_glyphs(s: &mut Subsetter, font: &mut Font, tag: Tag) -> Res
 			// Default variations of requested glyphs are all dropped: the caller
 			// must make sure those are included.
 			if let Some(uvs) = &mut t.uvs_dict {
-				uvs.retain(|v, _| s.unicodes_requested.contains(v));
+				uvs.retain(|v, _| {
+					s.options.retain_all_variation_sequences || s.unicodes_requested.contains(v)
+				});
 				for (v, records) in uvs.iter_mut() {
 					records.retain(|&(u, g)| {
 						g.is_some_and(|g| s.glyphs_requested.contains(&g))

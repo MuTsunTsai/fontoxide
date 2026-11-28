@@ -66,3 +66,8 @@ Glyph uni25CC was not compatible:
 === --ignore-missing
 --- return
 None
+=== --show-graph
+[0] TestFamily2-Master0
+└── [1] TestFamily2-Master1
+--- return
+None

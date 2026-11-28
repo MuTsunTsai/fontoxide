@@ -2314,7 +2314,7 @@ impl OtTable for AxisSegmentMap {
 /// `AxisValue` format 1.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AxisValueFormat1 {
-	/// `AxisIndex` (UShort).
+	/// `AxisIndex` (STATAxisIndex).
 	pub axis_index: u16,
 	/// `Flags` (STATFlags).
 	pub flags: u16,
@@ -2366,7 +2366,7 @@ impl OtTable for AxisValueFormat1 {
 		let _ = (&mut *xw, &mut *font);
 		let t = self;
 		let _ = t;
-		xml_simple(xw, "AxisIndex", &Attrs::new(), self.axis_index.to_string());
+		xml_stat_axis_index(xw, font, "AxisIndex", &Attrs::new(), self.axis_index)?;
 		xml_stat_flags(xw, "Flags", &Attrs::new(), self.flags);
 		xml_name_id(xw, font, "ValueNameID", &Attrs::new(), self.value_name_id)?;
 		xml_simple(
@@ -2408,7 +2408,7 @@ impl OtTable for AxisValueFormat1 {
 /// `AxisValue` format 2.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AxisValueFormat2 {
-	/// `AxisIndex` (UShort).
+	/// `AxisIndex` (STATAxisIndex).
 	pub axis_index: u16,
 	/// `Flags` (STATFlags).
 	pub flags: u16,
@@ -2470,7 +2470,7 @@ impl OtTable for AxisValueFormat2 {
 		let _ = (&mut *xw, &mut *font);
 		let t = self;
 		let _ = t;
-		xml_simple(xw, "AxisIndex", &Attrs::new(), self.axis_index.to_string());
+		xml_stat_axis_index(xw, font, "AxisIndex", &Attrs::new(), self.axis_index)?;
 		xml_stat_flags(xw, "Flags", &Attrs::new(), self.flags);
 		xml_name_id(xw, font, "ValueNameID", &Attrs::new(), self.value_name_id)?;
 		xml_simple(
@@ -2526,7 +2526,7 @@ impl OtTable for AxisValueFormat2 {
 /// `AxisValue` format 3.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AxisValueFormat3 {
-	/// `AxisIndex` (UShort).
+	/// `AxisIndex` (STATAxisIndex).
 	pub axis_index: u16,
 	/// `Flags` (STATFlags).
 	pub flags: u16,
@@ -2583,7 +2583,7 @@ impl OtTable for AxisValueFormat3 {
 		let _ = (&mut *xw, &mut *font);
 		let t = self;
 		let _ = t;
-		xml_simple(xw, "AxisIndex", &Attrs::new(), self.axis_index.to_string());
+		xml_stat_axis_index(xw, font, "AxisIndex", &Attrs::new(), self.axis_index)?;
 		xml_stat_flags(xw, "Flags", &Attrs::new(), self.flags);
 		xml_name_id(xw, font, "ValueNameID", &Attrs::new(), self.value_name_id)?;
 		xml_simple(
@@ -3085,7 +3085,7 @@ impl OtTable for AxisValueMap {
 /// `AxisValueRecord`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AxisValueRecord {
-	/// `AxisIndex` (UShort).
+	/// `AxisIndex` (STATAxisIndex).
 	pub axis_index: u16,
 	/// `Value` (Fixed).
 	pub value: f64,
@@ -3123,7 +3123,7 @@ impl OtTable for AxisValueRecord {
 		let _ = (&mut *xw, &mut *font);
 		let t = self;
 		let _ = t;
-		xml_simple(xw, "AxisIndex", &Attrs::new(), self.axis_index.to_string());
+		xml_stat_axis_index(xw, font, "AxisIndex", &Attrs::new(), self.axis_index)?;
 		xml_simple(
 			xw,
 			"Value",

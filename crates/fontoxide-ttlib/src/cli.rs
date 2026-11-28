@@ -54,9 +54,9 @@ fn usage(message: String) -> Error {
 ///
 /// fontoxide always reads fonts completely, so `--lazy` only changes which
 /// tables are decompiled, as in fontTools. `--optimize-font-speed` sets
-/// [`Font::optimize_font_speed`] on the fonts that are not in collections and,
-/// without `-t` or `--no-lazy`, decompiles `glyf`, `GLYF`, `gvar`, `GVAR` and
-/// `VARC` so that they are recompiled.
+/// [`Font::optimize_font_speed`] on every font, including the fonts in
+/// collections, and, without `-t` or `--no-lazy`, decompiles each font's `glyf`,
+/// `GLYF`, `gvar`, `GVAR` and `VARC` so that they are recompiled.
 pub fn main(args: &[&str]) -> Result<i32> {
 	let mut fonts_args: Vec<&str> = Vec::new();
 	let mut tables: Option<Vec<&str>> = None;
@@ -125,23 +125,16 @@ pub fn main(args: &[&str]) -> Result<i32> {
 	};
 
 	let mut fonts = Vec::new();
-	// The tags of the last font that was not in a collection (`font`, which
-	// outlives the loop in Python).
-	let mut last_font_tags: Option<Vec<Tag>> = None;
 	for path in fonts_args {
 		let data: std::sync::Arc<[u8]> = std::fs::read(path)?.into();
 		let options = ReadOptions {
 			font_number: usize::try_from(font_number).ok(),
 			recalc_bboxes,
 			recalc_timestamp,
-			optimize_font_speed,
 			..Default::default()
 		};
 		match Font::read(data.clone(), options) {
-			Ok(font) => {
-				last_font_tags = Some(font.tags());
-				fonts.push(font);
-			}
+			Ok(font) => fonts.push(font),
 			Err(Error::FileIsCollection(_)) => {
 				fonts.extend(TtCollection::read(data, ReadOptions::default())?.fonts);
 			}
@@ -149,36 +142,31 @@ pub fn main(args: &[&str]) -> Result<i32> {
 		}
 	}
 
-	let speed_tags;
-	let tables = match tables {
-		Some(tables) => tables,
-		None if lazy == Some(false) => vec!["*"],
-		None if optimize_font_speed => {
-			// `{"glyf", "GLYF", "gvar", "GVAR", "VARC"}.intersection(font.keys())`,
-			// with the last font read.
-			// UPSTREAM-BUG(B76): without any font that is not in a collection, `font` is
-			// unbound and fontTools fails.
-			let tags = last_font_tags.ok_or_else(|| {
-				Error::ttlib(
-					"UnboundLocalError: cannot access local variable 'font' where it is not associated with a value",
-				)
-			})?;
-			speed_tags = ["glyf", "GLYF", "gvar", "GVAR", "VARC"]
-				.into_iter()
-				.filter(|t| Tag::from_str_exact(t).is_some_and(|tag| tags.contains(&tag)))
-				.collect::<Vec<_>>();
-			speed_tags
-		}
-		None => Vec::new(),
-	};
 	for font in &mut fonts {
-		if tables.contains(&"GlyphOrder") {
+		if optimize_font_speed {
+			font.optimize_font_speed = true;
+		}
+		let font_tables: Vec<&str> = match &tables {
+			Some(tables) => tables.clone(),
+			None if lazy == Some(false) => vec!["*"],
+			// `{"glyf", "GLYF", "gvar", "GVAR", "VARC"}.intersection(font.keys())`:
+			// the order does not matter.
+			None if optimize_font_speed => {
+				let tags = font.tags();
+				["glyf", "GLYF", "gvar", "GVAR", "VARC"]
+					.into_iter()
+					.filter(|t| Tag::from_str_exact(t).is_some_and(|tag| tags.contains(&tag)))
+					.collect()
+			}
+			None => Vec::new(),
+		};
+		if font_tables.contains(&"GlyphOrder") {
 			font.glyph_order()?;
 		}
-		let tags: Vec<Tag> = if tables.contains(&"*") {
+		let tags: Vec<Tag> = if font_tables.contains(&"*") {
 			font.tags()
 		} else {
-			tables
+			font_tables
 				.iter()
 				.filter(|t| **t != "GlyphOrder")
 				.map(|t| {

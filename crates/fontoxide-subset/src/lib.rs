@@ -103,6 +103,7 @@ pub struct Subsetter {
 	pub(crate) glyphs_bslned: GlyphSet,
 	pub(crate) glyphs_glyfed: GlyphSet,
 	pub(crate) glyphs_cffed: GlyphSet,
+	pub(crate) glyphs_ebdted: GlyphSet,
 	/// The glyphs kept (`glyphs_retained`).
 	pub(crate) glyphs_retained: GlyphSet,
 	/// With `retain_gids`, the removed glyphs before the last kept one, which
@@ -263,7 +264,8 @@ impl Subsetter {
 
 		self.glyphs_wo_math_closure = self.glyphs.clone();
 		for tag in [
-			b"MATH", b"GSUB", b"COLR", b"bsln", b"VARC", b"glyf", b"GLYF", b"CFF ",
+			b"MATH", b"GSUB", b"COLR", b"bsln", b"VARC", b"glyf", b"GLYF", b"CFF ", b"EBDT",
+			b"CBDT",
 		] {
 			let tag = Tag::new(tag);
 			let close = font.contains(tag) && (tag != *b"GSUB" || self.options.layout_closure);
@@ -286,6 +288,7 @@ impl Subsetter {
 				b"bsln" => self.glyphs_bslned = self.glyphs.clone(),
 				b"VARC" | b"GLYF" => self.glyphs_glyfed = self.glyphs.clone(),
 				b"CFF " => self.glyphs_cffed = self.glyphs.clone(),
+				b"CBDT" => self.glyphs_ebdted = self.glyphs.clone(),
 				_ => {}
 			}
 		}

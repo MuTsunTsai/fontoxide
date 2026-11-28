@@ -271,10 +271,12 @@ fn convert_font_set(cff: &mut CffFontSet, font: &mut Font) -> Result<()> {
 
 /// `convertCFFToCFF2`: converts the `CFF ` table of a font to a `CFF2` table.
 pub fn convert_cff_to_cff2(font: &mut Font) -> Result<()> {
+	font.require::<Cff>()?;
+	// The CFF2 table takes its charset from the font's glyph order when it is
+	// compiled. Load the glyph order now, from the CFF charset: once the CFF
+	// table is gone, it would be derived from the post or cmap table instead.
+	font.glyph_order()?;
 	let mut cff = std::mem::take(&mut font.require::<Cff>()?.cff);
-	// UPSTREAM-BUG(B51): the CFF table is removed before the glyph order of a freshly
-	// read font is known, so it is then derived from `post` or `cmap`, and compiling
-	// the CFF2 table fails when those names differ from the CFF charset.
 	font.remove(Tag::new(b"CFF "));
 	convert_font_set(&mut cff, font)?;
 	font.insert(Box::new(Cff2 { cff }));

@@ -14,8 +14,8 @@ use fontoxide_ttlib::ot::varmap::DeltaSetIndexMap;
 use fontoxide_ttlib::tables::fvar::Axis;
 use fontoxide_ttlib::tables::glyf::Number;
 use fontoxide_ttlib::tables::tuple_variation::{Delta, TupleVariation};
-use fontoxide_ttlib::tables::{Avar, Fvar, Gvar};
-use fontoxide_ttlib::var::{Location, support_scalar};
+use fontoxide_ttlib::tables::{Avar, Fvar, Gvar, Hvar, Mvar};
+use fontoxide_ttlib::var::{Location, VarStoreInstancer, support_scalar};
 use fontoxide_ttlib::{Font, Tag};
 use fontoxide_varlib::instancer::{AxisTriple, ReachableRanges, cull_variations, is_dead};
 use instancer_common::*;
@@ -580,6 +580,107 @@ mod instantiate_avar2_test {
 		assert!(!is_dead(&live, &ranges(-0.5, 0.0)));
 		let dead = tuple_variation(&[("wght", (0.5, 0.75, 1.0))], &[10; 4]);
 		assert!(is_dead(&dead, &ranges(0.0, 0.25)));
+	}
+
+	#[test]
+	fn test_culling_zero_endpoint_support() {
+		let cases = [
+			((0.5, 0.75, 1.0), (0.0, 0.5), true),
+			((-1.0, -0.75, -0.5), (-0.5, 0.0), true),
+			((-1.0, -1.0, 0.0), (0.0, 0.25), true),
+			((0.0, 1.0, 1.0), (-0.25, 0.0), true),
+			((0.5, 0.5, 1.0), (0.0, 0.5), false),
+			((-1.0, -0.5, -0.5), (-0.5, 0.0), false),
+			((0.5, 0.75, 1.0), (0.0, 0.75), false),
+			((-1.0, 0.0, 1.0), (0.0, 0.0), false),
+			((0.5, 0.25, 1.0), (0.0, 0.25), false),
+			((-1.0, 0.5, 1.0), (-1.0, -0.5), false),
+		];
+		for (support, reachable, dead) in cases {
+			let tv = tuple_variation(&[("wght", support)], &[100]);
+			let ranges: ReachableRanges = [("wght".to_owned(), reachable)].into_iter().collect();
+			assert_eq!(is_dead(&tv, &ranges), dead, "{support:?} {reachable:?}");
+		}
+	}
+
+	#[test]
+	fn test_coupled_pin_prunes_mvar_and_hvar_endpoints() -> TestResult {
+		// Weight remains variable in final space when pinned to 400: avar2 adds a
+		// nonnegative width-dependent delta. Negative-weight support then touches the
+		// reachable range only at its zero-valued endpoint.
+		for weight in [Err(100.0), Err(400.0), Err(900.0), Ok((400.0, 600.0))] {
+			for suffix in ["", "-negative"] {
+				let weight = match weight {
+					Ok(_) if !suffix.is_empty() => Ok((200.0, 400.0)),
+					w => w,
+				};
+				let path = tests_path(&format!(
+					"varLib/instancer/data/avar2-region-endpoints{suffix}.ttf"
+				));
+				let mut original = open(&path)?;
+				let limit = match weight {
+					Ok((lo, hi)) => range(lo, hi),
+					Err(v) => pin(v),
+				};
+				let mut partial = instantiated(&original, &[("wght", limit)])?;
+				let what = format!("{weight:?} {suffix:?}");
+				assert_eq!(
+					region_count(partial.require::<Mvar>()?.var_store.as_deref()),
+					1,
+					"{what}"
+				);
+				assert_eq!(
+					region_count(partial.require::<Hvar>()?.var_store.as_deref()),
+					1,
+					"{what}"
+				);
+
+				let wght = match weight {
+					Ok((lo, hi)) => (lo + hi) / 2.0,
+					Err(v) => v,
+				};
+				for width in [75.0, 100.0, 112.5, 125.0] {
+					let location = [("wght", wght), ("wdth", width)];
+					let old_coords = avar2_final_coords(&mut original, &location)?;
+					let new_coords = avar2_final_coords(&mut partial, &location)?;
+					let old = endpoint_values(&mut original, old_coords)?;
+					let new = endpoint_values(&mut partial, new_coords)?;
+					for (o, n) in old.iter().zip(&new) {
+						// `pytest.approx(o, abs=0.02)`.
+						assert!(
+							(n - o).abs() <= (1e-6 * o.abs()).max(0.02),
+							"{what} {width}: {n} != {o}"
+						);
+					}
+				}
+			}
+		}
+		Ok(())
+	}
+
+	fn region_count(store: Option<&ot::VarStore>) -> usize {
+		store
+			.and_then(|s| s.var_region_list.as_ref())
+			.map_or(0, |l| l.region.len())
+	}
+
+	/// The MVAR value and the HVAR advance of `A` at `coords`, as
+	/// `test_coupled_pin_prunes_mvar_and_hvar_endpoints` evaluates them.
+	fn endpoint_values(font: &mut Font, coords: Location) -> TestResult<[f64; 2]> {
+		let axes = axis_tags(font)?;
+		let a = font.glyph_id("A")?;
+		let mvar = font.require::<Mvar>()?.clone();
+		let mvar_idx = mvar.value_record[0].var_idx as u64;
+		let mvar_value = VarStoreInstancer::new(mvar.var_store.as_deref(), &axes, coords.clone())
+			.get(mvar_idx)?;
+		let hvar = font.require::<Hvar>()?.clone();
+		let hvar_idx = match &hvar.adv_width_map {
+			Some(map) => *map.mapping.get(&a).ok_or("no mapping for A")?,
+			None => 1,
+		};
+		let hvar_value =
+			VarStoreInstancer::new(hvar.var_store.as_deref(), &axes, coords).get(hvar_idx)?;
+		Ok([mvar_value, hvar_value])
 	}
 
 	#[test]

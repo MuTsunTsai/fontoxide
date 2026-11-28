@@ -36,3 +36,34 @@ fn test_main_beyond64k_hhea() -> TestResult {
 	assert!(output.contains("<path "), "{output}");
 	Ok(())
 }
+
+#[test]
+fn test_number_precision_geometry() -> TestResult {
+	use fontoxide::pens::Pen;
+	use fontoxide::pens::bounds_pen::BoundsPen;
+	use fontoxide::pens::svg_path_pen::SvgPathPen;
+	use fontoxide::svglib::parse_path;
+
+	type Ntos = Option<fn(f64) -> String>;
+	let cases: [(Ntos, Option<i64>, [f64; 4]); 4] = [
+		(None, None, [1.234567, 2.345678, 3.456789, 4.567891]),
+		(None, Some(2), [1.23, 2.35, 3.46, 4.57]),
+		(None, Some(0), [1.0, 2.0, 3.0, 5.0]),
+		(
+			Some(|value| format!("{value:.4}")),
+			Some(2),
+			[1.2346, 2.3457, 3.4568, 4.5679],
+		),
+	];
+	for (ntos, precision, expected_bounds) in cases {
+		let mut pen = SvgPathPen::new_svg_path_with_precision(None, ntos, precision);
+		pen.move_to((1.234567, 2.345678))?;
+		pen.line_to((3.456789, 4.567891))?;
+		pen.end_path()?;
+		let mut bounds = BoundsPen::new_bounds(None);
+		parse_path(&pen.get_commands(), &mut bounds, (0.0, 0.0))?;
+
+		assert_eq!(bounds.bounds(), Some(expected_bounds), "{precision:?}");
+	}
+	Ok(())
+}

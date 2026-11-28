@@ -123,6 +123,46 @@ pub fn flatten_dmap(font: &mut Font) -> Result<()> {
 	Ok(())
 }
 
+/// Checks the generated BMP subtable against the final glyph order
+/// (`cmapPostMerge`): if the first format 4 subtable does not compile, because
+/// its length and array offsets are limited to 16 bits, it becomes a format 12
+/// (3, 10) subtable, or is dropped if there is one already.
+pub fn cmap_post_merge(font: &mut Font) -> Result<()> {
+	if !font.contains(Tag::new(b"cmap")) {
+		return Ok(());
+	}
+	let tables = font.require::<Cmap>()?.tables.clone();
+	let Some(index) = tables.iter().position(|t| t.format == 4) else {
+		return Ok(());
+	};
+	match tables[index].compile(font) {
+		Ok(_) => {}
+		// `struct.error` and `OverflowError` (from `array.array("H", ...)`).
+		Err(fontoxide_ttlib::Error::Struct(_)) => replace_format_4(font, index)?,
+		Err(fontoxide_ttlib::Error::Value(m)) if m.starts_with("unsigned short is") => {
+			replace_format_4(font, index)?;
+		}
+		Err(e) => return Err(e.into()),
+	}
+	Ok(())
+}
+
+/// The part of `cmapPostMerge` that replaces the oversized format 4 subtable.
+fn replace_format_4(font: &mut Font, index: usize) -> Result<()> {
+	let cmap = font.require::<Cmap>()?;
+	if cmap.getcmap(3, 10).is_none() {
+		let mut full = CmapSubtable::new(12);
+		full.platform_id = 3;
+		full.plat_enc_id = 10;
+		full.language = Some(0);
+		full.cmap = cmap.tables[index].cmap.clone();
+		cmap.tables[index] = full;
+	} else {
+		cmap.tables.remove(index);
+	}
+	Ok(())
+}
+
 /// Renames the glyphs of a `CFF ` table after `glyph_order`
 /// (`renameCFFCharStrings`).
 pub fn rename_cff_char_strings(glyph_order: &[String], cff: &mut Cff) -> Result<()> {

@@ -3,14 +3,21 @@
 use std::collections::{BTreeSet, HashMap, VecDeque};
 
 use fontoxide_misc::complex::Complex;
-use fontoxide_misc::py::sum_floats;
+use fontoxide_misc::fixed_tools::float_to_fixed_to_str;
+use fontoxide_misc::py::{self, sum_floats};
+use fontoxide_misc::round_tools::nearest_multiple_shortest_repr;
 use fontoxide_pens::base_pen::SegmentPen;
 use fontoxide_pens::recording_pen::RecordingPen;
 use fontoxide_pens::statistics_pen::Statistics;
 use fontoxide_pens::{BasePen, Pen, Point, PointPen, SegmentType, Transform};
+use fontoxide_ttlib::tables::{Avar, Fvar};
+use fontoxide_ttlib::{Font, TableType};
 
-use super::scipy::{linear_sum_assignment, minimum_spanning_tree};
+use super::scipy::linear_sum_assignment;
 use super::{InterpolatableError, Problem, ProblemType, Problems, Result};
+use crate::avar::forward::ForwardMapper;
+use crate::avar::reverse::{ReverseMapper, ReverseOptions};
+use crate::models::piecewise_linear_map;
 
 /// A location as a Python `dict`: axis names and values, in insertion order.
 pub type Location = Vec<(String, f64)>;
@@ -417,55 +424,83 @@ pub fn find_parents_and_order(
 		log::info!("Found {} base masters: {:?}", bases.len(), bases);
 	}
 
-	// Form a minimum spanning tree of the locations
+	// Form a minimum spanning tree of the locations.
 	let n = locations.len();
-	let mut graph = vec![vec![0.0f64; n]; n];
-	let axes: BTreeSet<&String> = locations.iter().flatten().map(|(k, _)| k).collect();
-	let axes: Vec<&String> = axes.into_iter().collect();
 	let get = |l: &Location, k: &str| {
 		l.iter()
 			.rev()
 			.find(|(name, _)| name == k)
 			.map_or(0.0, |(_, v)| *v)
 	};
+	let axes: BTreeSet<&String> = locations
+		.iter()
+		.flatten()
+		.map(|(k, _)| k)
+		.filter(|k| !discrete_axes.contains(*k))
+		.collect();
+	let axes: Vec<&String> = axes.into_iter().collect();
 	let vectors: Vec<Vec<f64>> = locations
 		.iter()
 		.map(|l| axes.iter().map(|k| get(l, k)).collect())
 		.collect();
+	let active_axes: Vec<BTreeSet<&String>> = vectors
+		.iter()
+		.map(|vector| {
+			axes.iter()
+				.zip(vector)
+				.filter(|(_, v)| **v != 0.0)
+				.map(|(k, _)| *k)
+				.collect()
+		})
+		.collect();
+	let discrete_locations: Vec<Vec<f64>> = locations
+		.iter()
+		.map(|l| discrete_axes.iter().map(|k| get(l, k)).collect())
+		.collect();
+	let mut edges: Vec<((usize, f64), usize, usize)> = Vec::new();
 	for i in 0..n {
 		for j in i + 1..n {
-			let discrete = |v: &[f64]| -> Vec<f64> {
-				axes.iter()
-					.zip(v)
-					.filter(|(k, _)| discrete_axes.contains(k.as_str()))
-					.map(|(_, v)| *v)
-					.collect()
-			};
-			if discrete(&vectors[i]) != discrete(&vectors[j]) {
+			if discrete_locations[i] != discrete_locations[j] {
 				continue;
 			}
-			graph[i][j] = vdiff_hypot2(&vectors[i], &vectors[j]);
+			// Compare masters within the same axis subspace or one of its
+			// lower-dimensional subspaces.
+			if !(active_axes[i].is_subset(&active_axes[j])
+				|| active_axes[j].is_subset(&active_axes[i]))
+			{
+				continue;
+			}
+			// First change fewer coordinates, then minimize distance.
+			let changed = vectors[i]
+				.iter()
+				.zip(&vectors[j])
+				.filter(|(v0, v1)| v0 != v1)
+				.count();
+			let distance = vdiff_hypot2(&vectors[i], &vectors[j]);
+			edges.push(((changed, distance), i, j));
 		}
 	}
 
-	let tree = minimum_spanning_tree(&graph);
-	let mut adjacency: HashMap<usize, BTreeSet<usize>> = HashMap::new();
-	for (row, col) in tree {
-		adjacency.entry(row).or_default().insert(col);
-		adjacency.entry(col).or_default().insert(row);
+	let mut graph: HashMap<usize, BTreeSet<usize>> = HashMap::new();
+	for (_, i, j) in fontoxide_misc::tree_tools::minimum_spanning_tree(edges) {
+		graph.entry(i).or_default().insert(j);
+		graph.entry(j).or_default().insert(i);
 	}
 
-	// Traverse graph from the base and assign parents
+	// Traverse graph from the bases and assign parents.
 	let mut parents = vec![None; n];
 	let mut order = Vec::new();
 	let mut visited = vec![false; n];
+	for &i in &bases {
+		visited[i] = true;
+	}
 	let mut queue: VecDeque<usize> = bases.iter().copied().collect();
 	while let Some(i) = queue.pop_front() {
-		visited[i] = true;
 		order.push(i);
-		if let Some(neighbors) = adjacency.get(&i) {
+		if let Some(neighbors) = graph.get(&i) {
 			for &j in neighbors {
 				if !visited[j] {
+					visited[j] = true;
 					parents[j] = Some(i);
 					queue.push_back(j);
 				}
@@ -499,5 +534,267 @@ impl ProblemType {
 			ProblemType::Overweight => 10,
 			ProblemType::Nothing => 11,
 		}
+	}
+}
+
+/// `LocationLabeler`: describes tested locations without changing their
+/// coordinate space.
+///
+/// For a font with an `avar` version 2 variation store, the input (`fvar`)
+/// coordinates that reach a location are found with
+/// [`ReverseMapper`](crate::avar::reverse::ReverseMapper), built the first
+/// time a label needs them; the font is passed to [`label`](Self::label) for
+/// that.
+#[derive(Debug, Clone, Default)]
+pub struct LocationLabeler {
+	/// `axis_mapping`: for each axis, the mapping of normalized to input or
+	/// design coordinates (a `dict`).
+	pub axis_mapping: Vec<(String, Vec<(f64, f64)>)>,
+	/// Whether the locations are those of a font (`font is not None`): the
+	/// mapped coordinates are input coordinates, not design ones.
+	pub font: bool,
+	/// `discrete_axes`.
+	pub discrete_axes: BTreeSet<String>,
+	/// `avar2`: the font has an `avar` version 2 variation store.
+	pub avar2: bool,
+	/// `reverse_unavailable`.
+	pub reverse_unavailable: bool,
+	/// The `fvar` axes of the font: tags, and minimum, default and maximum
+	/// values.
+	axes: Vec<(String, (f64, f64, f64))>,
+	cache: HashMap<Vec<(String, u64)>, Vec<String>>,
+	reverse_mapper: Option<Box<ReverseMapper>>,
+	forward_mapper: Option<Box<ForwardMapper>>,
+}
+
+impl LocationLabeler {
+	/// `LocationLabeler(axis_mapping, discrete_axes=...)`: design locations.
+	pub fn new(
+		axis_mapping: Vec<(String, Vec<(f64, f64)>)>,
+		discrete_axes: BTreeSet<String>,
+	) -> Self {
+		LocationLabeler {
+			axis_mapping,
+			discrete_axes,
+			..LocationLabeler::default()
+		}
+	}
+
+	/// `LocationLabeler(axis_mapping, font=font)`: the locations of a font.
+	pub fn for_font(
+		axis_mapping: Vec<(String, Vec<(f64, f64)>)>,
+		font: &mut Font,
+		discrete_axes: BTreeSet<String>,
+	) -> Result<Self> {
+		let mut avar2 = false;
+		if font.contains(Avar::TAG) {
+			let avar = font.require::<Avar>()?;
+			avar2 = avar.major_version >= 2 && avar.table.var_store.is_some();
+		}
+		let mut axes = Vec::new();
+		if font.contains(Fvar::TAG) {
+			for a in &font.require::<Fvar>()?.axes {
+				axes.push((a.tag_text(), (a.min_value, a.default_value, a.max_value)));
+			}
+		}
+		Ok(LocationLabeler {
+			axis_mapping,
+			font: true,
+			discrete_axes,
+			avar2,
+			axes,
+			..LocationLabeler::default()
+		})
+	}
+
+	/// `_coordinates(location)`.
+	fn coordinates(location: &[(String, String)]) -> String {
+		let parts: Vec<String> = location.iter().map(|(t, v)| format!("{t}={v}")).collect();
+		if parts.is_empty() {
+			"default".into()
+		} else {
+			parts.join(" ")
+		}
+	}
+
+	/// `labeler(location, include_input=...)`: the labels of a location.
+	/// `font` is the font of [`for_font`](Self::for_font), needed for the
+	/// input coordinates of an `avar` version 2 font; without it, these are
+	/// left out.
+	pub fn label(
+		&mut self,
+		font: Option<&mut Font>,
+		location: &Location,
+		include_input: bool,
+	) -> Result<Vec<String>> {
+		// Include every nonzero coordinate, including hidden axes. These are
+		// the actual tested masters, regardless of whether public inputs can
+		// reach them. Discrete zero values are meaningful, not defaults.
+		let mut items: Vec<(String, f64)> = Vec::new();
+		for (tag, value) in location {
+			// A `dict`: the last value of a key wins.
+			items.retain(|(t, _)| t != tag);
+			items.push((tag.clone(), *value));
+		}
+		let mut key: Vec<(String, f64)> = items
+			.into_iter()
+			.filter(|(tag, value)| *value != 0.0 || self.discrete_axes.contains(tag))
+			.collect();
+		key.sort_by(|a, b| {
+			a.0.cmp(&b.0)
+				.then(a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
+		});
+		// `0.0 == -0.0` in a Python tuple key.
+		let cache_key: Vec<(String, u64)> = key
+			.iter()
+			.map(|(t, v)| (t.clone(), if *v == 0.0 { 0 } else { v.to_bits() }))
+			.collect();
+		if include_input && let Some(labels) = self.cache.get(&cache_key) {
+			return Ok(labels.clone());
+		}
+		// Midpoints of F2Dot14 peaks can contain a half-unit; retain that
+		// extra bit instead of rounding the nominal location to another point.
+		let coordinates: Vec<(String, String)> = key
+			.iter()
+			.map(|(t, v)| (t.clone(), float_to_fixed_to_str(*v, 15)))
+			.collect();
+		let normalized = if coordinates.is_empty() {
+			"all zero".to_owned()
+		} else {
+			Self::coordinates(&coordinates)
+		};
+		let mut labels = vec![format!("normalized: {normalized}")];
+		if !include_input {
+			return Ok(labels);
+		}
+		if !self.avar2 {
+			let mapped: Vec<(String, String)> = key
+				.iter()
+				.map(|(t, v)| {
+					let mapping = self
+						.axis_mapping
+						.iter()
+						.find(|(tag, _)| tag == t)
+						.map_or(&[][..], |(_, m)| m.as_slice());
+					(
+						t.clone(),
+						float_to_fixed_to_str(piecewise_linear_map(*v, mapping), 14),
+					)
+				})
+				.collect();
+			let space = if self.font { "input" } else { "design" };
+			labels.push(format!("{space}: {}", Self::coordinates(&mapped)));
+		} else if !self.reverse_unavailable {
+			match font {
+				Some(font) => self.add_input_label(&mut labels, font, &key)?,
+				// Without the font, as without SciPy in fontTools.
+				None => self.reverse_unavailable = true,
+			}
+		}
+		self.cache.insert(cache_key, labels.clone());
+		Ok(labels)
+	}
+
+	/// `_add_input_label(labels, location)`.
+	fn add_input_label(
+		&mut self,
+		labels: &mut Vec<String>,
+		font: &mut Font,
+		location: &[(String, f64)],
+	) -> Result<()> {
+		let varlib = |e: crate::errors::VarLibError| InterpolatableError::Value(e.to_string());
+		if self.reverse_mapper.is_none() {
+			// Build only when a report needs an input label. The formatted label
+			// cache already memoizes both matches and failed inversions.
+			self.reverse_mapper = Some(Box::new(
+				ReverseMapper::new(font, &[], None, 0).map_err(varlib)?,
+			));
+			self.forward_mapper = Some(Box::new(ForwardMapper::new(font).map_err(varlib)?));
+		}
+		let (Some(reverse_mapper), Some(forward_mapper)) =
+			(&mut self.reverse_mapper, &self.forward_mapper)
+		else {
+			return Ok(());
+		};
+
+		// A gvar peak is a complete post-avar location: omitted hidden outputs
+		// must target zero too. reverse() otherwise leaves those unconstrained.
+		let get = |tag: &str| {
+			location
+				.iter()
+				.find(|(t, _)| t == tag)
+				.map_or(0.0, |(_, v)| *v)
+		};
+		let target: Vec<(String, f64)> = self
+			.axes
+			.iter()
+			.map(|(tag, _)| (tag.clone(), get(tag)))
+			.collect();
+		let options = ReverseOptions {
+			input_normalized: true,
+			drop_zeroes: true,
+			..ReverseOptions::default()
+		};
+		let (inputs, error) = reverse_mapper.reverse(&target, &options).map_err(varlib)?;
+		let tolerance = 1.0 / 16384.0;
+		if error > tolerance {
+			return Ok(()); // Retain the actual internal coordinates, not an approximation.
+		}
+		let input = |tag: &str| inputs.iter().find(|(t, _)| t == tag).map(|(_, v)| *v);
+		let mut formatted: Vec<(String, String)> = Vec::new();
+		for (tag, (min, default, max)) in &self.axes {
+			let Some(value) = input(tag) else {
+				continue;
+			};
+			let extent = if value >= *default {
+				max - default
+			} else {
+				default - min
+			};
+			let text = if extent != 0.0 {
+				nearest_multiple_shortest_repr(value, extent / 16384.0)
+			} else {
+				py::float_repr(value)
+			};
+			formatted.retain(|(t, _)| t != tag);
+			formatted.push((tag.clone(), text));
+		}
+		// Pretty decimals can move an input across a steep avar segment.
+		// Verify the displayed inputs, falling back to full precision when
+		// shortening them would turn a good inverse into a misleading label.
+		let shown: Vec<(String, f64)> = formatted
+			.iter()
+			.map(|(tag, value)| {
+				py::parse_float(value)
+					.map(|v| (tag.clone(), v))
+					.ok_or_else(|| {
+						InterpolatableError::Value(format!(
+							"could not convert string to float: {value}"
+						))
+					})
+			})
+			.collect::<Result<_>>()?;
+		let actual = forward_mapper
+			.map(&shown, false, true, false)
+			.map_err(varlib)?;
+		let mut sum = 0.0;
+		for (tag, value) in &target {
+			let a = actual
+				.iter()
+				.find(|(t, _)| t == tag)
+				.map(|(_, v)| *v)
+				.ok_or_else(|| InterpolatableError::Type(format!("KeyError: '{tag}'")))?;
+			let d = a - value;
+			sum += d * d;
+		}
+		let display_error = sum.sqrt();
+		if display_error > tolerance {
+			formatted = inputs
+				.iter()
+				.map(|(tag, value)| (tag.clone(), py::float_repr(*value)))
+				.collect();
+		}
+		labels.push(format!("input: {}", Self::coordinates(&formatted)));
+		Ok(())
 	}
 }

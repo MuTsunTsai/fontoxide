@@ -31,10 +31,9 @@ fn set_repr(names: &BTreeSet<&str>) -> String {
 /// Sorts a coverage by glyph ID, and the list parallel to it the same way
 /// (`ReorderCoverage` with a `parallel_list_attr`).
 fn sort_coverage<T>(coverage: &mut Option<Box<Coverage>>, parallel: &mut Vec<T>) -> Result<()> {
-	// UPSTREAM-BUG(B48), LENIENT(L39): fontTools fails with an AttributeError on
-	// a null coverage offset (as the `ExtendedShapeCoverage` or
-	// `HorizGlyphCoverage` of a MATH table built without extended shapes or
-	// horizontal variants); here it is skipped.
+	// A null offset, such as the `ExtendedShapeCoverage` or the
+	// `HorizGlyphCoverage` of a MATH table without extended shapes or horizontal
+	// variants: nothing to reorder.
 	let Some(coverage) = coverage else {
 		return Ok(());
 	};
@@ -52,7 +51,7 @@ fn sort_coverage<T>(coverage: &mut Option<Box<Coverage>>, parallel: &mut Vec<T>)
 
 /// Sorts a coverage by glyph ID (`ReorderCoverage` without a parallel list).
 fn sort_glyphs(coverage: &mut Option<Box<Coverage>>) -> Result<()> {
-	// UPSTREAM-BUG(B48), LENIENT(L39): see `sort_coverage`.
+	// A null offset: nothing to reorder (see `sort_coverage`).
 	if let Some(coverage) = coverage {
 		coverage.glyphs.sort_unstable();
 	}
@@ -206,23 +205,32 @@ fn reorder_table<T: OtTable>(table: &mut T) -> Result<()> {
 	table.visit_mut(&mut reorder)
 }
 
-/// Puts the charstrings of a CFF font set in the new glyph order and sets its
-/// charset to it.
-fn reorder_cff(cff: &mut crate::cff::font::CffFontSet, new_order: &[String]) -> Result<()> {
+/// Puts the charstrings of a CFF or CFF2 font set in the new glyph order, with the
+/// Top DICT's FDSelect, and sets its charset to it.
+///
+/// The charstrings keep the names they were read with (fontTools reads them
+/// before changing the glyph order: CFF2 has no charset, and takes the names
+/// from the font's glyph order).
+fn reorder_cff(
+	cff: &mut crate::cff::font::CffFontSet,
+	old_order: &[String],
+	new_order: &[String],
+) -> Result<()> {
 	let Some(top) = cff.top_dicts.first_mut() else {
 		return Ok(());
 	};
-	if cff.major > 1 {
-		// UPSTREAM-BUG(B46): fontTools reads the Top DICT of CFF2 only when it is first
-		// accessed, here after the glyph order has changed, so the charstrings are
-		// named after the new glyph order where they are: they do not move.
-		if let Some(cs) = &mut top.char_strings {
-			for (name, new) in cs.names.iter_mut().zip(new_order) {
-				name.clone_from(new);
-			}
+	if let Some(fd_select) = &mut top.fd_select
+		&& !fd_select.gid_array.is_empty()
+	{
+		// `dict(zip(old_glyph_order, fd_select.gidArray))`
+		let mut glyph_to_fd: HashMap<&str, Option<i64>> = HashMap::new();
+		for (name, &fd) in old_order.iter().zip(&fd_select.gid_array) {
+			glyph_to_fd.insert(name.as_str(), fd);
 		}
-		top.charset = Some(new_order.to_vec());
-		return Ok(());
+		fd_select.gid_array = new_order
+			.iter()
+			.filter_map(|g| glyph_to_fd.get(g.as_str()).copied())
+			.collect();
 	}
 	if let Some(cs) = &mut top.char_strings {
 		let index: HashMap<&str, usize> = cs
@@ -243,7 +251,8 @@ fn reorder_cff(cff: &mut crate::cff::font::CffFontSet, new_order: &[String]) -> 
 
 		cs.privates = positions.iter().map(|&i| cs.privates[i]).collect();
 		// The FDSelect read with the CharStrings INDEX goes with the charstrings
-		// (fontTools looks it up by the charstring's index).
+		// (fontTools loads the private DICTs with the original FDSelect, then puts
+		// the INDEX in the new order with the Top DICT's FDSelect).
 		if let Some(fd) = &cs.fd_select {
 			let fd: Vec<Option<i64>> = positions
 				.iter()
@@ -254,8 +263,6 @@ fn reorder_cff(cff: &mut crate::cff::font::CffFontSet, new_order: &[String]) -> 
 		cs.names = positions.iter().map(|&i| cs.names[i].clone()).collect();
 		cs.items = positions.iter().map(|&i| cs.items[i].clone()).collect();
 	}
-	// UPSTREAM-BUG(B47): the Top DICT's FDSelect of a CID-keyed font keeps the old order,
-	// so after reordering, the glyphs get the wrong font DICTs.
 	top.charset = Some(new_order.to_vec());
 	Ok(())
 }
@@ -325,11 +332,12 @@ pub fn reorder_glyphs(font: &mut Font, new_glyph_order: Vec<String>) -> Result<(
 		}
 	}
 
+	let old_names = old_order.names();
 	if let Some(t) = font.get::<Cff>()? {
-		reorder_cff(&mut t.cff, &new_glyph_order)?;
+		reorder_cff(&mut t.cff, old_names, &new_glyph_order)?;
 	}
 	if let Some(t) = font.get::<Cff2>()? {
-		reorder_cff(&mut t.cff, &new_glyph_order)?;
+		reorder_cff(&mut t.cff, old_names, &new_glyph_order)?;
 	}
 	Ok(())
 }

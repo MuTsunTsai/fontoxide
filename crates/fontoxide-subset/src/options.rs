@@ -144,6 +144,9 @@ pub struct Options {
 	pub obfuscate_names: bool,
 	/// Keep glyph IDs, emptying the removed glyphs.
 	pub retain_gids: bool,
+	/// Keep all Unicode variation sequences of the requested characters, without
+	/// requesting each variation selector (`retain_all_variation_sequences`).
+	pub retain_all_variation_sequences: bool,
 	/// Keep the `.notdef` glyph (glyph 0 for TrueType).
 	pub notdef_glyph: bool,
 	/// Keep the outline of `.notdef`.
@@ -206,11 +209,12 @@ impl Default for Options {
 			glyph_names: false,
 			legacy_cmap: false,
 			symbol_cmap: false,
-			name_ids: (0..=6).map(Item::Int).collect(),
+			name_ids: (0..256).map(Item::Int).collect(),
 			name_legacy: false,
 			name_languages: vec![Item::Int(0x0409)],
 			obfuscate_names: false,
 			retain_gids: false,
+			retain_all_variation_sequences: false,
 			notdef_glyph: true,
 			notdef_outline: false,
 			recommended_glyphs: false,
@@ -275,6 +279,7 @@ impl Options {
 			"name_languages" => List(&mut self.name_languages),
 			"obfuscate_names" => Bool(&mut self.obfuscate_names),
 			"retain_gids" => Bool(&mut self.retain_gids),
+			"retain_all_variation_sequences" => Bool(&mut self.retain_all_variation_sequences),
 			"notdef_glyph" => Bool(&mut self.notdef_glyph),
 			"notdef_outline" => Bool(&mut self.notdef_outline),
 			"recommended_glyphs" => Bool(&mut self.recommended_glyphs),
@@ -446,6 +451,8 @@ mod tests {
 		assert!(has_str(&o.layout_features, "init"));
 		assert_eq!(o.layout_features.len(), 68);
 		assert!(has_int(&o.name_ids, 6));
+		assert!(has_int(&o.name_ids, 255));
+		assert!(!has_int(&o.name_ids, 256));
 	}
 
 	#[test]

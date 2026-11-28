@@ -409,6 +409,103 @@ mod instantiate_gvar_test {
 		Ok((h, v))
 	}
 
+	#[test]
+	fn test_nested_composite_bounds_roundtrip() -> TestResult {
+		use fontoxide_pens::{Pen, Transform};
+		use fontoxide_ttlib::pens::TtGlyphPen;
+		use fontoxide_ttlib::tables::glyf::ComponentPlacement;
+		use fontoxide_ttlib::tables::tuple_variation::TupleVariation;
+		use fontoxide_ttlib::tables::{Glyf, Hvar};
+
+		/// The glyph names of a `glyf` table, as a glyph set that draws nothing.
+		struct GlyfNames(Vec<String>);
+		impl fontoxide_pens::GlyphSet for GlyfNames {
+			fn draw_glyph(
+				&self,
+				glyph_name: &str,
+				_: &mut dyn Pen,
+			) -> fontoxide_pens::Result<bool> {
+				Ok(self.0.iter().any(|n| n == glyph_name))
+			}
+		}
+
+		for location in [
+			pin(400.0),
+			pin(600.0),
+			pin(700.0),
+			pin(900.0),
+			triple(400.0, 700.0, 900.0),
+		] {
+			let mut varfont = varfont()?;
+			let mut names = varfont.glyph_order()?.names().to_vec();
+			names.push("nested".to_owned());
+			varfont.set_glyph_order(names);
+			let order = varfont.glyph_order()?;
+			let nested = varfont.glyph_id("nested")?;
+			let minus = varfont.glyph_id("minus")?;
+			// `TTGlyphPen(glyf)`: only `glyphName in glyf` is used.
+			let names = GlyfNames(order.names().to_vec());
+			let mut pen = TtGlyphPen::new(Some(&names));
+			pen.add_component("minus", Transform::new(1.5, 0.0, 0.0, 1.5, 0.0, 0.0))?;
+			let glyph = pen.glyph(&order)?;
+			varfont.require::<Glyf>()?.glyphs.insert(nested, glyph);
+			varfont.require::<Hmtx>()?.metrics.insert(nested, (500, 0));
+			varfont.require::<Vmtx>()?.metrics.insert(nested, (1000, 0));
+			let hvar = varfont.require::<Hvar>()?;
+			let map = hvar.adv_width_map.as_mut().ok_or("no AdvWidthMap")?;
+			map.mapping.insert(nested, 0xFFFF_FFFF);
+			let mut coordinates = vec![point_delta(1, -1)];
+			coordinates.extend(std::iter::repeat_n(point_delta(0, 0), 4));
+			let variation = TupleVariation {
+				axes: region(&[("wght", (0.0, 1.0, 1.0))]),
+				coordinates,
+			};
+			let gvar = varfont.require::<Gvar>()?;
+			gvar.variations.retain(|(gid, _)| *gid != minus);
+			let at = gvar.variations.partition_point(|(gid, _)| *gid < minus);
+			gvar.variations.insert(at, (minus, vec![variation]));
+
+			let mut instance = instantiated(&varfont, &[("wght", location), ("wdth", pin(100.0))])?;
+			let mut saved = reload(&mut instance)?;
+			let order = saved.glyph_order()?;
+			let nested = saved.glyph_id("nested")?;
+			let minus = saved.glyph_id("minus")?;
+			let hyphen = saved.glyph_id("hyphen")?;
+			let glyf = saved.require::<Glyf>()?;
+			let glyph = &glyf.glyphs[&nested];
+			let stored_bounds = (glyph.x_min, glyph.y_min, glyph.x_max, glyph.y_max);
+			let ComponentPlacement::Offset { x, y } = &glyf.glyphs[&minus].components[0].placement
+			else {
+				return Err("not an offset".into());
+			};
+			let (cx, cy) = (x.value(), y.value());
+			let points: Vec<(f64, f64)> = glyf.glyphs[&hyphen]
+				.coordinates
+				.iter()
+				.map(|&(x, y)| (1.5 * (x + cx), 1.5 * (y + cy)))
+				.collect();
+			let fold = |f: fn(f64, f64) -> f64, init: f64, pick: fn(&(f64, f64)) -> f64| {
+				points.iter().map(pick).fold(init, f)
+			};
+			let ot_round = |v: f64| (v + 0.5).floor() as i64;
+			let expected = (
+				ot_round(fold(f64::min, f64::INFINITY, |p| p.0)),
+				ot_round(fold(f64::min, f64::INFINITY, |p| p.1)),
+				ot_round(fold(f64::max, f64::NEG_INFINITY, |p| p.0)),
+				ot_round(fold(f64::max, f64::NEG_INFINITY, |p| p.1)),
+			);
+			assert_eq!(stored_bounds, expected, "{location:?}");
+			glyf.recalc_glyph_bounds(nested, &order)?;
+			let glyph = &glyf.glyphs[&nested];
+			assert_eq!(
+				stored_bounds,
+				(glyph.x_min, glyph.y_min, glyph.x_max, glyph.y_max),
+				"{location:?}"
+			);
+		}
+		Ok(())
+	}
+
 	/// The 'minus' glyph is a composite glyph, which references 'hyphen' as a component, but
 	/// has no tuple variations in gvar table, so the component offset and the phantom points
 	/// do not change; however the sidebearings and bounding box do change as a result of the

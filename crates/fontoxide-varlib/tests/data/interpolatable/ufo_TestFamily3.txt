@@ -120,3 +120,14 @@ Glyph t was not compatible:
 === --ignore-missing
 --- return
 None
+=== --show-graph
+[0] TestFamily3-Bold
+└── [1] TestFamily3-Condensed
+    └── [2] TestFamily3-CondensedBold
+        └── [3] TestFamily3-CondensedLight
+            └── [4] TestFamily3-CondensedSemiBold
+                └── [5] TestFamily3-Light
+                    └── [6] TestFamily3-Regular
+                        └── [7] TestFamily3-SemiBold
+--- return
+None

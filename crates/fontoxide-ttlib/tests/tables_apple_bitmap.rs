@@ -25,6 +25,7 @@ const NO_TIMESTAMP: ReadOptions = ReadOptions {
 	use_legacy_ttc: false,
 	use_harfbuzz_repacker: None,
 	optimize_font_speed: false,
+	woff_limits: fontoxide_ttlib::sfnt::WoffLimits::DEFAULT,
 };
 
 fn read() -> fontoxide_ttlib::Result<Font> {

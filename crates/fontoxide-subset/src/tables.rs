@@ -104,6 +104,8 @@ pub(crate) fn closure_glyphs(s: &mut Subsetter, font: &mut Font, tag: Tag) -> Re
 		b"MATH" => math::closure_glyphs(s, font),
 		b"VARC" => varc::closure_glyphs(s, font),
 		b"bsln" => aat::bsln_closure_glyphs(s, font),
+		b"EBDT" => bitmap::data_closure_glyphs::<false>(s, font),
+		b"CBDT" => bitmap::data_closure_glyphs::<true>(s, font),
 		_ => unsupported(tag),
 	}
 }
@@ -266,17 +268,10 @@ pub(crate) fn os2_prune(s: &Subsetter, font: &mut Font) -> Result<()> {
 		let avg = font.require::<Os2>()?.recalc_avg_char_width(widths);
 		log::info!("OS/2 xAvgCharWidth: {avg}");
 	}
-	if s.options.recalc_max_context {
+	// usMaxContext was added with OS/2 format 2.
+	if s.options.recalc_max_context && font.require::<Os2>()?.version >= 2 {
 		let max_context = max_context::max_ctx_font(font)?;
 		let os2 = font.require::<Os2>()?;
-		// UPSTREAM-BUG(B23): the attribute only exists from version 2, and fontTools
-		// reads it before comparing, so older tables fail.
-		if os2.version < 2 {
-			return Err(fontoxide_ttlib::Error::ttlib(
-				"AttributeError: 'table_O_S_2f_2' object has no attribute 'usMaxContext'",
-			)
-			.into());
-		}
 		let max_context = fontoxide_ttlib::binary::fit(max_context, "usMaxContext")?;
 		if max_context != os2.us_max_context {
 			os2.us_max_context = max_context;

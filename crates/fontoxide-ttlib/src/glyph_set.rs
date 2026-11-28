@@ -499,6 +499,21 @@ impl<'f> GlyphSet<'f> {
 
 	// --- glyf (`_TTGlyphGlyf`)
 
+	/// The `glyf` glyph at the current location, with the `gvar` deltas applied
+	/// (`_TTGlyphGlyf._getGlyphInstance`); `None` if the outlines are not those of
+	/// `glyf`, or there is no `gvar`.
+	pub fn glyf_glyph_instance(&self, glyph_name: &str) -> Result<Option<Glyph>> {
+		let gid = self.lookup(glyph_name)?;
+		let Outlines::Glyf {
+			glyf,
+			gvar: Some(gvar),
+		} = &self.outlines
+		else {
+			return Ok(None);
+		};
+		Ok(Some(self.glyf_instance(glyf, gvar, gid)?.glyph))
+	}
+
 	/// The glyph to draw and its offset (`_getGlyphAndOffset`), passed to
 	/// `draw`, with the nesting depth kept as `pushDepth` does.
 	fn with_glyf_glyph(
@@ -640,17 +655,15 @@ impl<'f> GlyphSet<'f> {
 				deltas.into_iter().flatten().collect()
 			};
 			if deltas.len() != coordinates.len() {
-				return Err(Error::Assertion("len(a) == len(other)".into()));
+				return Err(Error::Assertion(
+					"len(delta) * 2 == len(coordinateArray)".into(),
+				));
 			}
-			for (c, d) in coordinates.iter_mut().zip(deltas) {
-				// `coordinates += GlyphCoordinates(delta) * scalar`.
-				let (dx, dy) = if scalar == 1.0 {
-					d
-				} else {
-					(d.0 * scalar, d.1 * scalar)
-				};
-				c.0 += dx;
-				c.1 += dy;
+			// The scaled deltas are added in one pass (`coordinateArray[j] += x *
+			// scalar`).
+			for (c, (x, y)) in coordinates.iter_mut().zip(deltas) {
+				c.0 += x * scalar;
+				c.1 += y * scalar;
 			}
 		}
 		set_coordinates(glyph, coordinates)

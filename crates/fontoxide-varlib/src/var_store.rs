@@ -287,8 +287,8 @@ fn compiled_size(store: &ot::VarStore, font: &mut fontoxide_ttlib::Font) -> Resu
 }
 
 /// `Object_remap_device_varidxes`: maps the variation indices of the `Device`
-/// tables (`DeltaFormat` 0x8000; an unknown index is a `KeyError`) and of the
-/// format 2 condition tables (an unknown index becomes `NO_VARIATION_INDEX`).
+/// tables (`DeltaFormat` 0x8000) and of the format 2 condition tables; an
+/// unknown index becomes `NO_VARIATION_INDEX`.
 fn remap_device_varidxes<T: fontoxide_ttlib::ot::table::OtTable>(
 	table: &mut T,
 	map: &HashMap<u64, u64>,
@@ -298,9 +298,7 @@ fn remap_device_varidxes<T: fontoxide_ttlib::ot::table::OtTable>(
 		if let Some(d) = x.downcast_mut::<ot::Device>() {
 			if d.delta_format == 0x8000 {
 				let old = (u64::from(d.start_size) << 16) + u64::from(d.end_size);
-				let new = *map
-					.get(&old)
-					.ok_or_else(|| Error::ttlib(format!("KeyError: {old}")))?;
+				let new = map.get(&old).copied().unwrap_or(NO_VARIATION_INDEX);
 				d.start_size = (new >> 16) as u16;
 				d.end_size = (new & 0xFFFF) as u16;
 			}

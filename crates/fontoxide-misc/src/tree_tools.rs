@@ -1,5 +1,9 @@
 //! Port of `fontTools.misc.treeTools`: generic tools for working with trees.
 
+use std::cmp::Ordering;
+use std::collections::HashMap;
+use std::hash::Hash;
+
 /// A node of a tree built by [`build_n_ary_tree`]: a leaf, or a list of nodes
 /// (fontTools uses plain nested lists).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -85,9 +89,132 @@ fn build<T>(mut leaves: Vec<Tree<T>>, n: usize) -> Vec<Tree<T>> {
 	root
 }
 
+/// Returns a minimum spanning forest using Kruskal's algorithm
+/// (`minimum_spanning_tree`).
+///
+/// The undirected graph's edges are `(weight, node1, node2)` tuples. Weights
+/// only need to be partially ordered (tuple weights work); equal or
+/// incomparable weights are considered in input order, as Python's stable
+/// `sorted` does with `<`. The selected edges are returned in increasing
+/// weight order. Disconnected components get separate trees.
+///
+/// ```
+/// use fontoxide_misc::tree_tools::minimum_spanning_tree;
+/// let tree = minimum_spanning_tree([(3, "a", "b"), (1, "b", "c"), (2, "a", "c")]);
+/// assert_eq!(tree, [(1, "b", "c"), (2, "a", "c")]);
+/// ```
+pub fn minimum_spanning_tree<W, N>(edges: impl IntoIterator<Item = (W, N, N)>) -> Vec<(W, N, N)>
+where
+	W: PartialOrd,
+	N: Hash + Eq + Clone,
+{
+	let mut parents: HashMap<N, N> = HashMap::new();
+	let mut sizes: HashMap<N, usize> = HashMap::new();
+
+	fn find<N: Hash + Eq + Clone>(
+		parents: &mut HashMap<N, N>,
+		sizes: &mut HashMap<N, usize>,
+		node: &N,
+	) -> N {
+		if !parents.contains_key(node) {
+			parents.insert(node.clone(), node.clone());
+			sizes.insert(node.clone(), 1);
+		}
+		let mut node = node.clone();
+		loop {
+			let parent = parents[&node].clone();
+			if parent == node {
+				return node;
+			}
+			let grandparent = parents[&parent].clone();
+			parents.insert(node, grandparent.clone());
+			node = grandparent;
+		}
+	}
+
+	let mut edges: Vec<(W, N, N)> = edges.into_iter().collect();
+	// A stable sort on `<` only, like `sorted(edges, key=lambda edge: edge[0])`.
+	edges.sort_by(|a, b| {
+		if a.0 < b.0 {
+			Ordering::Less
+		} else if b.0 < a.0 {
+			Ordering::Greater
+		} else {
+			Ordering::Equal
+		}
+	});
+
+	let mut tree = Vec::new();
+	for edge in edges {
+		let mut root1 = find(&mut parents, &mut sizes, &edge.1);
+		let mut root2 = find(&mut parents, &mut sizes, &edge.2);
+		if root1 == root2 {
+			continue;
+		}
+		// Union by size, with path compression in find().
+		if sizes[&root1] < sizes[&root2] {
+			std::mem::swap(&mut root1, &mut root2);
+		}
+		let size2 = sizes[&root2];
+		*sizes.entry(root1.clone()).or_insert(0) += size2;
+		parents.insert(root2, root1);
+		tree.push(edge);
+	}
+	tree
+}
+
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	/// `Tests/misc/treeTools_test.py::test_minimum_spanning_tree`.
+	#[test]
+	fn test_minimum_spanning_tree() {
+		type Edges = Vec<(i32, &'static str, &'static str)>;
+		let cases: Vec<(Edges, Edges)> = vec![
+			(vec![], vec![]),
+			(
+				vec![(3, "a", "b"), (1, "b", "c"), (2, "a", "c")],
+				vec![(1, "b", "c"), (2, "a", "c")],
+			),
+			(
+				vec![(1, "a", "b"), (2, "b", "c"), (3, "a", "c"), (4, "c", "d")],
+				vec![(1, "a", "b"), (2, "b", "c"), (4, "c", "d")],
+			),
+			(
+				vec![(3, "c", "d"), (1, "a", "b"), (2, "d", "c")],
+				vec![(1, "a", "b"), (2, "d", "c")],
+			),
+			(
+				vec![(-2, "a", "a"), (0, "a", "b"), (-1, "b", "c"), (1, "a", "c")],
+				vec![(-1, "b", "c"), (0, "a", "b")],
+			),
+		];
+		for (edges, expected) in cases {
+			assert_eq!(minimum_spanning_tree(edges.clone()), expected, "{edges:?}");
+		}
+		// Tuple weights.
+		let edges = vec![
+			((1, 100.0), "a", "b"),
+			((2, 0.01), "a", "c"),
+			((1, 200.0), "b", "c"),
+		];
+		assert_eq!(
+			minimum_spanning_tree(edges),
+			[((1, 100.0), "a", "b"), ((1, 200.0), "b", "c")]
+		);
+	}
+
+	/// `Tests/misc/treeTools_test.py::test_equal_weights_keep_input_order`.
+	#[test]
+	fn test_equal_weights_keep_input_order() {
+		// Nodes need not be orderable, even when edge weights compare equal.
+		#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+		struct Node(u8);
+		let (a, b, c) = (Node(0), Node(1), Node(2));
+		let edges = vec![(1, b.clone(), c.clone()), (1, a.clone(), c), (1, a, b)];
+		assert_eq!(minimum_spanning_tree(edges.clone()), edges[..2]);
+	}
 
 	/// A tree of integers written as nested lists, like fontTools' tests.
 	fn show(nodes: &[Tree<usize>]) -> String {

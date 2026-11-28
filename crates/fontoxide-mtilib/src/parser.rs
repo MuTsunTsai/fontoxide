@@ -1116,13 +1116,12 @@ impl Parser<'_> {
 				}
 			}
 			lines.pop_until(separators.len());
-			let next = lines.peeks0();
+			let next = lines.peeks0().to_lowercase();
 			if separators.contains(&next.as_str()) {
 				lines.next();
 			} else if subtables.len() == before {
-				// UPSTREAM-BUG(B59), LENIENT(L43): fontTools stops at the subtable separators
-				// whatever their case, but only skips them in lowercase: a
-				// `Subtable End` makes it loop forever.
+				// Defensive: the inner loop stops only at a separator or at the
+				// end of the lookup, so this is not reachable.
 				return Err(no_progress());
 			}
 		}

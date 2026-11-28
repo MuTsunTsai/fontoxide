@@ -495,78 +495,6 @@ def export_unicode_names(out_dir: Path) -> None:
 			f.write(f"{prefix};{start:04X};{end:04X}\n")
 
 
-# The Python codecs that fontTools.misc.encodingTools can return (besides UTF-16BE,
-# ASCII and Latin-1, which fontoxide implements directly).
-SINGLE_BYTE_CODECS = [
-	"mac_roman", "mac_iceland", "mac_turkish", "mac_croatian", "mac_latin2",
-	"mac_romanian", "mac_greek", "mac_cyrillic",
-]
-MULTI_BYTE_CODECS = ["shift_jis", "gb2312", "big5", "euc_kr", "johab"]
-
-
-def export_codecs(out_dir: Path) -> None:
-	"""Decoding and encoding tables of Python codecs used for name records.
-
-	Single-byte codecs: one line with 256 code points (hex, "-" if undefined).
-	Multi-byte codecs: the bytes that decode alone ("single"), then every two-byte
-	sequence starting with a byte that does not ("double"), then the encoding of every
-	BMP character whose encoding differs from what the decoding tables imply.
-	"""
-	out_dir.mkdir(parents=True, exist_ok=True)
-	for name in SINGLE_BYTE_CODECS:
-		cps = []
-		for b in range(256):
-			try:
-				s = bytes([b]).decode(name)
-				assert len(s) == 1
-				cps.append(f"{ord(s):04X}")
-			except UnicodeDecodeError:
-				cps.append("-")
-		with open(out_dir / f"{name}.txt", "w", encoding="utf-8", newline="\n") as f:
-			f.write(f"# Python {sys.version.split()[0]} codec {name}: byte -> code point\n")
-			f.write(" ".join(cps) + "\n")
-	for name in MULTI_BYTE_CODECS:
-		single = {}
-		for b in range(256):
-			try:
-				s = bytes([b]).decode(name)
-				assert len(s) == 1
-				single[b] = ord(s)
-			except UnicodeDecodeError:
-				pass
-		double = {}
-		for lead in range(256):
-			if lead in single:
-				continue
-			for trail in range(256):
-				try:
-					s = bytes([lead, trail]).decode(name)
-				except UnicodeDecodeError:
-					continue
-				if len(s) == 1:
-					double[(lead << 8) | trail] = ord(s)
-		decoded = {}
-		for b, cp in single.items():
-			decoded.setdefault(cp, bytes([b]))
-		for seq, cp in sorted(double.items()):
-			decoded.setdefault(cp, bytes([seq >> 8, seq & 0xFF]))
-		encode_diff = []
-		for cp in range(0x10000):
-			if 0xD800 <= cp <= 0xDFFF:
-				continue
-			try:
-				enc = chr(cp).encode(name)
-			except UnicodeEncodeError:
-				enc = None
-			if enc != decoded.get(cp):
-				encode_diff.append(f"{cp:04X}:{enc.hex().upper() if enc is not None else '-'}")
-		with open(out_dir / f"{name}.txt", "w", encoding="utf-8", newline="\n") as f:
-			f.write(f"# Python {sys.version.split()[0]} codec {name}\n")
-			f.write("single " + " ".join(f"{b:02X}:{cp:04X}" for b, cp in sorted(single.items())) + "\n")
-			f.write("double " + " ".join(f"{s:04X}:{cp:04X}" for s, cp in sorted(double.items())) + "\n")
-			f.write("encode " + " ".join(encode_diff) + "\n")
-
-
 def export_name_languages(path: Path) -> None:
 	"""The language code tables of the name table (`_n_a_m_e`), as Rust source."""
 	from fontTools.ttLib.tables import _n_a_m_e as name
@@ -610,7 +538,11 @@ def export_data(out_dir: Path) -> None:
 	(agl_dir / "zapfdingbats.txt").write_text(agl._AGL_ZAPF_DINGBATS, encoding="utf-8", newline="\n")
 
 	export_unicode_names(out_dir / "fontoxide-unicodedata" / "data")
-	export_codecs(out_dir / "fontoxide-encodings" / "data" / "codecs")
+	# The codec tables have an exporter of their own, which writes the compact
+	# binary format of the multi-byte codecs.
+	import codecs_export
+
+	codecs_export.export(out_dir / "fontoxide-encodings" / "data" / "codecs")
 
 	data_dir = out_dir / "fontoxide-ttlib" / "codegen"
 	write_json(data_dir / "tables.json", export_tables())

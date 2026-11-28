@@ -10,7 +10,7 @@ use crate::ufo::{self, MaxErr, Options, font_to_quadratic, fonts_to_quadratic};
 use fontoxide_misc::argparse::{self, Argument, Nargs, Ty};
 
 /// The version of fontTools this is a port of (`fontTools.__version__`).
-const VERSION: &str = "4.68.0";
+const VERSION: &str = "4.69.1";
 
 /// The usage message.
 pub const USAGE: &str = "\

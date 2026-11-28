@@ -17,6 +17,7 @@ use fontoxide_fealib::builder::{
 use fontoxide_fealib::lexer::FeatureSource;
 use fontoxide_fealib::parser::Parser;
 use fontoxide_misc::Tag;
+use fontoxide_ttlib::ot::conv::ValueRecord as OtValueRecord;
 use fontoxide_ttlib::ot::types::{self as ot, LookupSubTable};
 use fontoxide_ttlib::table::TableType;
 use fontoxide_ttlib::tables::fvar::Axis;
@@ -867,11 +868,25 @@ fn test_languagesystem() -> TestResult {
 }
 
 #[test]
-fn test_languagesystem_duplicate() {
-	assert_build_error(
-		"languagesystem cyrl RUS; languagesystem cyrl RUS;",
-		"\"languagesystem cyrl RUS\" has already been specified",
+fn test_languagesystem_duplicate() -> TestResult {
+	let (records, font) = capture(log::Level::Warn, || {
+		build(
+			"languagesystem cyrl RUS; languagesystem cyrl RUS;\
+			 feature test { sub A by A.sc; } test;",
+			None,
+		)
+	});
+	let mut font = font?;
+	assert_logged(
+		&records,
+		"<features>:1:26: \"languagesystem cyrl RUS\" has already been specified",
 	);
+	let mut expected = build(
+		"languagesystem cyrl RUS;feature test { sub A by A.sc; } test;",
+		None,
+	)?;
+	assert_eq!(font.table_data(Gsub::TAG)?, expected.table_data(Gsub::TAG)?);
+	Ok(())
 }
 
 #[test]
@@ -1771,6 +1786,38 @@ fn test_ligatureCaretByPos_variable_scalar() -> TestResult {
 }
 
 #[test]
+fn test_ligatureCaretByIndex_coordinate_order() -> TestResult {
+	// The points of the contour that fontTools' test draws for f_i with
+	// TTGlyphPen: the carets must keep the given point order, which is the
+	// order of their x coordinates.
+	let coordinates = [(300, 0), (300, 100), (100, 100), (100, 0)];
+	let mut font = Font::new();
+	font.set_glyph_order(vec![".notdef".to_owned(), "f_f_i".to_owned()]);
+	add_open_type_features_from_string(
+		&mut font,
+		"table GDEF { LigatureCaretByIndex f_f_i 2 2 0; } GDEF;",
+		None,
+		None,
+		false,
+	)?;
+	round_trip::<Gdef>(&mut font)?;
+	let gdef = font.get::<Gdef>()?.ok_or("no GDEF")?;
+	let list = gdef.lig_caret_list.as_ref().ok_or("no LigCaretList")?;
+	let lig_glyph = list.lig_glyph[0].as_ref().ok_or("no LigGlyph")?;
+	let mut xs = Vec::new();
+	for caret in &lig_glyph.caret_value {
+		match caret.as_deref() {
+			Some(ot::CaretValue::Format2(c)) => {
+				xs.push(coordinates[usize::from(c.caret_value_point)].0);
+			}
+			other => return Err(format!("unexpected caret {other:?}").into()),
+		}
+	}
+	assert_eq!(xs, [100, 300]);
+	Ok(())
+}
+
+#[test]
 fn test_variable_anchors_round_trip() -> TestResult {
 	// Building with a parsed feature file does not discard variations from
 	// variable anchors.
@@ -1791,4 +1838,160 @@ fn test_feature_useExtension() {
 		"feature liga useExtension { sub f f by f_f; } liga;",
 		"'useExtension' keyword for feature blocks is allowed only for 'aalt' feature",
 	);
+}
+
+/// The placements and advances of a value record.
+fn value_fields(value: &Option<OtValueRecord>) -> [i16; 4] {
+	value.as_ref().map_or([0; 4], |v| {
+		[v.x_placement, v.y_placement, v.x_advance, v.y_advance].map(|f| f.unwrap_or(0))
+	})
+}
+
+/// The class pair cell of `left right`.
+fn class_record<'a>(
+	class_def1: &Option<Box<ot::ClassDef>>,
+	class_def2: &Option<Box<ot::ClassDef>>,
+	records: &'a [ot::Class1Record],
+	left: u32,
+	right: u32,
+) -> &'a ot::Class2Record {
+	let class = |c: &Option<Box<ot::ClassDef>>, g: u32| {
+		c.as_ref()
+			.and_then(|c| c.class_defs.get(&g).copied())
+			.unwrap_or(0) as usize
+	};
+	&records[class(class_def1, left)].class2_record[class(class_def2, right)]
+}
+
+#[test]
+fn test_GPOS_2b_pair_adjustments() -> TestResult {
+	let mut font = make_tt_font();
+	add_open_type_features(&mut font, getpath("GPOS_2b.fea").as_path(), None, false)?;
+	round_trip::<Gpos>(&mut font)?;
+	let id = |font: &mut Font, name: &str| font.glyph_id(name);
+	let mut glyph_ids = std::collections::HashMap::new();
+	for name in [
+		"A",
+		"B",
+		"C",
+		"D",
+		"E",
+		"F",
+		"G",
+		"H",
+		"comma",
+		"semicolon",
+		"period",
+		"space",
+	] {
+		glyph_ids.insert(name, id(&mut font, name)?);
+	}
+	let gpos = font.get::<Gpos>()?.ok_or("no GPOS")?;
+	let lookups = &gpos.lookup_list.as_ref().ok_or("no LookupList")?.lookup;
+	let adjustments = |left: u32, right: u32| -> [[i16; 4]; 2] {
+		let mut result = [[0; 4]; 2];
+		for lookup in lookups.iter().flatten() {
+			for st in lookup.sub_table.iter().flatten() {
+				let st = match &**st {
+					LookupSubTable::ExtensionPos(ot::ExtensionPos::Format1(e)) => {
+						e.ext_sub_table.as_deref().expect("ExtSubTable")
+					}
+					st => st,
+				};
+				let LookupSubTable::PairPos(st) = st else {
+					panic!("not a PairPos");
+				};
+				let covers = |c: &Option<Box<ot::Coverage>>| {
+					c.as_ref()
+						.and_then(|c| c.glyphs.iter().position(|&g| g == left))
+				};
+				let (value1, value2) = match st {
+					ot::PairPos::Format1(st) => {
+						let Some(index) = covers(&st.coverage) else {
+							continue;
+						};
+						let set = st.pair_set[index].as_ref().expect("PairSet");
+						let Some(r) = set
+							.pair_value_record
+							.iter()
+							.find(|r| r.second_glyph == right)
+						else {
+							continue;
+						};
+						(r.value1.clone(), r.value2.clone())
+					}
+					ot::PairPos::Format3(st) => {
+						let Some(index) = covers(&st.coverage) else {
+							continue;
+						};
+						let set = st.pair_set[index].as_ref().expect("PairSet");
+						let Some(r) = set
+							.pair_value_record
+							.iter()
+							.find(|r| r.second_glyph == right)
+						else {
+							continue;
+						};
+						(r.value1.clone(), r.value2.clone())
+					}
+					ot::PairPos::Format2(st) => {
+						if covers(&st.coverage).is_none() {
+							continue;
+						}
+						let r = class_record(
+							&st.class_def1,
+							&st.class_def2,
+							&st.class1_record,
+							left,
+							right,
+						);
+						(r.value1.clone(), r.value2.clone())
+					}
+					ot::PairPos::Format4(st) => {
+						if covers(&st.coverage).is_none() {
+							continue;
+						}
+						let r = class_record(
+							&st.class_def1,
+							&st.class_def2,
+							&st.class1_record,
+							left,
+							right,
+						);
+						(r.value1.clone(), r.value2.clone())
+					}
+					ot::PairPos::Unknown(format) => panic!("unknown PairPos format {format}"),
+				};
+				for (output, value) in result.iter_mut().zip([value1, value2]) {
+					for (o, v) in output.iter_mut().zip(value_fields(&value)) {
+						*o += v;
+					}
+				}
+				break;
+			}
+		}
+		result
+	};
+	for left in ["A", "B", "C", "D", "E", "F", "G", "H"] {
+		for right in ["comma", "semicolon", "period", "space"] {
+			let mut expected = [0, 0, 0, 0];
+			if right != "space" {
+				if left == "A" {
+					expected = [0, 0, 1, 0];
+				} else if "BC".contains(left) && right == "comma" {
+					expected = [0, 0, 2, 0];
+				} else if "DEF".contains(left) {
+					expected = [0, 0, if right == "comma" { 3 } else { 4 }, 0];
+				} else if left == "G" {
+					expected = [5, 5, 5, 5];
+				}
+			}
+			assert_eq!(
+				adjustments(glyph_ids[left], glyph_ids[right]),
+				[expected, [0; 4]],
+				"({left}, {right})"
+			);
+		}
+	}
+	Ok(())
 }

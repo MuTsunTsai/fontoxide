@@ -16,8 +16,10 @@ It also builds synthetic masters with every kind of problem (contour order,
 starting points, reversed contours, kinks, underweight contours, incompatible
 nodes, missing glyphs, components, open contours) as synthetic/*.ttx and
 synthetic/*.ufo, and saves the results of `scipy.optimize.linear_sum_assignment`
-and `scipy.sparse.csgraph.minimum_spanning_tree` on random matrices with ties
-(lsap.txt, mst.txt).
+on random matrices with ties (lsap.txt).
+
+Every case is also run with `--show-graph`, and some with `--jobs`, whose
+reports must be the same as those of a single process.
 
 Run with:
 
@@ -42,7 +44,6 @@ sys.path.insert(0, str(ROOT / "upstream" / "fonttools" / "Lib"))
 sys.dont_write_bytecode = True
 
 from scipy.optimize import linear_sum_assignment
-from scipy.sparse.csgraph import minimum_spanning_tree
 
 from fontTools.designspaceLib import DesignSpaceDocument
 from fontTools.fontBuilder import FontBuilder
@@ -59,7 +60,16 @@ OUT = ROOT / "crates" / "fontoxide-varlib" / "tests" / "data" / "interpolatable"
 SYNTH = OUT / "synthetic"
 
 # The option sets each case is run with.
-VARIANTS = [[], ["--json"], ["--show-all"], ["--show-all", "--json"], ["--ignore-missing"]]
+VARIANTS = [
+	[],
+	["--json"],
+	["--show-all"],
+	["--show-all", "--json"],
+	["--ignore-missing"],
+	["--show-graph"],
+]
+# The option sets of the cases also run with worker processes.
+JOBS_VARIANTS = VARIANTS + [["--jobs", "3", "--show-all", "--json"], ["-j", "2"]]
 
 
 def synthetic_variants(small):
@@ -70,6 +80,7 @@ def synthetic_variants(small):
 		["--json"],
 		["--quiet", "--tolerance", "0.99", "--kinkiness", "0.2"],
 		["--show-all", "--glyphs", " ".join(small)],
+		["--jobs", "2", "--json"],
 	]
 
 
@@ -355,6 +366,119 @@ def draw_glyph(pen, items, quadratic, glyphs=None):
 			item.draw(pen, quadratic)
 
 
+def build_midpoint_font(path):
+	"""The font of `test_gvar_midpoint_corrected_by_off_axis_master` of
+	Tests/varLib/interpolatable_midpoint_test.py, as synthetic/Midpoint.ttx."""
+	from math import sqrt
+
+	from fontTools.pens.recordingPen import RecordingPen
+	from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+	from fontTools.ttLib.tables.TupleVariation import TupleVariation
+	from fontTools.varLib.models import VariationModel
+
+	SQUARE = [(0, 0), (100, 0), (100, 100), (0, 100)]
+	ROTATED = [(0, 0), (0, 100), (-100, 100), (-100, 0)]
+	MID_SQUARE = [(0, 0), (50, 50), (0, 100), (-50, 50)]
+
+	def polygon(points):
+		pen = RecordingPen()
+		pen.moveTo(points[0])
+		for point in points[1:]:
+			pen.lineTo(point)
+		pen.closePath()
+		return pen
+
+	locations = [{}, {"wght": 0.75}, {"wght": 0.75, "wdth": 1}, {"wght": 0.5, "wdth": 0.5}]
+	model = VariationModel(locations)
+	masters = [[(x + 10, y) for x, y in SQUARE], SQUARE, ROTATED]
+	scalars = model.getMasterScalars({"wght": 0.75, "wdth": 0.5})
+	desired = [(sqrt(2) * x, sqrt(2) * y) for x, y in MID_SQUARE]
+	masters.append(
+		[
+			tuple(
+				round((target[axis] - sum(s * m[i][axis] for s, m in zip(scalars, masters))) / scalars[3])
+				for axis in range(2)
+			)
+			for i, target in enumerate(desired)
+		]
+	)
+
+	fb = FontBuilder(1000, isTTF=True)
+	fb.setupGlyphOrder([".notdef", "A"])
+	fb.setupCharacterMap({65: "A"})
+	pen = TTGlyphPen(None)
+	polygon(masters[0]).replay(pen)
+	fb.setupGlyf({".notdef": TTGlyphPen(None).glyph(), "A": pen.glyph()})
+	fb.setupHorizontalMetrics({".notdef": (500, 0), "A": (500, 10)})
+	fb.setupHorizontalHeader(ascent=800, descent=-200)
+	fb.setupNameTable({"familyName": "Midpoint", "styleName": "Regular"})
+	fb.setupOS2()
+	fb.setupPost()
+	fb.setupFvar([("wght", 0, 0, 1, "Weight"), ("wdth", 0, 0, 1, "Width")], [])
+	deltas = model.getDeltas([GlyphCoordinates(points) for points in masters])
+	fb.setupGvar(
+		{
+			".notdef": [],
+			"A": [
+				TupleVariation(support, [(round(x), round(y)) for x, y in delta] + [(0, 0)] * 4)
+				for support, delta in zip(model.supports[1:], deltas[1:])
+			],
+		}
+	)
+	ttx = path / "Midpoint.ttx"
+	if not ttx.exists():
+		fb.font.saveXML(str(ttx))
+	return ttx
+
+
+def build_avar2_fonts(path):
+	"""The `avar2_font` fixture of Tests/varLib/interpolatable_locations_test.py
+	(synthetic/Avar2Labels.ttx), and the font of its `test_pretty_input_is_verified`
+	(synthetic/Avar2Pretty.ttx)."""
+	from fontTools.ttLib import newTable
+	from fontTools.ttLib.tables import otTables
+	from fontTools.ttLib.tables._f_v_a_r import Axis
+	from fontTools.varLib import builder
+
+	def avar2_font():
+		font = TTFont()
+		font.setGlyphOrder([".notdef"])
+		font["fvar"] = newTable("fvar")
+		for tag, triple, hidden in (
+			("wght", (100, 400, 900), False),
+			("GRAD", (-250, 0, 150), False),
+			("XOPQ", (0, 0, 1), True),
+		):
+			axis = Axis()
+			axis.axisTag = tag
+			axis.minValue, axis.defaultValue, axis.maxValue = triple
+			axis.flags = int(hidden)
+			font["fvar"].axes.append(axis)
+		avar = font["avar"] = newTable("avar")
+		avar.majorVersion = 2
+		avar.segments = {a.axisTag: {-1: -1, 0: 0, 1: 1} for a in font["fvar"].axes}
+		avar.table = otTables.avar()
+		avar.table.VarIdxMap = None
+		avar.table.VarStore = builder.buildVarStore(
+			builder.buildVarRegionList([{"wght": (0, 1, 1)}], ["wght", "GRAD", "XOPQ"]),
+			[builder.buildVarData([0], [[0], [0], [16384]])],
+		)
+		return font
+
+	out = []
+	for name in ("Avar2Labels", "Avar2Pretty"):
+		font = avar2_font()
+		if name == "Avar2Pretty":
+			avar = font["avar"]
+			avar.table.VarStore.VarData[0].Item = [[0], [0], [0]]
+			avar.segments["wght"] = {-1: -1, 0: 0, 1 / 1024: 0.9, 1: 1}
+		ttx = path / (name + ".ttx")
+		if not ttx.exists():
+			font.saveXML(str(ttx))
+		out.append(ttx)
+	return out
+
+
 def build_binary_masters(path, rng, quadratic, style_prefix):
 	names, masters, small = synthetic_glyphs(rng, quadratic)
 	paths = []
@@ -472,27 +596,6 @@ def lsap_vectors(rng):
 	return "\n".join(cases) + "\n"
 
 
-def mst_vectors(rng):
-	cases = []
-	for _ in range(150):
-		n = rng.randint(1, 8)
-		g = [[0.0] * n for _ in range(n)]
-		for i in range(n):
-			for j in range(i + 1, n):
-				r = rng.random()
-				if r < 0.2:
-					g[i][j] = 0.0
-				elif r < 0.6:
-					g[i][j] = float(rng.randint(1, 3))
-				else:
-					g[i][j] = rng.random()
-		tree = minimum_spanning_tree(g)
-		rows, cols = tree.nonzero()
-		# The rows of the graph, then the edges of the tree.
-		edges = " ".join("%d,%d" % (int(r), int(c)) for r, c in zip(rows, cols))
-		cases.append(" | ".join([" ".join(repr(x) for x in row) for row in g] + [edges]))
-	return "\n".join(cases) + "\n"
-
 
 def main_():
 	OUT.mkdir(parents=True, exist_ok=True)
@@ -500,11 +603,12 @@ def main_():
 	rng = random.Random(20261111)
 
 	(OUT / "lsap.txt").write_text(lsap_vectors(rng), encoding="utf-8", newline="\n")
-	(OUT / "mst.txt").write_text(mst_vectors(rng), encoding="utf-8", newline="\n")
 
 	synth_ttf = build_binary_masters(SYNTH, random.Random(1), True, "TTF")
 	synth_otf = build_binary_masters(SYNTH, random.Random(2), False, "OTF")
 	synth_ufo, small_ufo, synth_open = build_ufo_masters(SYNTH, random.Random(3))
+	midpoint = build_midpoint_font(SYNTH)
+	build_avar2_fonts(SYNTH)
 
 	with tempfile.TemporaryDirectory() as tmp:
 		def compile_all(folder, prefix, suffix):
@@ -514,15 +618,16 @@ def main_():
 
 		ttx = DATA / "master_ttx_interpolatable_ttf"
 		for prefix in ["TestFamily2-", "TestFamily-", "TestFamily3-", "TestFamily4-", "SparseMasters-", "InconsistentUseMyMetrics-"]:
-			save_case("ttf_" + prefix.rstrip("-"), compile_all(ttx, prefix, ".ttf"))
+			variants = JOBS_VARIANTS if prefix == "TestFamily2-" else VARIANTS
+			save_case("ttf_" + prefix.rstrip("-"), compile_all(ttx, prefix, ".ttf"), variants)
 		sparse = file_list(tmp, ".ttf", "SparseMasters-")
 		save_case("ttf_SparseMasters_medium_first", [sparse[1], sparse[0], sparse[2]], [[], ["--ignore-missing"]])
 		save_case("ttf_SparseMasters_medium_last", [sparse[0], sparse[2], sparse[1]], [[], ["--ignore-missing"]])
 		save_case("otf_TestFamily2", compile_all(DATA / "master_ttx_interpolatable_otf", "TestFamily2-", ".otf"))
-		save_case("cff2", compile_all(DATA / "variable_ttx_interpolatable_cff2", "interpolatable-test", ".otf"))
+		save_case("cff2", compile_all(DATA / "variable_ttx_interpolatable_cff2", "interpolatable-test", ".otf"), JOBS_VARIANTS)
 		for p in file_list(DATA / "master_ttx_varfont_ttf", ".ttx"):
 			_, path = compile_font(p, ".ttf", tmp)
-			save_case("vf_" + os.path.basename(p)[:-4], [path])
+			save_case("vf_" + os.path.basename(p)[:-4], [path], JOBS_VARIANTS)
 
 		font, path = compile_font(DATA / "MutatorSans_All_Variable.ttx", ".ttf", tmp)
 		upper_tables(font)
@@ -531,6 +636,19 @@ def main_():
 
 		varc = str(TTLIB_DATA / "varc-ac00-ac01.ttf")
 		save_case("varc", [varc])
+
+		# The masters of the midpoint test, confirmed at the actual midpoints.
+		_, path = compile_font(midpoint, ".ttf", tmp)
+		save_case("midpoint", [path], JOBS_VARIANTS + [["--name", "''", "--name", "'wght=0.75'", "--name", "'wdth=1.0 wght=0.75'"]])
+
+		# An avar2 font: its masters are named by their normalized locations and,
+		# without --quiet, by the input locations that reach them.
+		avar2 = str(ROOT / "upstream" / "fonttools" / "Tests" / "ttLib" / "tables" / "data" / "Amstelvar-avar2.subset.ttf")
+		save_case(
+			"avar2",
+			[avar2],
+			[["--quiet"], ["--quiet", "--show-all"], ["--show-graph"], ["--quiet", "-j", "2"], ["--show-all"], ["--show-all", "--json", "-j", "2"]],
+		)
 
 		synth_dir = os.path.join(tmp, "synth")
 		os.mkdir(synth_dir)
@@ -547,8 +665,8 @@ def main_():
 	save_case("ufo_SparseMasters_medium_last", [sparse[0], sparse[2], sparse[1]], [[], ["--ignore-missing"]])
 	save_case("synthetic_ufo", [str(p) for p in synth_ufo], synthetic_variants(small_ufo))
 	save_case("synthetic_open", [str(p) for p in synth_open], [["--glyphs", g] for g in ("open.0", "open.1", "open.2")])
-	save_case("ds_InterpolateLayout", [str(DATA / "InterpolateLayout.designspace")])
-	save_case("ds_SparseMasters", [str(DATA / "SparseMasters_ufo.designspace")])
+	save_case("ds_InterpolateLayout", [str(DATA / "InterpolateLayout.designspace")], JOBS_VARIANTS)
+	save_case("ds_SparseMasters", [str(DATA / "SparseMasters_ufo.designspace")], JOBS_VARIANTS)
 
 	with tempfile.TemporaryDirectory() as tmp:
 		doc = DesignSpaceDocument.fromfile(DATA / "InterpolateLayout.designspace")
@@ -559,7 +677,7 @@ def main_():
 		path = os.path.join(tmp, "decreasing.designspace")
 		with open(path, "wb") as f:
 			f.write(doc.tostring())
-		save_case("ds_decreasing", [path])
+		save_case("ds_decreasing", [path], JOBS_VARIANTS)
 
 
 if __name__ == "__main__":

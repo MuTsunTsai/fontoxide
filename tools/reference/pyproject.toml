@@ -20,10 +20,16 @@ dependencies = [
   # varLib.interpolatable matches contours with scipy; without it, it falls back to
   # a brute force that gives up beyond 6 contours and compares masters in order.
   "scipy>=1.14",
+  # The avar extra (fontTools 4.69): varLib.avar's reverse mapping uses scipy, and
+  # its two-axis contour extraction uses contourpy.
+  "contourpy>=1.0",
   # For collecting the upstream test suite (`list-tests`). ufoLib2 pulls in a PyPI
   # copy of fontTools, but reference.py puts the submodule first on sys.path.
   "pytest>=8",
   "ufoLib2",
+  # Only to collect the avar plot tests (`pytest.importorskip("matplotlib")`);
+  # plotting is not ported, and nothing else in fontTools imports it.
+  "matplotlib>=3.8",
 ]
 
 [dependency-groups]

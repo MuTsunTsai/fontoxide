@@ -495,6 +495,53 @@ fn glyphs_test_already_quadratic() -> Result {
 }
 
 #[test]
+fn glyphs_test_mixed_curves_kept_cubic_not_modified() -> Result {
+	let mut glyph = drawn(None, |p| {
+		p.move_to((0.0, 0.0))?;
+		p.curve_to(&[(0.0, 100.0), (100.0, 0.0), (100.0, 100.0)])?;
+		p.close_path()
+	})?;
+	// an S-shaped cubic can't be approximated by a single quadratic, so
+	// with all_quadratic=False it is kept as is
+	assert!(!glyph_to_quadratic(&mut glyph, None, false, None, false)?);
+	let points: Vec<_> = glyph.contours[0]
+		.points
+		.iter()
+		.map(|p| (p.x, p.y, p.segment_type))
+		.collect();
+	let int = Number::Int;
+	assert_eq!(
+		points,
+		[
+			(int(0), int(0), Some(SegmentType::Line)),
+			(int(0), int(100), None),
+			(int(100), int(0), None),
+			(int(100), int(100), Some(SegmentType::Curve)),
+		]
+	);
+	assert!(
+		points
+			.iter()
+			.all(|(x, y, _)| matches!((x, y), (Number::Int(_), Number::Int(_))))
+	);
+	Ok(())
+}
+
+#[test]
+fn glyphs_test_mixed_curves_converted_modified() -> Result {
+	let mut glyph = drawn(None, |p| {
+		p.move_to((0.0, 0.0))?;
+		// a degree-elevated quadratic, converted back to one quadratic
+		p.curve_to(&[(0.0, 60.0), (30.0, 90.0), (90.0, 90.0)])?;
+		p.close_path()
+	})?;
+	assert!(glyph_to_quadratic(&mut glyph, None, false, None, false)?);
+	let last = glyph.contours[0].points.last().ok_or("no point")?;
+	assert_eq!(last.segment_type, Some(SegmentType::QCurve));
+	Ok(())
+}
+
+#[test]
 fn glyphs_test_open_paths() -> Result {
 	let mut glyph = drawn(None, |p| {
 		p.move_to((0.0, 0.0))?;

@@ -295,6 +295,25 @@ fn compile_2_single_byte_only() {
 }
 
 #[test]
+fn compile_2_lead_byte_conflict() {
+	// https://github.com/fonttools/fonttools/issues/1524
+	let mut font = font_with(names(&[".notdef", "a", "b"]));
+	for pairs in [&[(0x20u32, 1u32), (0x2000, 2)], &[(0x81, 1), (0x8140, 2)]] {
+		let mut t = make_subtable(2, 1, 1, 0);
+		t.cmap = charmap(pairs);
+		match t.compile(&mut font) {
+			Err(Error::Struct(m)) => assert!(m.contains("single-byte code"), "{m}"),
+			other => panic!("{pairs:?}: expected struct error, got {other:?}"),
+		}
+	}
+	// a .notdef single-byte code is left unencoded, so it does not conflict
+	let mut t = make_subtable(2, 1, 1, 0);
+	t.cmap = charmap(&[(0x20, 0), (0x2000, 2)]);
+	let data = compile_ok(&t, &mut font);
+	assert_eq!(reload(2, &data).cmap, charmap(&[(0x2000, 2)]));
+}
+
+#[test]
 fn compile_2_single_byte_notdef() {
 	let mut font = font_with(names(&[".notdef", "a", "b"]));
 	let cases: [(&[Pair], &[Pair]); 3] = [

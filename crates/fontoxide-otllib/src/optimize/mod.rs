@@ -1,6 +1,7 @@
 //! Optimizing the layout tables of an existing font (`fontTools.otlLib.optimize`).
 
 pub mod gpos;
+pub mod gsub;
 
 use fontoxide_ttlib::{Font, ReadOptions, WriteOptions};
 

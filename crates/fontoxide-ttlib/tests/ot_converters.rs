@@ -316,6 +316,105 @@ fn name_id_test_xml_write_null() {
 	assert_eq!(lines, [r#"<FooNameID attr="val" value="0"/>"#]);
 }
 
+/// The font of the test is built with addFvar and buildStatTable, by
+/// `tools/reference/stat_axis_index_fixtures.py`, which saves fontTools' dump of
+/// it: the dump here must be the same.
+#[test]
+fn test_stat_axis_index_comments_use_stat_order() -> TestResult {
+	let path =
+		std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/stat_axis_index.ttx");
+	let expected = std::fs::read_to_string(path)?;
+	// Through binary, for the counts that compiling sets in fontTools.
+	let mut font = Font::from_ttx(&expected)?;
+	let mut font = Font::read(
+		font.write(&WriteOptions::default())?,
+		ReadOptions::default(),
+	)?;
+	let tags = [Tag::new(b"STAT"), Tag::new(b"fvar"), Tag::new(b"name")];
+	let mut before = Vec::new();
+	for tag in tags {
+		before.push(font.table_data(tag)?);
+	}
+	let options = fontoxide_ttlib::TtxOptions {
+		tables: tags
+			.iter()
+			.map(|&t| fontoxide_ttlib::TableKey::Table(t))
+			.collect(),
+		newline: "\n".into(),
+		..Default::default()
+	};
+	let xml = font.to_ttx(&options)?;
+	let body = |s: &str| -> Vec<String> {
+		s.lines()
+			.filter(|l| !l.starts_with("<ttFont "))
+			.map(str::to_owned)
+			.collect()
+	};
+	for (i, (a, e)) in body(&xml).iter().zip(body(&expected)).enumerate() {
+		assert_eq!(*a, e, "line {}", i + 1);
+	}
+	assert_eq!(body(&xml).len(), body(&expected).len());
+
+	let mut named_axes = Vec::new();
+	for line in xml.lines() {
+		let line = line.trim();
+		if let Some(rest) = line.strip_prefix("<AxisIndex value=\"")
+			&& let Some((value, rest)) = rest.split_once("\"/>")
+			&& let Some(comment) = rest.trim().strip_prefix("<!--")
+		{
+			let comment = comment.trim_end_matches("-->").trim();
+			named_axes.push((value.parse::<u16>()?, comment.to_owned()));
+		}
+	}
+	let expected_axes: Vec<(u16, String)> = [
+		(0, "Roundness"),
+		(2, "Weight"),
+		(0, "Roundness"),
+		(1, "Grade"),
+		(2, "Weight"),
+	]
+	.into_iter()
+	.map(|(i, n)| (i, n.to_owned()))
+	.collect();
+	assert_eq!(named_axes, expected_axes);
+
+	let mut reloaded = Font::from_ttx(&xml)?;
+	for (tag, data) in tags.into_iter().zip(before) {
+		assert_eq!(reloaded.table_data(tag)?, data, "{tag}");
+	}
+	Ok(())
+}
+
+/// A `STAT` dumped with a font that has none: fontTools takes the axis names from
+/// `font.get("STAT")`, so there are none.
+#[test]
+fn test_stat_axis_index_without_font_stat() -> TestResult {
+	let path =
+		std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/stat_axis_index.ttx");
+	let mut font = Font::from_ttx(&std::fs::read_to_string(path)?)?;
+	let stat = font
+		.get_dyn(Tag::new(b"STAT"))?
+		.ok_or("no STAT")?
+		.clone_table();
+	let mut other = Font::new();
+	let name = font
+		.get_dyn(Tag::new(b"name"))?
+		.ok_or("no name")?
+		.clone_table();
+	other.insert(name);
+	let mut xw = XmlWriter::new();
+	fontoxide_ttlib::table::table_to_xml(stat.as_ref(), &mut xw, &mut other)?;
+	let text = xw.into_string();
+	let axis_indices: Vec<&str> = text
+		.lines()
+		.map(str::trim)
+		.filter(|l| l.starts_with("<AxisIndex "))
+		.collect();
+	assert_eq!(axis_indices.len(), 5, "{text}");
+	assert!(axis_indices.iter().all(|l| l.ends_with("\"/>")), "{text}");
+	Ok(())
+}
+
 // UInt8Test
 
 #[test]

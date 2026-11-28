@@ -74,6 +74,7 @@ const ARRAY_CONVERTERS: &[&str] = &[
 	"UShort",
 	"NameID",
 	"STATFlags",
+	"STATAxisIndex",
 	"LookupFlag",
 	"Int8",
 	"UInt8",
@@ -210,6 +211,7 @@ enum Kind {
 	VarIndex,
 	NameId,
 	StatFlags,
+	StatAxisIndex,
 	LookupFlag,
 	ValueFormat,
 	Glyph(usize),
@@ -307,6 +309,7 @@ fn kind_of(c: &Conv) -> Result<(Kind, String)> {
 		"VarIndex" => (Kind::VarIndex, "u32".into()),
 		"NameID" => (Kind::NameId, "u16".into()),
 		"STATFlags" => (Kind::StatFlags, "u16".into()),
+		"STATAxisIndex" => (Kind::StatAxisIndex, "u16".into()),
 		"LookupFlag" => (Kind::LookupFlag, "u16".into()),
 		"ValueFormat" => (Kind::ValueFormat, "u16".into()),
 		"GlyphID" => (Kind::Glyph(2), "u32".into()),
@@ -606,7 +609,7 @@ impl Gen<'_> {
 			},
 			Kind::Int24 => "r.read_i24()?".into(),
 			Kind::Version | Kind::Flags32 | Kind::VarIndex => "r.read_u32()?".into(),
-			Kind::NameId | Kind::StatFlags | Kind::LookupFlag => "r.read_u16()?".into(),
+			Kind::NameId | Kind::StatFlags | Kind::StatAxisIndex | Kind::LookupFlag => "r.read_u16()?".into(),
 			Kind::ValueFormat => {
 				let which = if f.conv.name.ends_with('2') { "ValueFormat2" } else { "ValueFormat1" };
 				format!("{{ let v = r.read_u16()?; r.set({which:?}, StateValue::ValueFormat(v)); v }}")
@@ -679,7 +682,9 @@ impl Gen<'_> {
 			Kind::Int24 => format!("write_i24(w, {value})?;"),
 			Kind::Version => format!("w.write_u32(version_as_long({value})?);"),
 			Kind::Flags32 | Kind::VarIndex => format!("w.write_u32({value});"),
-			Kind::NameId | Kind::StatFlags | Kind::LookupFlag => format!("w.write_u16({value});"),
+			Kind::NameId | Kind::StatFlags | Kind::StatAxisIndex | Kind::LookupFlag => {
+				format!("w.write_u16({value});")
+			}
 			Kind::ValueFormat => {
 				let which = if f.conv.name.ends_with('2') {
 					"ValueFormat2"
@@ -951,6 +956,9 @@ impl Gen<'_> {
 			Kind::VarIndex => format!("xml_var_index(xw, {name:?}, &{attrs}, {value});"),
 			Kind::NameId => format!("xml_name_id(xw, font, {name:?}, &{attrs}, {value})?;"),
 			Kind::StatFlags => format!("xml_stat_flags(xw, {name:?}, &{attrs}, {value});"),
+			Kind::StatAxisIndex => {
+				format!("xml_stat_axis_index(xw, font, {name:?}, &{attrs}, {value})?;")
+			}
 			Kind::LookupFlag => format!("xml_lookup_flag(xw, {name:?}, &{attrs}, {value});"),
 			Kind::Glyph(_) => {
 				format!("xml_simple(xw, {name:?}, &{attrs}, font.glyph_name({value})?);")
@@ -1056,9 +1064,11 @@ impl Gen<'_> {
 			// keeps any integer until `struct.pack` fails when compiling.
 			Kind::Int(ty, ..) => format!("parse_int::<{ty}>(value_attr(e)?)?"),
 			Kind::Int24 => "parse_int::<i32>(value_attr(e)?)?".into(),
-			Kind::ValueFormat | Kind::NameId | Kind::StatFlags | Kind::LookupFlag => {
-				"parse_int::<u16>(value_attr(e)?)?".into()
-			}
+			Kind::ValueFormat
+			| Kind::NameId
+			| Kind::StatFlags
+			| Kind::StatAxisIndex
+			| Kind::LookupFlag => "parse_int::<u16>(value_attr(e)?)?".into(),
 			Kind::Count(_) => "Some(parse_int::<u32>(value_attr(e)?)?)".into(),
 			Kind::Version => "parse_version(value_attr(e)?)?".into(),
 			Kind::Flags32 => "parse_int::<u32>(value_attr(e)?)?".into(),

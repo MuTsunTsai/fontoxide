@@ -398,6 +398,19 @@ fn test_glyphset() -> TestResult {
 }
 
 #[test]
+fn test_cff2_glyphset_from_xml() -> TestResult {
+	let locations: [Option<&[(&str, f64)]>; 2] = [None, Some(&[("wght", 1000.0)])];
+	for location in locations {
+		let mut font = read_font("I.otf")?;
+		let expected = record(&glyph_set(&mut font, location)?, "I")?;
+		let mut from_xml = ttx_round_trip(&mut font)?;
+		let actual = record(&glyph_set(&mut from_xml, location)?, "I")?;
+		assert_eq!(actual, expected, "{location:?}");
+	}
+	Ok(())
+}
+
+#[test]
 fn test_cff2_push_location_inherits_and_restores() -> TestResult {
 	let font = read_font("I.otf")?;
 	for initial in [&[][..], &[("wght", 0.75), ("CNTR", 0.5)][..]] {
@@ -1487,6 +1500,211 @@ fn test_glyf_width_without_hvar() -> TestResult {
 	assert_eq!(glyph_set.metrics("I")?.width, 170.0);
 	glyph_set.draw_points("I", &mut RecordingPointPen::new())?;
 	assert_eq!(glyph_set.metrics("I")?.width, 170.0);
+	Ok(())
+}
+
+/// The width, lsb, height and tsb of a glyph.
+type Metrics4 = (f64, f64, Option<f64>, Option<f64>);
+
+/// One case of `test_glyf_fractional_deltas`: the points of the instance (or the
+/// offsets of its components) and its metrics.
+///
+/// fontoxide recalculates the bounds of simple glyphs and not those of composite
+/// glyphs, so the side bearings are compared with fontTools' for
+/// `recalcBounds=True` and `recalcBounds=False` respectively (the upstream test
+/// has `recalcBounds=False`; the points and the advances are the same either way).
+fn glyf_fractional_deltas(
+	composite: bool,
+	sparse: bool,
+	peak: bool,
+) -> Result<(Vec<(f64, f64)>, Metrics4)> {
+	use fontoxide_ttlib::tables::Glyf;
+	use fontoxide_ttlib::tables::glyf::{ComponentPlacement, Glyph, GlyphComponent, Number};
+	use fontoxide_ttlib::tables::tuple_variation::{Delta, TupleVariation};
+
+	let mut font = read_font("I.ttf")?;
+	font.remove(Tag::new(b"HVAR"));
+	let mut name = "I".to_owned();
+	if composite {
+		// Decompiled before the glyph order grows.
+		font.require::<Gvar>()?;
+		let i = font.glyph_id("I")?;
+		let mut order = font.glyph_order()?.names().to_vec();
+		order.push("composite".into());
+		let gid = order.len() as u32 - 1;
+		// fontTools calculates the bounds of the new glyph in
+		// `_getCoordinatesAndControls`: those of "I", moved.
+		let base = font.require::<Glyf>()?.glyphs[&i].clone();
+		let glyph = Glyph {
+			number_of_contours: -1,
+			x_min: base.x_min + 20,
+			y_min: base.y_min + 30,
+			x_max: base.x_max + 20,
+			y_max: base.y_max + 30,
+			components: vec![GlyphComponent {
+				glyph: i,
+				flags: 0x04,
+				placement: ComponentPlacement::Offset {
+					x: Number::Int(20),
+					y: Number::Int(30),
+				},
+				transform: None,
+			}],
+			..Default::default()
+		};
+		font.require::<Glyf>()?.glyphs.insert(gid, glyph);
+		font.require::<Hmtx>()?.metrics.insert(gid, (700, 20));
+		font.set_glyph_order(order);
+		name = "composite".into();
+	}
+	let gid = font.glyph_id(&name)?;
+	let order = font.glyph_order()?;
+	let h_metrics = font.require::<Hmtx>()?.metrics.clone();
+	let (coordinates, _) = font
+		.require::<Glyf>()?
+		.coordinates_and_controls(gid, &order, &h_metrics, None)?;
+	let count = coordinates.len();
+	let point = |x: f64, y: f64| Some(Delta::Point(Number::Float(x), Number::Float(y)));
+	let mut first: Vec<Option<Delta>> = (0..count)
+		.map(|i| point(1.1 * (i + 1) as f64, -0.3 * (i + 1) as f64))
+		.collect();
+	if sparse {
+		for (i, p) in first.iter_mut().enumerate() {
+			if i + 4 < count && i % 2 == 1 {
+				*p = None;
+			}
+		}
+	}
+	let second: Vec<Option<Delta>> = (0..count)
+		.map(|i| {
+			let n = (i + 1) as i64;
+			Some(Delta::Point(Number::Int(-3 * n), Number::Int(5 * n)))
+		})
+		.collect();
+	let variation = |tag: &str, region: (f64, f64, f64), coordinates: Vec<Option<Delta>>| {
+		let mut v = TupleVariation::new(0);
+		v.axes.insert(tag.to_owned(), region);
+		v.coordinates = coordinates;
+		v
+	};
+	font.require::<Gvar>()?.set(
+		gid,
+		vec![
+			variation("wght", (0.0, 1.0, 1.0), first),
+			variation("wdth", (0.0, 1.0, 1.0), second),
+			variation("wght", (-1.0, -1.0, 0.0), Vec::new()),
+		],
+	);
+	let location: &[(&str, f64)] = if peak {
+		&[("wght", 1.0), ("wdth", 1.0)]
+	} else {
+		&[("wght", 0.25), ("wdth", 0.5)]
+	};
+	let glyph_set = normalized_glyph_set(&mut font, location)?;
+	let instance = glyph_set
+		.glyf_glyph_instance(&name)?
+		.ok_or_else(|| fontoxide_ttlib::Error::ttlib("no glyf instance"))?;
+	let points: Vec<(f64, f64)> = if composite {
+		instance
+			.components
+			.iter()
+			.map(|c| match c.placement {
+				ComponentPlacement::Offset { x, y } => (x.value(), y.value()),
+				ComponentPlacement::Points { .. } => panic!("not an offset"),
+			})
+			.collect()
+	} else {
+		instance.coordinates.clone()
+	};
+	let m = glyph_set.metrics(&name)?;
+	Ok((points, (m.width, m.lsb, m.height, m.tsb)))
+}
+
+#[test]
+fn test_glyf_fractional_deltas() -> TestResult {
+	type Expected = [(&'static [(f64, f64)], (f64, f64, f64, f64)); 2];
+	let cases: [(bool, bool, Expected); 3] = [
+		(
+			false,
+			false,
+			[
+				(
+					&[
+						(173.775, 2.425),
+						(364.55, 4.85),
+						(363.325, 1463.275),
+						(170.1, 1465.7),
+					],
+					(541.0, 176.0, -2.0, -1449.0),
+				),
+				(
+					&[(173.1, 4.7), (363.2, 9.4), (361.3, 1470.1), (167.4, 1474.8)],
+					(540.0, 177.0, -5.0, -1442.0),
+				),
+			],
+		),
+		(
+			false,
+			true,
+			[
+				(
+					&[
+						(173.775, 2.425),
+						(364.825, 4.925),
+						(363.325, 1463.275),
+						(169.275, 1465.775),
+					],
+					(541.0, 175.0, -2.0, -1449.0),
+				),
+				(
+					&[(173.1, 4.7), (364.3, 9.7), (361.3, 1470.1), (164.1, 1475.1)],
+					(540.0, 174.0, -5.0, -1442.0),
+				),
+			],
+		),
+		(
+			true,
+			false,
+			[
+				(&[(18.775, 32.425)], (699.0, 22.0, -2.0, -1476.0)),
+				(&[(18.1, 34.7)], (698.0, 24.0, -5.0, -1467.0)),
+			],
+		),
+	];
+	for (composite, sparse, expected) in cases {
+		for peak in [false, true] {
+			let (points, metrics) = &expected[usize::from(peak)];
+			let (actual, actual_metrics) = glyf_fractional_deltas(composite, sparse, peak)?;
+			let case = format!("{composite} {sparse} {peak}");
+			assert_eq!(actual, points.to_vec(), "{case}");
+			assert_eq!(
+				actual_metrics,
+				(metrics.0, metrics.1, Some(metrics.2), Some(metrics.3)),
+				"{case}"
+			);
+		}
+	}
+	Ok(())
+}
+
+#[test]
+fn test_glyf_delta_length() -> TestResult {
+	use fontoxide_ttlib::tables::glyf::Number;
+	use fontoxide_ttlib::tables::tuple_variation::{Delta, TupleVariation};
+
+	for count in [7, 9] {
+		let mut font = read_font("I.ttf")?;
+		let gid = font.glyph_id("I")?;
+		let mut variation = TupleVariation::new(0);
+		variation.axes.insert("wght".into(), (0.0, 1.0, 1.0));
+		variation.coordinates = vec![Some(Delta::Point(Number::Int(1), Number::Int(2))); count];
+		font.require::<Gvar>()?.set(gid, vec![variation]);
+		let glyph_set = normalized_glyph_set(&mut font, &[("wght", 0.5)])?;
+		match glyph_set.draw("I", &mut NullPen) {
+			Err(fontoxide_ttlib::Error::Assertion(_)) => {}
+			other => panic!("{count}: expected an assertion error, got {other:?}"),
+		}
+	}
 	Ok(())
 }
 

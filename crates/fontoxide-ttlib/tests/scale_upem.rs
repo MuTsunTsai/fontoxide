@@ -547,3 +547,52 @@ fn test_scale_upem_paint_glyph2() {
 	};
 	assert_eq!(glyph.glyph, 70000);
 }
+
+/// `test_scale_upem_colrv1_saves`. The font is `colrv1.ttx` of
+/// `tests/data/scale_upem`, and the scaled `COLR` is also compared with fontTools'.
+#[test]
+fn test_scale_upem_colrv1_saves() -> TestResult {
+	use fontoxide_ttlib::tables::Colr;
+
+	for (factor, label) in [(0.5, "0.5"), (2.0, "2"), (3.0, "3")] {
+		let mut font = Font::from_ttx(&std::fs::read_to_string(fixture_path("colrv1.ttx"))?)?;
+		font.recalc_timestamp = false;
+		let mut font = save_and_read(&mut font)?;
+
+		scale_upem(&mut font, (1000.0 * factor) as u16)?;
+		let mut font = save_and_read(&mut font)?;
+		expect_ttx(
+			&mut font,
+			fixture_path(&format!("colrv1_{label}.expected.ttx")),
+			&[TableKey::Table(Tag::new(b"COLR"))],
+		)?;
+
+		// The base glyph paint is scaled by the factor, and the PaintGlyph inside
+		// by its inverse: a factor of 2 or 0.5 needs a scale of 2 somewhere, which
+		// does not fit in the F2Dot14 of PaintScaleUniform.
+		let colr = font.require::<Colr>()?;
+		let list = colr
+			.table
+			.as_ref()
+			.and_then(|t| t.base_glyph_list.as_deref())
+			.ok_or("no BaseGlyphList")?;
+		let mut paint = list.base_glyph_paint_record[0]
+			.paint
+			.as_deref()
+			.ok_or("no Paint")?;
+		for scale in [factor, 1.0 / factor] {
+			paint = match paint {
+				ot::Paint::Format20(p) if scale < 2.0 => p.paint.as_deref(),
+				ot::Paint::Format12(p) if scale >= 2.0 => {
+					let t = p.transform.as_deref().ok_or("no Transform")?;
+					assert_eq!((t.xx, t.yy), (scale, scale), "{factor}");
+					p.paint.as_deref()
+				}
+				other => panic!("{factor}: unexpected {other:?}"),
+			}
+			.ok_or("no Paint")?;
+		}
+		assert!(matches!(paint, ot::Paint::Format10(_)), "{factor}");
+	}
+	Ok(())
+}

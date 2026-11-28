@@ -4,7 +4,9 @@
 use fontoxide_misc::Tag;
 use fontoxide_misc::fixed_tools::{float_to_fixed_to_str, str_to_fixed_to_float};
 use fontoxide_misc::text_tools::{binary2num, num2binary};
-use fontoxide_misc::time_tools::{timestamp_from_string, timestamp_now, timestamp_to_string};
+use fontoxide_misc::time_tools::{
+	EPOCH_DIFF, timestamp_from_string, timestamp_now, timestamp_to_string,
+};
 use fontoxide_misc::xml_reader::Element;
 use fontoxide_misc::xml_writer::XmlWriter;
 
@@ -80,9 +82,11 @@ impl TableType for Head {
 				log::warn!("'{name}' timestamp out of range; ignoring top bytes");
 				*stamp &= 0xFFFF_FFFF;
 			}
-			if *stamp < 0x7C25_9DC0 {
+			// `-mac_epoch_diff`: January 1, 1970 00:00:00.
+			let unix_epoch = EPOCH_DIFF.unsigned_abs();
+			if *stamp < unix_epoch {
 				log::warn!("'{name}' timestamp seems very low; regarding as unix timestamp");
-				*stamp += 0x7C25_9DC0;
+				*stamp += unix_epoch;
 			}
 		}
 		Ok(head)

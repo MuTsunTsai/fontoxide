@@ -96,6 +96,15 @@ def main():
         )
         CFF2ToCFF.main([str(OUT / "CFFToCFF2-1.CFF2.otf"), "-o", str(tmp / "cff.otf")])
         shutil.copyfile(tmp / "cff.otf", OUT / "CFFToCFF2-1.CFF.otf")
+        # A CFF2 font with an FDSelect (fontTools 4.69.0, #4401).
+        CFF2ToCFF.main(
+            [
+                str(TESTS / "cffLib" / "data" / "varc-short-cff2.otf"),
+                "-o",
+                str(tmp / "fdselect.otf"),
+            ]
+        )
+        shutil.copyfile(tmp / "fdselect.otf", OUT / "varc-short-cff2.CFF.otf")
 
         # ttLib.scaleUpem
         scaleUpem.main(

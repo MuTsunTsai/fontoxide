@@ -46,8 +46,8 @@ I_OTF = "Tests/ttLib/data/I.otf"
 VARC1 = "Tests/ttLib/data/varc-ac00-ac01.ttf"
 VARC2 = "Tests/ttLib/data/varc-6868.ttf"
 
-# Without `--color never`, the output is colored (see the UPSTREAM-BUG in the
-# Rust port), so most cases do not color.
+# Standard output is redirected (not a terminal), so `--color auto` (the
+# default) does not color; `--color never` is kept where it was.
 CASES = [
 	("ttf_otf", [TTF, OTF, "--color", "never"]),
 	("ttf_otf_color", [TTF, OTF]),
@@ -65,6 +65,7 @@ CASES = [
 	("ttf_otf_same_included", [TTF, OTF, "--color", "never", "-t", "OS/2", "post"]),
 	("ttf_same", [TTF, TTF, "--color", "never"]),
 	("ttf_same_summary", [TTF, TTF, "-l"]),
+	("ttf_same_included", [TTF, TTF, "-t", "head", "post"]),
 	("ttf_same_always", [TTF, TTF, "--color", "never", "-a", "-t", "head"]),
 	("ttf_same_negative_context", [TTF, TTF, "--color", "never", "-U", "-1"]),
 	("ttc_fonts", [TTC, TTC, "--color", "never", "--y1", "0", "--y2", "1"]),

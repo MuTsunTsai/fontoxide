@@ -760,10 +760,13 @@ impl Subrs<'_> {
 	}
 }
 
-/// Renumbering of subroutines (`_used`, `_old_bias`, `_new_bias`).
+/// Renumbering of subroutines (`_used`, `_old_bias`, `_new_bias`). `_used`
+/// maps the old indices, in order, to the new ones: `used` keeps the order and
+/// `new_index` the mapping.
 #[derive(Debug)]
 struct Renumber {
 	used: Vec<i64>,
+	new_index: HashMap<i64, i64>,
 	old_bias: i64,
 	new_bias: i64,
 }
@@ -814,12 +817,12 @@ fn subset_calls(program: &mut [Token], local: LocalRenumber<'_>, global: &Renumb
 		let Token::Int(n) = program[i - 1] else {
 			return Err(Error::Assertion("isinstance(p[i - 1], int)".into()));
 		};
-		let at = r
-			.used
-			.iter()
-			.position(|&u| u == n + r.old_bias)
-			.ok_or_else(|| Error::value(format!("{} is not in list", n + r.old_bias)))?;
-		program[i - 1] = Token::Int(at as i64 - r.new_bias);
+		let old = n + r.old_bias;
+		let at = *r
+			.new_index
+			.get(&old)
+			.ok_or_else(|| Error::ttlib(format!("KeyError: {old}")))?;
+		program[i - 1] = Token::Int(at - r.new_bias);
 	}
 	Ok(())
 }
@@ -1094,10 +1097,17 @@ impl CffFontSet {
 				let used: Vec<i64> = used
 					.map(|u| u.iter().copied().collect())
 					.unwrap_or_default();
+				// Preserve the subroutine order while mapping old indices to new ones.
+				let new_index = used
+					.iter()
+					.enumerate()
+					.map(|(new, &old)| (old, new as i64))
+					.collect();
 				Renumber {
 					old_bias: subr_bias(count),
 					new_bias: subr_bias(used.len()),
 					used,
+					new_index,
 				}
 			};
 			let global = renumber(Some(&global_used), self.global_subrs.len());

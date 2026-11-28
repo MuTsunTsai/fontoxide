@@ -721,11 +721,11 @@ fn glyphs_to_quadratic_impl(
 			);
 		} else if tag == Tag::Curve {
 			let new_segments = segments_to_quadratic(&segments, &max_err, stats, all_quadratic)?;
-			// UPSTREAM-BUG(B61): fontTools tests `all_quadratic or new_segments !=
-			// segments`, comparing a list with a tuple, which always differ:
-			// glyphs with cubic curves are modified even when the curves stay
-			// cubic.
-			glyphs_modified = true;
+			// Points compare by value, so curves kept cubic (all_quadratic=False)
+			// do not count as modified.
+			if all_quadratic || new_segments != segments {
+				glyphs_modified = true;
+			}
 			segments = new_segments;
 		}
 		new_segments_by_location.push(segments);

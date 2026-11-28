@@ -1,0 +1,1086 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ttFont sfntVersion="\x00\x01\x00\x00" ttLibVersion="4.69">
+
+  <GlyphOrder>
+    <!-- The 'id' attribute is only for humans; it is ignored when parsed. -->
+    <GlyphID id="0" name=".notdef"/>
+    <GlyphID id="1" name="uniE000"/>
+    <GlyphID id="2" name="uniE001"/>
+    <GlyphID id="3" name="uniE002"/>
+    <GlyphID id="4" name="uniE003"/>
+    <GlyphID id="5" name="uniE004"/>
+    <GlyphID id="6" name="uniE005"/>
+    <GlyphID id="7" name="uniE006"/>
+    <GlyphID id="8" name="uniE007"/>
+    <GlyphID id="9" name="uniE008"/>
+    <GlyphID id="10" name="uniE009"/>
+    <GlyphID id="11" name="uniE00A"/>
+    <GlyphID id="12" name="uniE00B"/>
+    <GlyphID id="13" name="uniE00C"/>
+    <GlyphID id="14" name="uniE00D"/>
+    <GlyphID id="15" name="uniE00E"/>
+    <GlyphID id="16" name="uniE00F"/>
+    <GlyphID id="17" name="uniE010"/>
+    <GlyphID id="18" name="uniE011"/>
+    <GlyphID id="19" name="uniE012"/>
+    <GlyphID id="20" name="uniE013"/>
+    <GlyphID id="21" name="uniE014"/>
+    <GlyphID id="22" name="uniE015"/>
+    <GlyphID id="23" name="uniE016"/>
+    <GlyphID id="24" name="uniE017"/>
+    <GlyphID id="25" name="uniE018"/>
+    <GlyphID id="26" name="uniE019"/>
+    <GlyphID id="27" name="uniE01A"/>
+    <GlyphID id="28" name="uniE01B"/>
+    <GlyphID id="29" name="uniE01C"/>
+    <GlyphID id="30" name="uniE01D"/>
+    <GlyphID id="31" name="uniE01E"/>
+    <GlyphID id="32" name="layer00"/>
+    <GlyphID id="33" name="layer01"/>
+    <GlyphID id="34" name="layer02"/>
+  </GlyphOrder>
+
+  <head>
+    <!-- Most of this table will be recalculated by the compiler -->
+    <tableVersion value="1.0"/>
+    <fontRevision value="1.0"/>
+    <checkSumAdjustment value="0x65d7bd2d"/>
+    <magicNumber value="0x5f0f3cf5"/>
+    <flags value="00000000 00000011"/>
+    <unitsPerEm value="1024"/>
+    <created value="Thu Jan  1 00:00:00 1970"/>
+    <modified value="Thu Jan  1 00:00:00 1970"/>
+    <xMin value="0"/>
+    <yMin value="0"/>
+    <xMax value="500"/>
+    <yMax value="500"/>
+    <macStyle value="00000000 00000000"/>
+    <lowestRecPPEM value="3"/>
+    <fontDirectionHint value="2"/>
+    <indexToLocFormat value="0"/>
+    <glyphDataFormat value="0"/>
+  </head>
+
+  <hhea>
+    <tableVersion value="0x00010000"/>
+    <ascent value="0"/>
+    <descent value="0"/>
+    <lineGap value="0"/>
+    <advanceWidthMax value="500"/>
+    <minLeftSideBearing value="0"/>
+    <minRightSideBearing value="0"/>
+    <xMaxExtent value="500"/>
+    <caretSlopeRise value="1"/>
+    <caretSlopeRun value="0"/>
+    <caretOffset value="0"/>
+    <reserved0 value="0"/>
+    <reserved1 value="0"/>
+    <reserved2 value="0"/>
+    <reserved3 value="0"/>
+    <metricDataFormat value="0"/>
+    <numberOfHMetrics value="1"/>
+  </hhea>
+
+  <maxp>
+    <!-- Most of this table will be recalculated by the compiler -->
+    <tableVersion value="0x10000"/>
+    <numGlyphs value="35"/>
+    <maxPoints value="3"/>
+    <maxContours value="1"/>
+    <maxCompositePoints value="0"/>
+    <maxCompositeContours value="0"/>
+    <maxZones value="2"/>
+    <maxTwilightPoints value="0"/>
+    <maxStorage value="0"/>
+    <maxFunctionDefs value="0"/>
+    <maxInstructionDefs value="0"/>
+    <maxStackElements value="0"/>
+    <maxSizeOfInstructions value="0"/>
+    <maxComponentElements value="0"/>
+    <maxComponentDepth value="0"/>
+  </maxp>
+
+  <OS_2>
+    <!-- The fields 'usFirstCharIndex' and 'usLastCharIndex'
+         will be recalculated by the compiler -->
+    <version value="3"/>
+    <xAvgCharWidth value="500"/>
+    <usWeightClass value="400"/>
+    <usWidthClass value="5"/>
+    <fsType value="00000000 00000100"/>
+    <ySubscriptXSize value="0"/>
+    <ySubscriptYSize value="0"/>
+    <ySubscriptXOffset value="0"/>
+    <ySubscriptYOffset value="0"/>
+    <ySuperscriptXSize value="0"/>
+    <ySuperscriptYSize value="0"/>
+    <ySuperscriptXOffset value="0"/>
+    <ySuperscriptYOffset value="0"/>
+    <yStrikeoutSize value="0"/>
+    <yStrikeoutPosition value="0"/>
+    <sFamilyClass value="0"/>
+    <panose>
+      <bFamilyType value="0"/>
+      <bSerifStyle value="0"/>
+      <bWeight value="0"/>
+      <bProportion value="0"/>
+      <bContrast value="0"/>
+      <bStrokeVariation value="0"/>
+      <bArmStyle value="0"/>
+      <bLetterForm value="0"/>
+      <bMidline value="0"/>
+      <bXHeight value="0"/>
+    </panose>
+    <ulUnicodeRange1 value="00000000 00000000 00000000 00000000"/>
+    <ulUnicodeRange2 value="00010000 00000000 00000000 00000000"/>
+    <ulUnicodeRange3 value="00000000 00000000 00000000 00000000"/>
+    <ulUnicodeRange4 value="00000000 00000000 00000000 00000000"/>
+    <achVendID value="????"/>
+    <fsSelection value="00000000 00000000"/>
+    <usFirstCharIndex value="57344"/>
+    <usLastCharIndex value="57374"/>
+    <sTypoAscender value="0"/>
+    <sTypoDescender value="0"/>
+    <sTypoLineGap value="0"/>
+    <usWinAscent value="0"/>
+    <usWinDescent value="0"/>
+    <ulCodePageRange1 value="00000000 00000000 00000000 00000000"/>
+    <ulCodePageRange2 value="00000000 00000000 00000000 00000000"/>
+    <sxHeight value="0"/>
+    <sCapHeight value="0"/>
+    <usDefaultChar value="0"/>
+    <usBreakChar value="32"/>
+    <usMaxContext value="0"/>
+  </OS_2>
+
+  <hmtx>
+    <mtx name=".notdef" width="500" lsb="0"/>
+    <mtx name="layer00" width="500" lsb="0"/>
+    <mtx name="layer01" width="500" lsb="0"/>
+    <mtx name="layer02" width="500" lsb="0"/>
+    <mtx name="uniE000" width="500" lsb="0"/>
+    <mtx name="uniE001" width="500" lsb="0"/>
+    <mtx name="uniE002" width="500" lsb="0"/>
+    <mtx name="uniE003" width="500" lsb="0"/>
+    <mtx name="uniE004" width="500" lsb="0"/>
+    <mtx name="uniE005" width="500" lsb="0"/>
+    <mtx name="uniE006" width="500" lsb="0"/>
+    <mtx name="uniE007" width="500" lsb="0"/>
+    <mtx name="uniE008" width="500" lsb="0"/>
+    <mtx name="uniE009" width="500" lsb="0"/>
+    <mtx name="uniE00A" width="500" lsb="0"/>
+    <mtx name="uniE00B" width="500" lsb="0"/>
+    <mtx name="uniE00C" width="500" lsb="0"/>
+    <mtx name="uniE00D" width="500" lsb="0"/>
+    <mtx name="uniE00E" width="500" lsb="0"/>
+    <mtx name="uniE00F" width="500" lsb="0"/>
+    <mtx name="uniE010" width="500" lsb="0"/>
+    <mtx name="uniE011" width="500" lsb="0"/>
+    <mtx name="uniE012" width="500" lsb="0"/>
+    <mtx name="uniE013" width="500" lsb="0"/>
+    <mtx name="uniE014" width="500" lsb="0"/>
+    <mtx name="uniE015" width="500" lsb="0"/>
+    <mtx name="uniE016" width="500" lsb="0"/>
+    <mtx name="uniE017" width="500" lsb="0"/>
+    <mtx name="uniE018" width="500" lsb="0"/>
+    <mtx name="uniE019" width="500" lsb="0"/>
+    <mtx name="uniE01A" width="500" lsb="0"/>
+    <mtx name="uniE01B" width="500" lsb="0"/>
+    <mtx name="uniE01C" width="500" lsb="0"/>
+    <mtx name="uniE01D" width="500" lsb="0"/>
+    <mtx name="uniE01E" width="500" lsb="0"/>
+  </hmtx>
+
+  <cmap>
+    <tableVersion version="0"/>
+    <cmap_format_4 platformID="0" platEncID="3" language="0">
+      <map code="0xe000" name="uniE000"/><!-- ???? -->
+      <map code="0xe001" name="uniE001"/><!-- ???? -->
+      <map code="0xe002" name="uniE002"/><!-- ???? -->
+      <map code="0xe003" name="uniE003"/><!-- ???? -->
+      <map code="0xe004" name="uniE004"/><!-- ???? -->
+      <map code="0xe005" name="uniE005"/><!-- ???? -->
+      <map code="0xe006" name="uniE006"/><!-- ???? -->
+      <map code="0xe007" name="uniE007"/><!-- ???? -->
+      <map code="0xe008" name="uniE008"/><!-- ???? -->
+      <map code="0xe009" name="uniE009"/><!-- ???? -->
+      <map code="0xe00a" name="uniE00A"/><!-- ???? -->
+      <map code="0xe00b" name="uniE00B"/><!-- ???? -->
+      <map code="0xe00c" name="uniE00C"/><!-- ???? -->
+      <map code="0xe00d" name="uniE00D"/><!-- ???? -->
+      <map code="0xe00e" name="uniE00E"/><!-- ???? -->
+      <map code="0xe00f" name="uniE00F"/><!-- ???? -->
+      <map code="0xe010" name="uniE010"/><!-- ???? -->
+      <map code="0xe011" name="uniE011"/><!-- ???? -->
+      <map code="0xe012" name="uniE012"/><!-- ???? -->
+      <map code="0xe013" name="uniE013"/><!-- ???? -->
+      <map code="0xe014" name="uniE014"/><!-- ???? -->
+      <map code="0xe015" name="uniE015"/><!-- ???? -->
+      <map code="0xe016" name="uniE016"/><!-- ???? -->
+      <map code="0xe017" name="uniE017"/><!-- ???? -->
+      <map code="0xe018" name="uniE018"/><!-- ???? -->
+      <map code="0xe019" name="uniE019"/><!-- ???? -->
+      <map code="0xe01a" name="uniE01A"/><!-- ???? -->
+      <map code="0xe01b" name="uniE01B"/><!-- ???? -->
+      <map code="0xe01c" name="uniE01C"/><!-- ???? -->
+      <map code="0xe01d" name="uniE01D"/><!-- ???? -->
+      <map code="0xe01e" name="uniE01E"/><!-- ???? -->
+    </cmap_format_4>
+    <cmap_format_4 platformID="3" platEncID="1" language="0">
+      <map code="0xe000" name="uniE000"/><!-- ???? -->
+      <map code="0xe001" name="uniE001"/><!-- ???? -->
+      <map code="0xe002" name="uniE002"/><!-- ???? -->
+      <map code="0xe003" name="uniE003"/><!-- ???? -->
+      <map code="0xe004" name="uniE004"/><!-- ???? -->
+      <map code="0xe005" name="uniE005"/><!-- ???? -->
+      <map code="0xe006" name="uniE006"/><!-- ???? -->
+      <map code="0xe007" name="uniE007"/><!-- ???? -->
+      <map code="0xe008" name="uniE008"/><!-- ???? -->
+      <map code="0xe009" name="uniE009"/><!-- ???? -->
+      <map code="0xe00a" name="uniE00A"/><!-- ???? -->
+      <map code="0xe00b" name="uniE00B"/><!-- ???? -->
+      <map code="0xe00c" name="uniE00C"/><!-- ???? -->
+      <map code="0xe00d" name="uniE00D"/><!-- ???? -->
+      <map code="0xe00e" name="uniE00E"/><!-- ???? -->
+      <map code="0xe00f" name="uniE00F"/><!-- ???? -->
+      <map code="0xe010" name="uniE010"/><!-- ???? -->
+      <map code="0xe011" name="uniE011"/><!-- ???? -->
+      <map code="0xe012" name="uniE012"/><!-- ???? -->
+      <map code="0xe013" name="uniE013"/><!-- ???? -->
+      <map code="0xe014" name="uniE014"/><!-- ???? -->
+      <map code="0xe015" name="uniE015"/><!-- ???? -->
+      <map code="0xe016" name="uniE016"/><!-- ???? -->
+      <map code="0xe017" name="uniE017"/><!-- ???? -->
+      <map code="0xe018" name="uniE018"/><!-- ???? -->
+      <map code="0xe019" name="uniE019"/><!-- ???? -->
+      <map code="0xe01a" name="uniE01A"/><!-- ???? -->
+      <map code="0xe01b" name="uniE01B"/><!-- ???? -->
+      <map code="0xe01c" name="uniE01C"/><!-- ???? -->
+      <map code="0xe01d" name="uniE01D"/><!-- ???? -->
+      <map code="0xe01e" name="uniE01E"/><!-- ???? -->
+    </cmap_format_4>
+  </cmap>
+
+  <loca>
+    <!-- The 'loca' table will be calculated by the compiler -->
+  </loca>
+
+  <glyf>
+
+    <!-- The xMin, yMin, xMax and yMax values
+         will be recalculated by the compiler. -->
+
+    <TTGlyph name=".notdef" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="layer00" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="layer01" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="layer02" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE000" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE001" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE002" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE003" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE004" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE005" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE006" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE007" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE008" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE009" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE00A" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE00B" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE00C" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE00D" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE00E" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE00F" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE010" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE011" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE012" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE013" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE014" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE015" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE016" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE017" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE018" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE019" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE01A" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE01B" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE01C" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE01D" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+    <TTGlyph name="uniE01E" xMin="0" yMin="0" xMax="500" yMax="500">
+      <contour>
+        <pt x="0" y="0" on="1"/>
+        <pt x="0" y="500" on="1"/>
+        <pt x="500" y="500" on="1"/>
+      </contour>
+      <instructions/>
+    </TTGlyph>
+
+  </glyf>
+
+  <name>
+    <namerecord nameID="1" platformID="1" platEncID="0" langID="0x0" unicode="True">
+      TestCOLRv1
+    </namerecord>
+    <namerecord nameID="2" platformID="1" platEncID="0" langID="0x0" unicode="True">
+      Regular
+    </namerecord>
+    <namerecord nameID="1" platformID="3" platEncID="1" langID="0x409">
+      TestCOLRv1
+    </namerecord>
+    <namerecord nameID="2" platformID="3" platEncID="1" langID="0x409">
+      Regular
+    </namerecord>
+  </name>
+
+  <post>
+    <formatType value="2.0"/>
+    <italicAngle value="0.0"/>
+    <underlinePosition value="0"/>
+    <underlineThickness value="0"/>
+    <isFixedPitch value="0"/>
+    <minMemType42 value="0"/>
+    <maxMemType42 value="0"/>
+    <minMemType1 value="0"/>
+    <maxMemType1 value="0"/>
+    <psNames>
+      <!-- This file uses unique glyph names based on the information
+           found in the 'post' table. Since these names might not be unique,
+           we have to invent artificial names in case of clashes. In order to
+           be able to retain the original information, we need a name to
+           ps name mapping for those cases where they differ. That's what
+           you see below.
+            -->
+    </psNames>
+    <extraNames>
+      <!-- following are the name that are not taken from the standard Mac glyph order -->
+      <psName name="uniE000"/>
+      <psName name="uniE001"/>
+      <psName name="uniE002"/>
+      <psName name="uniE003"/>
+      <psName name="uniE004"/>
+      <psName name="uniE005"/>
+      <psName name="uniE006"/>
+      <psName name="uniE007"/>
+      <psName name="uniE008"/>
+      <psName name="uniE009"/>
+      <psName name="uniE00A"/>
+      <psName name="uniE00B"/>
+      <psName name="uniE00C"/>
+      <psName name="uniE00D"/>
+      <psName name="uniE00E"/>
+      <psName name="uniE00F"/>
+      <psName name="uniE010"/>
+      <psName name="uniE011"/>
+      <psName name="uniE012"/>
+      <psName name="uniE013"/>
+      <psName name="uniE014"/>
+      <psName name="uniE015"/>
+      <psName name="uniE016"/>
+      <psName name="uniE017"/>
+      <psName name="uniE018"/>
+      <psName name="uniE019"/>
+      <psName name="uniE01A"/>
+      <psName name="uniE01B"/>
+      <psName name="uniE01C"/>
+      <psName name="uniE01D"/>
+      <psName name="uniE01E"/>
+      <psName name="layer00"/>
+      <psName name="layer01"/>
+      <psName name="layer02"/>
+    </extraNames>
+  </post>
+
+  <COLR>
+    <Version value="1"/>
+    <!-- BaseGlyphRecordCount=30 -->
+    <BaseGlyphRecordArray>
+      <BaseGlyphRecord index="0">
+        <BaseGlyph value="uniE001"/>
+        <FirstLayerIndex value="0"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="1">
+        <BaseGlyph value="uniE002"/>
+        <FirstLayerIndex value="1"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="2">
+        <BaseGlyph value="uniE003"/>
+        <FirstLayerIndex value="3"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="3">
+        <BaseGlyph value="uniE004"/>
+        <FirstLayerIndex value="6"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="4">
+        <BaseGlyph value="uniE005"/>
+        <FirstLayerIndex value="7"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="5">
+        <BaseGlyph value="uniE006"/>
+        <FirstLayerIndex value="9"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="6">
+        <BaseGlyph value="uniE007"/>
+        <FirstLayerIndex value="12"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="7">
+        <BaseGlyph value="uniE008"/>
+        <FirstLayerIndex value="13"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="8">
+        <BaseGlyph value="uniE009"/>
+        <FirstLayerIndex value="15"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="9">
+        <BaseGlyph value="uniE00A"/>
+        <FirstLayerIndex value="18"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="10">
+        <BaseGlyph value="uniE00B"/>
+        <FirstLayerIndex value="19"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="11">
+        <BaseGlyph value="uniE00C"/>
+        <FirstLayerIndex value="21"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="12">
+        <BaseGlyph value="uniE00D"/>
+        <FirstLayerIndex value="24"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="13">
+        <BaseGlyph value="uniE00E"/>
+        <FirstLayerIndex value="25"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="14">
+        <BaseGlyph value="uniE00F"/>
+        <FirstLayerIndex value="27"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="15">
+        <BaseGlyph value="uniE010"/>
+        <FirstLayerIndex value="30"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="16">
+        <BaseGlyph value="uniE011"/>
+        <FirstLayerIndex value="31"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="17">
+        <BaseGlyph value="uniE012"/>
+        <FirstLayerIndex value="33"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="18">
+        <BaseGlyph value="uniE013"/>
+        <FirstLayerIndex value="36"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="19">
+        <BaseGlyph value="uniE014"/>
+        <FirstLayerIndex value="37"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="20">
+        <BaseGlyph value="uniE015"/>
+        <FirstLayerIndex value="39"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="21">
+        <BaseGlyph value="uniE016"/>
+        <FirstLayerIndex value="42"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="22">
+        <BaseGlyph value="uniE017"/>
+        <FirstLayerIndex value="43"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="23">
+        <BaseGlyph value="uniE018"/>
+        <FirstLayerIndex value="45"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="24">
+        <BaseGlyph value="uniE019"/>
+        <FirstLayerIndex value="48"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="25">
+        <BaseGlyph value="uniE01A"/>
+        <FirstLayerIndex value="49"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="26">
+        <BaseGlyph value="uniE01B"/>
+        <FirstLayerIndex value="51"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="27">
+        <BaseGlyph value="uniE01C"/>
+        <FirstLayerIndex value="54"/>
+        <NumLayers value="1"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="28">
+        <BaseGlyph value="uniE01D"/>
+        <FirstLayerIndex value="55"/>
+        <NumLayers value="2"/>
+      </BaseGlyphRecord>
+      <BaseGlyphRecord index="29">
+        <BaseGlyph value="uniE01E"/>
+        <FirstLayerIndex value="57"/>
+        <NumLayers value="3"/>
+      </BaseGlyphRecord>
+    </BaseGlyphRecordArray>
+    <LayerRecordArray>
+      <LayerRecord index="0">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="1">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="2">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="3">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="4">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="5">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+      <LayerRecord index="6">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="7">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="8">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="9">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="10">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="11">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+      <LayerRecord index="12">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="13">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="14">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="15">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="16">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="17">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+      <LayerRecord index="18">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="19">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="20">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="21">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="22">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="23">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+      <LayerRecord index="24">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="25">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="26">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="27">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="28">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="29">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+      <LayerRecord index="30">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="31">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="32">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="33">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="34">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="35">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+      <LayerRecord index="36">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="37">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="38">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="39">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="40">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="41">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+      <LayerRecord index="42">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="43">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="44">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="45">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="46">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="47">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+      <LayerRecord index="48">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="49">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="50">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="51">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="52">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="53">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+      <LayerRecord index="54">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="55">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="56">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="57">
+        <LayerGlyph value="layer00"/>
+        <PaletteIndex value="0"/>
+      </LayerRecord>
+      <LayerRecord index="58">
+        <LayerGlyph value="layer01"/>
+        <PaletteIndex value="1"/>
+      </LayerRecord>
+      <LayerRecord index="59">
+        <LayerGlyph value="layer02"/>
+        <PaletteIndex value="2"/>
+      </LayerRecord>
+    </LayerRecordArray>
+    <!-- LayerRecordCount=60 -->
+    <BaseGlyphList>
+      <!-- BaseGlyphCount=1 -->
+      <BaseGlyphPaintRecord index="0">
+        <BaseGlyph value="uniE000"/>
+        <Paint Format="10"><!-- PaintGlyph -->
+          <Paint Format="2"><!-- PaintSolid -->
+            <PaletteIndex value="0"/>
+            <Alpha value="1.0"/>
+          </Paint>
+          <Glyph value="layer00"/>
+        </Paint>
+      </BaseGlyphPaintRecord>
+    </BaseGlyphList>
+  </COLR>
+
+  <CPAL>
+    <version value="0"/>
+    <numPaletteEntries value="3"/>
+    <palette index="0">
+      <color index="0" value="#FF0000FF"/>
+      <color index="1" value="#00FF00FF"/>
+      <color index="2" value="#0000FFFF"/>
+    </palette>
+  </CPAL>
+
+</ttFont>

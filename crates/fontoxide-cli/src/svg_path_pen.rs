@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::io::Write;
 
-use fontoxide_pens::svg_path_pen::{SvgPathPen, py_str};
+use fontoxide_pens::svg_path_pen::SvgPathPen;
 use fontoxide_ttlib::tables::cmap::DEFAULT_CMAP_PREFERENCES;
 use fontoxide_ttlib::tables::{Cmap, Hhea};
 use fontoxide_ttlib::{Error, Font, GlyphSet, ReadOptions, Result, Tag};
@@ -14,7 +14,7 @@ use fontoxide_ttlib::{Error, Font, GlyphSet, ReadOptions, Result, Tag};
 const HELP: &str = "\
 usage: fonttools pens.svgPathPen [-h] [-y <number>]
                                  [--glyphs whitespace-separated list of glyph names]
-                                 [--variations AXIS=LOC]
+                                 [--variations AXIS=LOC] [--precision N]
                                  font.ttf [text]
 
 Generate SVG from text
@@ -33,6 +33,8 @@ options:
                         in the name of a variation axis, followed by '=' and a
                         number. E.g.: wght=700 wdth=80. The default is the
                         location of the base master.
+  --precision N         Number of decimal places in path coordinates (default:
+                        2).
 ";
 
 /// An `argparse` error.
@@ -60,6 +62,7 @@ pub fn run(args: &[&str], out: &mut dyn Write) -> Result<i32> {
 	let mut y: Option<&str> = None;
 	let mut glyphs: Option<&str> = None;
 	let mut variations = "";
+	let mut precision: i64 = 2;
 	let mut it = args.iter().copied();
 	let mut only_positional = false;
 	while let Some(arg) = it.next() {
@@ -99,6 +102,20 @@ pub fn run(args: &[&str], out: &mut dyn Write) -> Result<i32> {
 			}
 			"--variations" | "--variation" | "--variatio" | "--variati" | "--variat"
 			| "--varia" | "--vari" | "--var" | "--va" | "--v" => variations = value("--variations")?,
+			"--precision" | "--precisio" | "--precisi" | "--precis" | "--preci" | "--prec"
+			| "--pre" | "--pr" | "--p" => {
+				let v = value("--precision")?;
+				// `type=int`; Python's `round` clamps a huge precision.
+				precision = fontoxide_misc::py::parse_int(v)
+					.ok_or_else(|| {
+						usage(format!(
+							"argument --precision: invalid int value: {}",
+							fontoxide_misc::py::str_repr(v)
+						))
+					})?
+					.clamp(i128::from(i64::MIN), i128::from(i64::MAX))
+					as i64;
+			}
 			_ => return Err(usage(format!("unrecognized arguments: {arg}"))),
 		}
 	}
@@ -189,7 +206,8 @@ pub fn run(args: &[&str], out: &mut dyn Write) -> Result<i32> {
 		if !glyph_set.contains(g) {
 			return Err(Error::GlyphNotFound(g.clone()));
 		}
-		let mut pen = SvgPathPen::new_svg_path(Some(&glyph_set), py_str);
+		let mut pen =
+			SvgPathPen::new_svg_path_with_precision(Some(&glyph_set), None, Some(precision));
 		glyph_set.draw(g, &mut pen)?;
 		let commands = pen.get_commands();
 		// "%d" of a number truncates it.

@@ -947,6 +947,100 @@ fn test_normalize_rule_conditions() -> Result<()> {
 	Ok(())
 }
 
+/// `_multiple_rules_document`: a document with a `<rules>` element per
+/// processing value, each with a rule substituting `a` by `b`, then `b` by `c`.
+fn multiple_rules_document(processing_values: &[Option<&str>]) -> String {
+	let mut xml = String::from(
+		"<designspace format=\"5.0\"><axes><axis name=\"Weight\" tag=\"wght\" minimum=\"0\" \
+		 default=\"0\" maximum=\"100\" /></axes>",
+	);
+	for (index, (processing, (name, with))) in processing_values
+		.iter()
+		.zip([("a", "b"), ("b", "c")])
+		.enumerate()
+	{
+		match processing {
+			Some(p) => xml.push_str(&format!("<rules processing=\"{p}\">")),
+			None => xml.push_str("<rules>"),
+		}
+		xml.push_str(&format!(
+			"<rule name=\"rule_{index}\"><conditionset><condition name=\"Weight\" \
+			 minimum=\"0\" maximum=\"100\" /></conditionset><sub name=\"{name}\" \
+			 with=\"{with}\" /></rule></rules>"
+		));
+	}
+	xml.push_str("</designspace>");
+	xml
+}
+
+#[test]
+fn test_multiple_rules_roundtrip() -> Result<()> {
+	let cases: [[Option<&str>; 2]; 5] = [
+		[None, None],
+		[None, Some("first")],
+		[Some("first"), None],
+		[Some("first"), Some("first")],
+		[Some("last"), Some("last")],
+	];
+	let check = |doc: &DesignSpaceDocument| -> Result<()> {
+		let names: Vec<Option<&str>> = doc.rules.iter().map(|r| r.name.as_deref()).collect();
+		assert_eq!(names, [Some("rule_0"), Some("rule_1")]);
+		assert_eq!(
+			process_rules(
+				&doc.rules,
+				&simple_location([("Weight", 50)]),
+				&["a".to_owned()]
+			)?,
+			["c".to_owned()]
+		);
+		Ok(())
+	};
+	for processing_values in cases {
+		let mut doc =
+			DesignSpaceDocument::from_string(&multiple_rules_document(&processing_values))?;
+		check(&doc)?;
+		assert_eq!(
+			doc.rules_processing_last,
+			processing_values[0] == Some("last")
+		);
+
+		let xml = doc.tostring()?;
+		assert_eq!(xml.matches("<rules").count(), 1, "{xml}");
+		let restored = DesignSpaceDocument::from_string(&xml)?;
+		assert_eq!(restored.rules_processing_last, doc.rules_processing_last);
+		check(&restored)?;
+	}
+	Ok(())
+}
+
+#[test]
+fn test_multiple_rules_conflicting_processing() {
+	for processing_values in [
+		[Some("first"), Some("last")],
+		[Some("last"), Some("first")],
+		[None, Some("last")],
+		[Some("last"), None],
+	] {
+		assert_err_contains(
+			DesignSpaceDocument::from_string(&multiple_rules_document(&processing_values)),
+			"<rules> processing attributes must agree across all <rules> elements",
+		);
+	}
+}
+
+#[test]
+fn test_multiple_rules_invalid_processing() {
+	for invalid_processing in ["", "middle"] {
+		assert_err_contains(
+			DesignSpaceDocument::from_string(&multiple_rules_document(&[
+				Some("first"),
+				Some(invalid_processing),
+			])),
+			"processing attribute value is not valid",
+		);
+	}
+}
+
 /// `_addUnwrappedCondition`: only for testing, so we can make an invalid
 /// designspace file. Older designspace files may have conditions that are
 /// not wrapped in a conditionset; these can be read into a new conditionset.

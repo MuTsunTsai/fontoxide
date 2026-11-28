@@ -1,22 +1,10 @@
 === 
-Glyph a was not compatible:
-  Masters: SparseMasters-Medium:
-    Glyph was missing in master SparseMasters-Medium
-Glyph dotabovecomb was not compatible:
-  Masters: SparseMasters-Medium:
-    Glyph was missing in master SparseMasters-Medium
-Glyph edotabove was not compatible:
-  Masters: SparseMasters-Medium:
-    Glyph was missing in master SparseMasters-Medium
-Glyph s was not compatible:
-  Masters: SparseMasters-Medium:
-    Glyph was missing in master SparseMasters-Medium
 --- return
-{"a": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}], "dotabovecomb": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}], "edotabove": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}], "s": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}]}
+None
 === --json
-{"a": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}], "dotabovecomb": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}], "edotabove": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}], "s": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}]}
+{}
 --- return
-{"a": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}], "dotabovecomb": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}], "edotabove": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}], "s": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}]}
+None
 === --show-all
 Glyph .notdef was not compatible:
   Masters: SparseMasters-Regular, SparseMasters-Medium:
@@ -24,13 +12,9 @@ Glyph .notdef was not compatible:
   Masters: SparseMasters-Medium, SparseMasters-Bold:
     Showing SparseMasters-Medium and SparseMasters-Bold
 Glyph a was not compatible:
-  Masters: SparseMasters-Medium:
-    Glyph was missing in master SparseMasters-Medium
   Masters: SparseMasters-Regular, SparseMasters-Bold:
     Showing SparseMasters-Regular and SparseMasters-Bold
 Glyph dotabovecomb was not compatible:
-  Masters: SparseMasters-Medium:
-    Glyph was missing in master SparseMasters-Medium
   Masters: SparseMasters-Regular, SparseMasters-Bold:
     Showing SparseMasters-Regular and SparseMasters-Bold
 Glyph e was not compatible:
@@ -39,21 +23,30 @@ Glyph e was not compatible:
   Masters: SparseMasters-Medium, SparseMasters-Bold:
     Showing SparseMasters-Medium and SparseMasters-Bold
 Glyph edotabove was not compatible:
-  Masters: SparseMasters-Medium:
-    Glyph was missing in master SparseMasters-Medium
   Masters: SparseMasters-Regular, SparseMasters-Bold:
     Showing SparseMasters-Regular and SparseMasters-Bold
 Glyph s was not compatible:
-  Masters: SparseMasters-Medium:
-    Glyph was missing in master SparseMasters-Medium
   Masters: SparseMasters-Regular, SparseMasters-Bold:
     Showing SparseMasters-Regular and SparseMasters-Bold
 --- return
-{"a": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "dotabovecomb": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "edotabove": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "s": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], ".notdef": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "e": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}]}
+{".notdef": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "a": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "dotabovecomb": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "e": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "edotabove": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "s": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}]}
 === --show-all	--json
-{".notdef": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "a": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "dotabovecomb": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "e": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "edotabove": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "s": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}]}
+{".notdef": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "a": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "dotabovecomb": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "e": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "edotabove": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "s": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}]}
 --- return
-{"a": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "dotabovecomb": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "edotabove": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "s": [{"type": "missing", "master": "SparseMasters-Medium", "master_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], ".notdef": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "e": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}]}
+{".notdef": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "a": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "dotabovecomb": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "e": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "edotabove": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "s": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}]}
 === --ignore-missing
+--- return
+None
+=== --show-graph
+[0] SparseMasters-Regular (normalized: default)
+└── [1] SparseMasters-Medium (normalized: Weight=0.36363636363636365)
+    └── [2] SparseMasters-Bold (normalized: Weight=1.0)
+--- return
+None
+=== --jobs	3	--show-all	--json
+{".notdef": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "a": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "dotabovecomb": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "e": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "edotabove": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "s": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}]}
+--- return
+{".notdef": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "a": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "dotabovecomb": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "e": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Medium", "master_1_idx": 0, "master_2_idx": 1}, {"type": "nothing", "master_1": "SparseMasters-Medium", "master_2": "SparseMasters-Bold", "master_1_idx": 1, "master_2_idx": 2}], "edotabove": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}], "s": [{"type": "nothing", "master_1": "SparseMasters-Regular", "master_2": "SparseMasters-Bold", "master_1_idx": 0, "master_2_idx": 2}]}
+=== -j	2
 --- return
 None

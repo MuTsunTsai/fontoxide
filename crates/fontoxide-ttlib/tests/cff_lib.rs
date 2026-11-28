@@ -1,10 +1,12 @@
-//! `Tests/cffLib/cffLib_test.py`: the tests of `CffLibTest`. `CFFToCFF2Test`
-//! and `CFF2ToCFFTest` are in `cff_to_cff2.rs` and `cff2_to_cff.rs`.
+//! `Tests/cffLib/cffLib_test.py`: the tests of `CffLibTest`, and the
+//! module-level tests. `CFFToCFF2Test` and `CFF2ToCFFTest` are in
+//! `cff2_to_cff.rs`.
 
 mod common;
 
 use common::{TestResult, upstream};
 use fontoxide_pens::bounds_pen::BoundsPen;
+use fontoxide_pens::recording_pen::{PenOp, RecordingPen};
 use fontoxide_ttlib::cff::charstring::T2CharString;
 use fontoxide_ttlib::cff::compile::pack_fd_select_ranges;
 use fontoxide_ttlib::cff::dict::Value;
@@ -363,5 +365,105 @@ fn test_non_ascii_font_name_round_trip() -> TestResult {
 	font.require::<Cff>()?.cff.font_names = vec!["Caf\u{e9}Sans".into()];
 	let mut font2 = save_and_load(&mut font, ReadOptions::default())?;
 	assert_eq!(font2.require::<Cff>()?.cff.font_names, ["Caf\u{e9}Sans"]);
+	Ok(())
+}
+
+/// Draws every glyph with a `RecordingPen`.
+fn draw_all(font: &mut Font) -> fontoxide_ttlib::Result<Vec<Vec<PenOp>>> {
+	let names = font.glyph_order()?.names().to_vec();
+	let glyph_set = GlyphSet::new(font)?;
+	let mut result = Vec::new();
+	for name in &names {
+		let mut pen = RecordingPen::new();
+		glyph_set.draw(name, &mut pen)?;
+		result.push(pen.value);
+	}
+	Ok(result)
+}
+
+/// `test_remove_unused_subroutines_sparse_indices`. `_makeCFF2Font` is the
+/// fixture of `cff2_to_cff.rs`, which has two glyphs more than `.notdef`.
+#[test]
+fn test_remove_unused_subroutines_sparse_indices() -> TestResult {
+	use fontoxide_ttlib::cff::charstring::Token::{self, Int, Op};
+	let fixture = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+		.join("tests/data/cff2_single_fontdict.ttx");
+	for local in [false, true] {
+		let mut font = import(&fixture)?;
+		let operator = if local { "callsubr" } else { "callgsubr" };
+		{
+			let cff = &mut font.require::<Cff2>()?.cff;
+			let subrs: Vec<T2CharString> = (0..9)
+				.map(|i| T2CharString {
+					program: vec![Int(i + 1), Int(0), Op("rlineto")],
+					..Default::default()
+				})
+				.collect();
+			let top = &mut cff.top_dicts[0];
+			if local {
+				let fds = top.fd_array.as_mut().ok_or("no FDArray")?;
+				let private = fds[0].private.as_mut().ok_or("no Private")?;
+				private.subrs = Some(subrs);
+			} else {
+				cff.global_subrs = subrs;
+			}
+			let top = &mut cff.top_dicts[0];
+			let cs = top.char_strings.as_mut().ok_or("no CharStrings")?;
+			// Visit old indices 8 then 1; retain them in their original order, 1
+			// then 8.
+			cs.items[0] = T2CharString {
+				program: vec![
+					Int(0),
+					Int(0),
+					Op("rmoveto"),
+					Int(-99),
+					Op(operator),
+					Int(-106),
+					Op(operator),
+				],
+				..Default::default()
+			};
+		}
+		let expected = draw_all(&mut font)?;
+
+		let cff = &mut font.require::<Cff2>()?.cff;
+		cff.remove_unused_subroutines()?;
+
+		let top = &cff.top_dicts[0];
+		let subrs: Vec<Vec<Token>> = if local {
+			let fds = top.fd_array.as_ref().ok_or("no FDArray")?;
+			let private = fds[0].private.as_ref().ok_or("no Private")?;
+			private
+				.subrs
+				.as_ref()
+				.ok_or("no Subrs")?
+				.iter()
+				.map(|s| s.program.clone())
+				.collect()
+		} else {
+			cff.global_subrs.iter().map(|s| s.program.clone()).collect()
+		};
+		assert_eq!(
+			subrs,
+			[
+				vec![Int(2), Int(0), Op("rlineto")],
+				vec![Int(9), Int(0), Op("rlineto")],
+			]
+		);
+		let cs = top.char_strings.as_ref().ok_or("no CharStrings")?;
+		assert_eq!(
+			cs.items[0].program,
+			[
+				Int(0),
+				Int(0),
+				Op("rmoveto"),
+				Int(-106),
+				Op(operator),
+				Int(-107),
+				Op(operator),
+			]
+		);
+		assert_eq!(draw_all(&mut font)?, expected);
+	}
 	Ok(())
 }

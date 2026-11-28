@@ -1008,7 +1008,8 @@ impl<'a> Builder<'a> {
 		Ok(())
 	}
 
-	/// Registers a `languagesystem` statement (`add_language_system`).
+	/// Registers a `languagesystem` statement (`add_language_system`). Like
+	/// makeotf, a repeated one is logged as a warning and ignored.
 	pub fn add_language_system(
 		&mut self,
 		location: &Location,
@@ -1034,14 +1035,17 @@ impl<'a> Builder<'a> {
 		}
 		let key = (script.to_owned(), language.to_owned());
 		if self.default_language_systems_.contains(&key) {
-			return Err(Error::feature_lib(
+			// like makeotf, warn and ignore the repeat: it adds nothing
+			let message = Error::feature_lib(
 				format!(
 					"\"languagesystem {} {}\" has already been specified",
 					fontoxide_misc::py::strip(script),
 					fontoxide_misc::py::strip(language)
 				),
 				location.clone(),
-			));
+			);
+			log::warn!("{message}");
+			return Ok(());
 		}
 		self.default_language_systems_.insert(key);
 		Ok(())

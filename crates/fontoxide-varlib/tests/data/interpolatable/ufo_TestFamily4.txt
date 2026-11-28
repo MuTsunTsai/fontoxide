@@ -36,3 +36,8 @@ Glyph odieresis was not compatible:
 === --ignore-missing
 --- return
 None
+=== --show-graph
+[0] TestFamily4-Italic15
+└── [1] TestFamily4-Regular
+--- return
+None

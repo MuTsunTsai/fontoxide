@@ -3,7 +3,9 @@
 
 use std::collections::BTreeMap;
 
-use fontoxide_cu2qu::{Error, curve_to_quadratic, curves_to_quadratic};
+use fontoxide_cu2qu::{
+	Error, MAX_N, QUADRATIC_MAX_D3, curve_to_quadratic, curves_to_quadratic, spline_error_factor,
+};
 use fontoxide_misc::py::float_repr;
 
 type Point = (f64, f64);
@@ -271,6 +273,228 @@ fn test_curves_to_quadratic_rejects_mismatched_max_errors() {
 #[test]
 fn test_curves_to_quadratic_empty_input() -> Result<(), Error> {
 	assert!(curves_to_quadratic(&[], &[], true)?.is_empty());
+	Ok(())
+}
+
+/// `spline_distance`: the largest distance between a cubic and its spline at
+/// equal parameters.
+fn spline_distance(cubic: &[Point; 4], spline: &[Point]) -> f64 {
+	const STEPS: usize = 512;
+	let mix = |a: Point, b: Point| ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0);
+	let n = spline.len() - 2;
+	let mut distance: f64 = 0.0;
+	for k in 0..n {
+		let q0 = if k == 0 {
+			spline[0]
+		} else {
+			mix(spline[k], spline[k + 1])
+		};
+		let q1 = spline[k + 1];
+		let q2 = if k == n - 1 {
+			spline[n + 1]
+		} else {
+			mix(spline[k + 1], spline[k + 2])
+		};
+		for j in 0..=STEPS {
+			let u = j as f64 / STEPS as f64;
+			let t = (k as f64 + u) / n as f64;
+			let (a, b, c) = ((1.0 - u) * (1.0 - u), 2.0 * u * (1.0 - u), u * u);
+			let q = (
+				a * q0.0 + b * q1.0 + c * q2.0,
+				a * q0.1 + b * q1.1 + c * q2.1,
+			);
+			let s = 1.0 - t;
+			let w = [s * s * s, 3.0 * t * s * s, 3.0 * t * t * s, t * t * t];
+			let p = (
+				(0..4).map(|i| w[i] * cubic[i].0).sum::<f64>(),
+				(0..4).map(|i| w[i] * cubic[i].1).sum::<f64>(),
+			);
+			distance = distance.max(dist(q, p));
+		}
+	}
+	distance
+}
+
+/// `pytest.approx(expected, rel=1e-4)`.
+fn approx_rel(actual: f64, expected: f64) -> bool {
+	(actual - expected).abs() <= (1e-4 * expected.abs()).max(1e-12)
+}
+
+const TEST_CUBIC: [Point; 4] = [(0.0, 0.0), (30.0, 100.0), (-20.0, 180.0), (120.0, 250.0)];
+
+#[test]
+fn test_cu2qu_number_of_quadratics_is_computed() -> Result<(), Error> {
+	// How far the spline of n quadratics gets from a cubic is known from n and
+	// the cubic's third difference, so the number of quadratics is computed and
+	// the spline is not tested. Check that the distance is the one expected,
+	// and that n is the least that fits.
+	let cubic = TEST_CUBIC;
+	let d3 = (120.0f64 + 3.0 * 20.0 + 3.0 * 30.0).hypot(250.0 - 3.0 * 180.0 + 3.0 * 100.0);
+	for n in [2, 3, 4, 5, 6, 7, 12, 25, 60, MAX_N] {
+		let error = spline_error_factor(n) * d3 / (n * n * n) as f64;
+
+		let spline = curve_to_quadratic(&cubic, error * (1.0 + 1e-9), true)?;
+		assert_eq!(spline.len(), n + 2);
+		assert!(approx_rel(spline_distance(&cubic, &spline), error), "{n}");
+
+		let result = curve_to_quadratic(&cubic, error * (1.0 - 1e-9), true);
+		if n < MAX_N {
+			assert_eq!(result?.len(), n + 3);
+		} else {
+			assert!(matches!(result, Err(Error::ApproxNotFound(_))));
+		}
+	}
+	Ok(())
+}
+
+#[test]
+fn test_cu2qu_third_difference_at_the_limit() -> Result<(), Error> {
+	// Two quadratics take a third difference of up to 54 times the tolerance,
+	// three of up to 128 times: exactly that much still fits.
+	for (x, n) in [(354.0, 2), (355.0, 3), (428.0, 3), (429.0, 4)] {
+		let cubic = [(0.0, 0.0), (0.0, 100.0), (100.0, 200.0), (x, 300.0)];
+		assert_eq!(curve_to_quadratic(&cubic, 1.0, true)?.len(), n + 2, "{x}");
+	}
+	Ok(())
+}
+
+#[test]
+fn test_cu2qu_single_quadratic_limit() -> Result<(), Error> {
+	// A single quadratic is not tried for a third difference of more than
+	// QUADRATIC_MAX_D3 times the tolerance, because a quadratic with the end
+	// points of a cubic gets at least sqrt(3)/36 of the cubic's third
+	// difference away from it, wherever its off-curve point is.
+	assert!(QUADRATIC_MAX_D3 > 36.0 / 3.0f64.sqrt());
+	let cubic = TEST_CUBIC;
+	let [c0, c1, c2, c3] = cubic;
+	let least = 3.0f64.sqrt() / 36.0
+		* (c3.0 - 3.0 * c2.0 + 3.0 * c1.0 - c0.0).hypot(c3.1 - 3.0 * c2.1 + 3.0 * c1.1 - c0.1);
+	let closest = (
+		(3.0 * (c1.0 + c2.0) - c0.0 - c3.0) / 4.0,
+		(3.0 * (c1.1 + c2.1) - c0.1 - c3.1) / 4.0,
+	);
+	// fontTools offsets the off-curve point with `random.Random(1).uniform(-20,
+	// 20)`; any offsets do.
+	let mut state: u64 = 1;
+	let mut uniform = || {
+		state = state
+			.wrapping_mul(6364136223846793005)
+			.wrapping_add(1442695040888963407);
+		-20.0 + 40.0 * ((state >> 11) as f64 / (1u64 << 53) as f64)
+	};
+	for i in 0..100 {
+		let mut q = closest;
+		if i > 0 {
+			q = (q.0 + uniform(), q.1 + uniform());
+		}
+		let distance = spline_distance(&cubic, &[cubic[0], q, cubic[3]]);
+		if i > 0 {
+			assert!(distance > least * (1.0 - 1e-4));
+		} else {
+			assert!(approx_rel(distance, least));
+		}
+	}
+
+	// Below the limit a single quadratic is tried, and comes back if it fits.
+	let small = [(0.0, 0.0), (20.0, 20.0), (40.0, 20.0), (63.0, 0.0)]; // third difference (3, 0)
+	for spline in [
+		curve_to_quadratic(&small, 1.0, true)?,
+		curves_to_quadratic(&[small, small], &[1.0, 1.0], true)?.remove(1),
+	] {
+		assert_eq!(spline.len(), 3);
+		assert!(spline_distance(&small, &spline) <= 1.0);
+	}
+	// Above it, two; and for all the curves converted together.
+	let large = [(0.0, 0.0), (20.0, 20.0), (40.0, 20.0), (85.0, 0.0)]; // third difference (25, 0)
+	assert_eq!(curve_to_quadratic(&large, 1.0, true)?.len(), 4);
+	let splines = curves_to_quadratic(&[small, large], &[1.0, 1.0], true)?;
+	assert_eq!(splines.iter().map(Vec::len).collect::<Vec<_>>(), [4, 4]);
+	Ok(())
+}
+
+#[test]
+fn test_cu2qu_more_quadratics_fit_too() {
+	// curves_to_quadratic gives all its curves the number of quadratics of the
+	// one that takes most: a spline of more quadratics must not be farther.
+	let limits: Vec<f64> = (2..=MAX_N)
+		.map(|n| (n * n * n) as f64 / spline_error_factor(n))
+		.collect();
+	assert_eq!(limits[..2], [54.0, 128.0]);
+	assert!(limits.is_sorted());
+}
+
+#[test]
+fn test_curves_to_quadratic_same_number_of_quadratics() -> Result<(), Error> {
+	let curves = [
+		[(0.0, 0.0), (2.0, 2.0), (4.0, 2.0), (6.0, 0.0)], // takes one quadratic,
+		[(0.0, 0.0), (0.0, 100.0), (100.0, 200.0), (354.0, 300.0)], // two,
+		[(0.0, 0.0), (0.0, 100.0), (100.0, 200.0), (428.0, 300.0)], // three
+	];
+	let lens = |curves: &[[Point; 4]], tols: &[f64]| -> Result<Vec<usize>, Error> {
+		Ok(curves_to_quadratic(curves, tols, true)?
+			.iter()
+			.map(Vec::len)
+			.collect())
+	};
+	assert_eq!(lens(&curves[..1], &[1.0])?, [3]);
+	assert_eq!(lens(&curves[..2], &[1.0; 2])?, [4, 4]);
+	assert_eq!(lens(&curves, &[1.0; 3])?, [5, 5, 5]);
+	// Each curve has its own tolerance.
+	assert_eq!(lens(&curves, &[1.0, 1.0, 3.0])?, [4, 4, 4]);
+	Ok(())
+}
+
+#[test]
+fn test_cu2qu_nan_coordinate() {
+	// Used to recurse without end.
+	let cubic = [(0.0, 0.0), (f64::NAN, 0.0), (1.0, 1.0), (2.0, 2.0)];
+	assert!(matches!(
+		curve_to_quadratic(&cubic, 1.0, true),
+		Err(Error::ApproxNotFound(_))
+	));
+	assert!(matches!(
+		curves_to_quadratic(&[cubic], &[1.0], true),
+		Err(Error::ApproxNotFound(_))
+	));
+}
+
+#[test]
+fn test_cu2qu_fit_test_ends() -> Result<(), Error> {
+	// The single quadratic for these is exactly as far from its cubic as the
+	// tolerance. The fit test used to split its error curve without end.
+	for (cubic, tolerance) in [
+		(
+			[(0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (25.0, 0.0)],
+			100.0 / 27.0,
+		),
+		(
+			[(-45.0, -3.0), (-30.0, -2.0), (0.0, 5.0), (0.0, 9.0)],
+			20.0 / 3.0,
+		),
+	] {
+		assert_eq!(curve_to_quadratic(&cubic, tolerance, true)?.len(), 3);
+	}
+	Ok(())
+}
+
+#[test]
+fn test_cu2qu_nan_tolerance() -> Result<(), Error> {
+	// Used to recurse without end.
+	let nan = f64::NAN;
+	for cubic in [
+		[(0.0, 0.0), (0.0, 100.0), (100.0, 200.0), (354.0, 300.0)],
+		[(5.0, 5.0); 4],
+	] {
+		assert!(matches!(
+			curve_to_quadratic(&cubic, nan, true),
+			Err(Error::ApproxNotFound(_))
+		));
+		assert!(matches!(
+			curves_to_quadratic(&[cubic], &[nan], true),
+			Err(Error::ApproxNotFound(_))
+		));
+		assert_eq!(curve_to_quadratic(&cubic, nan, false)?, cubic);
+	}
 	Ok(())
 }
 

@@ -683,10 +683,15 @@ fn instantiate_avar_v2(
 /// `_isTupleVariationDead`: whether a variation is entirely outside the reachable ranges.
 pub fn is_dead(var: &TupleVariation, ranges: &ReachableRanges) -> bool {
 	ranges.iter().any(|(tag, &(lo, hi))| {
-		// Strict comparisons: a tent whose peak sits exactly on the boundary is still live.
-		var.axes
-			.get(tag)
-			.is_some_and(|&(start, _, end)| hi < start || lo > end)
+		var.axes.get(tag).is_some_and(|&(start, peak, end)| {
+			// Invalid/zero-peak tents have constant support under OpenType.
+			if peak == 0.0 || start > peak || peak > end || (start < 0.0 && 0.0 < end) {
+				return false;
+			}
+			// Endpoints have zero support unless they are also the peak. Preserve
+			// one-sided peaks exactly on a reachable boundary.
+			(hi <= start && hi < peak) || (lo >= end && lo > peak)
+		})
 	})
 }
 

@@ -106,17 +106,6 @@ pub fn test_starting_point(
 		.ok_or_else(index_error)?
 		.as_deref()
 		.ok_or_else(not_subscriptable)?;
-	let m0_vector = glyph0
-		.green_vectors
-		.get(ix)
-		.ok_or_else(index_error)?
-		.ok_or_else(not_subscriptable)?;
-	let m1_vector = glyph1
-		.green_vectors
-		.get(m1ix)
-		.ok_or_else(index_error)?
-		.ok_or_else(not_subscriptable)?;
-
 	let c0 = contour0.first().ok_or_else(index_error)?;
 	// Next few lines duplicated below.
 	let costs: Vec<f64> = contour1
@@ -162,6 +151,20 @@ pub fn test_starting_point(
 		let proposed = proposed_point as i64;
 		if !reverse && (proposed <= leeway || proposed >= num_points - leeway) {
 			// Try harder
+			let m0_vector = glyph0
+				.green_vectors
+				.get(ix)
+				.ok_or_else(index_error)?
+				.ok_or_else(not_subscriptable)?;
+			// `m1Vectors = [glyph1.greenVectors[i] for i in matching]`
+			for &i in matching {
+				glyph1.green_vectors.get(i).ok_or_else(index_error)?;
+			}
+			let m1_vector = glyph1
+				.green_vectors
+				.get(m1ix)
+				.ok_or_else(index_error)?
+				.ok_or_else(not_subscriptable)?;
 
 			// Recover the covariance matrix from the GreenVectors. This is a
 			// 2x2 matrix.

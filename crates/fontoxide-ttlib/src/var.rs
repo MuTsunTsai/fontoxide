@@ -78,15 +78,18 @@ pub fn iup_segment(coords: &[Point], rc1: Point, rd1: Point, rc2: Point, rd2: Po
 }
 
 /// `iup_contour`: fills in the missing deltas of a contour.
-fn iup_contour(deltas: &[Option<Point>], coords: &[Point]) -> Vec<Point> {
+pub fn iup_contour(deltas: &[Option<Point>], coords: &[Point]) -> Result<Vec<Point>> {
+	if deltas.len() != coords.len() {
+		return Err(Error::Assertion("len(deltas) == len(coords)".into()));
+	}
 	let indices: Vec<usize> = (0..deltas.len()).filter(|&i| deltas[i].is_some()).collect();
 	let d = |i: usize| deltas[i].unwrap_or((0.0, 0.0));
 	if indices.len() == deltas.len() {
-		return deltas.iter().map(|d| d.unwrap_or((0.0, 0.0))).collect();
+		return Ok(deltas.iter().map(|d| d.unwrap_or((0.0, 0.0))).collect());
 	}
 	let n = deltas.len();
 	let (Some(&first), Some(&last)) = (indices.first(), indices.last()) else {
-		return vec![(0.0, 0.0); n];
+		return Ok(vec![(0.0, 0.0); n]);
 	};
 	let mut out = Vec::with_capacity(n);
 	let mut start = first;
@@ -122,7 +125,7 @@ fn iup_contour(deltas: &[Option<Point>], coords: &[Point]) -> Vec<Point> {
 			d(first),
 		));
 	}
-	out
+	Ok(out)
 }
 
 /// `iup_delta`: fills in the missing deltas of an outline, whose contours end at
@@ -139,7 +142,7 @@ pub fn iup_delta(deltas: &[Option<Point>], coords: &[Point], ends: &[usize]) -> 
 	let mut start = 0;
 	for end in ends.iter().copied().chain([n - 4, n - 3, n - 2, n - 1]) {
 		let end = (end + 1).clamp(start, n);
-		out.extend(iup_contour(&deltas[start..end], &coords[start..end]));
+		out.extend(iup_contour(&deltas[start..end], &coords[start..end])?);
 		start = end;
 	}
 	Ok(out)

@@ -7,8 +7,8 @@ use fontoxide_designspacelib::DesignSpaceDocument;
 use fontoxide_ttlib::tables::fvar::Axis;
 use fontoxide_ttlib::tables::{Fvar, Name};
 use fontoxide_ttlib::{Font, ReadOptions};
-use fontoxide_varlib::avar::{build, map, map_main, mappings_from_avar, prune_locations, unbuild};
-use fontoxide_varlib::errors::VarLibError;
+use fontoxide_varlib::avar::cli::map_run;
+use fontoxide_varlib::avar::{build, map, mappings_from_avar, prune_locations, unbuild};
 use fontoxide_varlib::models::{DictLocation, VariationModel};
 
 type Case = (Vec<DictLocation>, Vec<DictLocation>, Vec<DictLocation>);
@@ -179,9 +179,12 @@ fn temp_designspace(name: &str) -> TestResult<std::path::PathBuf> {
 #[test]
 fn test_map_main_rejects_malformed_coordinate() -> TestResult {
 	let path = temp_designspace("malformed")?;
-	let err = map_main(&[&path.to_string_lossy(), "wght"]).expect_err("an error");
+	let (mut out, mut err) = (Vec::new(), Vec::new());
+	let code = map_run(&[&path.to_string_lossy(), "wght"], &mut out, &mut err)?;
 	let _ = std::fs::remove_dir_all(path.parent().expect("dir"));
-	assert!(matches!(err, VarLibError::Usage(_)), "{err:?}");
+	assert_eq!(code, 2);
+	let err = String::from_utf8(err)?;
+	assert!(err.contains("Invalid coordinate 'wght'"), "{err}");
 	Ok(())
 }
 
@@ -231,5 +234,27 @@ fn test_unbuild_escapes_axis_name_in_designspace() -> TestResult {
 	find(&root, &mut axes);
 	assert_eq!(axes.len(), 1);
 	assert_eq!(axes[0].attr("name"), Some(hostile));
+	Ok(())
+}
+
+#[test]
+fn test_avar_planner_main_returns_plan_exit_code() -> TestResult {
+	let dir = std::env::temp_dir().join(format!("fontoxide-avar-{}-planner", std::process::id()));
+	std::fs::create_dir_all(&dir)?;
+	// A font without `fvar`.
+	let mut font = Font::new();
+	font.insert(Box::new(Name::default()));
+	let path = dir.join("Static.ttf");
+	std::fs::write(
+		&path,
+		font.write(&fontoxide_ttlib::WriteOptions::default())?,
+	)?;
+	let path = path.to_string_lossy().into_owned();
+	// "Not a variable font."
+	assert_eq!(
+		fontoxide_varlib::avar::plan::avar_planner_main(&[&path])?,
+		1
+	);
+	std::fs::remove_dir_all(&dir)?;
 	Ok(())
 }

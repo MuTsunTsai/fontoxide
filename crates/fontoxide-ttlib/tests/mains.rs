@@ -117,21 +117,19 @@ fn cff2_to_cff_run() -> TestResult {
 	Ok(())
 }
 
-/// UPSTREAM-BUG(B26): a CFF2 font with an FDSelect fails, as in fontTools 4.68.0.
+/// A CFF2 font with an FDSelect converts (fontTools 4.69.0, fonttools#4401), with
+/// the same output as fontTools.
 #[test]
 fn cff2_to_cff_fd_select() -> TestResult {
 	let output = tmp_dir("cff2-to-cff-fdselect").join("out.otf");
 	let input = upstream("cffLib/data/varc-short-cff2.otf");
-	let result = cff2_to_cff::run(
+	let code = cff2_to_cff::run(
 		&[s(&input), "-o", s(&output)],
 		&mut Vec::new(),
 		&mut Vec::new(),
-	);
-	let message = result.err().map(|e| e.to_string()).unwrap_or_default();
-	assert!(
-		message.contains("TypeError: 'NoneType' object is not callable"),
-		"{message}"
-	);
+	)?;
+	assert_eq!(code, 0);
+	assert!(std::fs::read(&output)? == std::fs::read(fixture("varc-short-cff2.CFF.otf"))?);
 	Ok(())
 }
 

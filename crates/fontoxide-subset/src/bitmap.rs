@@ -3,7 +3,7 @@
 use fontoxide_ttlib::Font;
 use fontoxide_ttlib::tables::{BitmapData, BitmapLocator, Sbix};
 
-use crate::{Result, Subsetter};
+use crate::{GlyphSet, Result, Subsetter};
 
 /// `EBLC.subset_glyphs`, which `CBLC` inherits.
 ///
@@ -25,6 +25,46 @@ pub(crate) fn locator_subset_glyphs<const COLOR: bool>(
 			.is_none_or(|s| !s.index_sub_tables.is_empty())
 	});
 	Ok(true)
+}
+
+/// `EBDT.closure_glyphs`, which `CBDT` inherits: adds the components of the
+/// composite glyphs (formats 8 and 9).
+///
+/// The composites are parsed now, while the glyph IDs are those of the original
+/// font, so that remapping the font to the new glyph order remaps them too.
+pub(crate) fn data_closure_glyphs<const COLOR: bool>(
+	s: &mut Subsetter,
+	font: &mut Font,
+) -> Result<()> {
+	let table = font.require::<BitmapData<COLOR>>()?;
+	let mut decompose = s.glyphs.clone();
+	while !decompose.is_empty() {
+		let mut components = GlyphSet::new();
+		for &g in &decompose {
+			for strike in &table.strike_data {
+				// `g not in strike` of a strike missing from a TTX document.
+				let strike = strike.as_ref().ok_or_else(|| {
+					fontoxide_ttlib::Error::ttlib(
+						"TypeError: argument of type 'NoneType' is not iterable",
+					)
+				})?;
+				let Some(index) = strike.get(g) else {
+					continue;
+				};
+				let glyph = &mut table.glyphs[index];
+				if !glyph.is_composite() {
+					continue;
+				}
+				glyph.ensure_decompiled()?;
+				let parsed = glyph.parsed()?;
+				components.extend(parsed.components.iter().flatten().map(|c| c.glyph));
+			}
+		}
+		components.retain(|g| !s.glyphs.contains(g));
+		s.glyphs.extend(components.iter().copied());
+		decompose = components;
+	}
+	Ok(())
 }
 
 /// `EBDT.subset_glyphs`, which `CBDT` inherits.

@@ -15,7 +15,7 @@ use fontoxide::otllib::builder::{
 	MathTableArgs, RuleLookup, build_format1_subtable, build_format2_subtable,
 	build_format3_subtable, build_lookup, build_mark_glyph_sets_def, build_math_table,
 };
-use fontoxide_merge::{Error, Item, Merger, Options, main as merge_main};
+use fontoxide_merge::{Error, HELP, Input, Item, Merger, Options, main as merge_main, main_with};
 use fontoxide_ttlib::beyond64k::{ConvertOptions, convert_layout_formats, upper_tables};
 use fontoxide_ttlib::ot::types as ot;
 use fontoxide_ttlib::tables::cmap::{CharMap, DEFAULT_CMAP_PREFERENCES, UvsDict};
@@ -139,6 +139,43 @@ fn test_merge_cff() -> TestResult {
 	assert_eq!(merge_main(&[&fontpath1, &fontpath2, &output])?, 0);
 	let mut mergedfont = Font::read(std::fs::read(&mergedpath)?, ReadOptions::default())?;
 	expect_ttx(&mut mergedfont, &getpath("CFFFont_expected.ttx"))
+}
+
+#[test]
+fn test_merge_cff_objects() -> TestResult {
+	let mut fonts = Vec::new();
+	for name in ["CFFFont1.ttx", "CFFFont2.ttx"] {
+		let mut font = Font::new();
+		font.recalc_bboxes = false;
+		font.recalc_timestamp = false;
+		font.import_ttx(&std::fs::read_to_string(getpath(name))?)?;
+		fonts.push(font);
+	}
+	let mut inputs: Vec<Input<'_>> = fonts.iter_mut().map(Input::Font).collect();
+	let mut merged = merge_inputs_and_recompile(&mut inputs)?;
+	expect_ttx(&mut merged, &getpath("CFFFont_expected.ttx"))
+}
+
+/// `-h` and `--help` print the help to standard output, wherever they are.
+#[test]
+fn test_merge_help() -> TestResult {
+	for args in [
+		&["-h"][..],
+		&["--help"],
+		&["--drop-tables=a", "--help", "x.ttf"],
+	] {
+		let (mut out, mut err) = (Vec::new(), Vec::new());
+		assert_eq!(main_with(args, &mut out, &mut err)?, 0);
+		assert_eq!(String::from_utf8(out)?, format!("{HELP}\n"));
+		assert!(err.is_empty());
+	}
+	// Without files, to standard error.
+	let (mut out, mut err) = (Vec::new(), Vec::new());
+	assert_eq!(main_with(&[], &mut out, &mut err)?, 1);
+	assert!(out.is_empty());
+	assert_eq!(String::from_utf8(err)?, format!("{HELP}\n"));
+	assert!(HELP.ends_with(" -h, --help                   Show this help message and exit.\n"));
+	Ok(())
 }
 
 // gaspMergeUnitTest
@@ -482,6 +519,60 @@ fn merge_and_recompile(fontfiles: &[Vec<u8>], options: Option<Options>) -> TestR
 	read(compile(&mut merged)?)
 }
 
+/// `_merge_and_recompile` with file names or font objects.
+fn merge_inputs_and_recompile(inputs: &mut [Input<'_>]) -> TestResult<Font> {
+	let mut merger = Merger::default();
+	let mut merged = merger.merge_inputs(inputs)?;
+	read(compile(&mut merged)?)
+}
+
+#[test]
+fn test_merge_ttfont_inputs() -> TestResult {
+	for first_in_memory in [false, true] {
+		let mut tmp = TempDir::new()?;
+		let mut first = read(make_fontfile_with_glyphs(0xE000, 2, false)?)?;
+		let mut second = read(make_fontfile_with_glyphs(0xE000, 2, false)?)?;
+		first.ensure_decompiled()?;
+		second.ensure_decompiled()?;
+		let mut fb = FontBuilder::from_font(first, false);
+		fb.setup_post(true, &[])?;
+		let mut first = fb.font;
+		let mut fb = FontBuilder::from_font(second, false);
+		fb.setup_post(true, &[])?;
+		let mut second = fb.font;
+		// The glyph IDs are those of the glyph names.
+		let glyph = best_cmap(&mut second)?[&0xE000];
+		for subtable in &mut second.require::<Cmap>()?.tables {
+			if subtable.is_unicode() {
+				subtable.cmap = std::sync::Arc::new([(0xE001, glyph)].into_iter().collect());
+			}
+		}
+		second
+			.require::<fontoxide_ttlib::tables::Hmtx>()?
+			.metrics
+			.insert(glyph, (777, 11));
+
+		let first_path = tmp.path(".ttf");
+		let mut inputs = if first_in_memory {
+			vec![Input::Font(&mut first), Input::Font(&mut second)]
+		} else {
+			std::fs::write(&first_path, compile(&mut first)?)?;
+			vec![
+				Input::Path(std::path::Path::new(&first_path)),
+				Input::Font(&mut second),
+			]
+		};
+		let mut merged = merge_inputs_and_recompile(&mut inputs)?;
+		let cmap = best_cmap(&mut merged)?;
+		assert_eq!(cmap.keys().copied().collect::<Vec<_>>(), [0xE000, 0xE001]);
+		assert_ne!(cmap[&0xE000], cmap[&0xE001]);
+		let hmtx = merged.require::<fontoxide_ttlib::tables::Hmtx>()?;
+		assert_eq!(hmtx.metrics[&cmap[&0xE000]], (500, 0));
+		assert_eq!(hmtx.metrics[&cmap[&0xE001]], (777, 11));
+	}
+	Ok(())
+}
+
 fn new_uvs_subtable(format: u16, uvs_dict: UvsDict) -> CmapSubtable {
 	let mut uvs = CmapSubtable::new(format);
 	uvs.platform_id = 0;
@@ -554,6 +645,68 @@ fn test_merge_extended_uvs() -> TestResult {
 				}
 			}
 		}
+	}
+	Ok(())
+}
+
+#[test]
+fn test_merge_cmap_exceeding_format4_capacity() -> TestResult {
+	for (non_bmp, extra_range) in [(false, false), (true, false), (false, true)] {
+		let mut fontfiles = Vec::new();
+		let mut expected_cmap = CharMap::new();
+		let mut expected_uvs = BTreeMap::new();
+		// The glyphs of the second font follow the three of the first one.
+		for (first_gid, start, offset) in [(0x20, 0x800, 0), (0x40, 0x800 + 20000, 3)] {
+			let mut font = read(make_fontfile_with_glyphs(first_gid, 3, false)?)?;
+			font.ensure_decompiled()?;
+			let order = font.glyph_order()?.names().to_vec();
+			let glyphs = &order[1..];
+			let mut cmap: BTreeMap<u32, String> = (0..20000)
+				.map(|i| (start + i, glyphs[i as usize % 2].clone()))
+				.collect();
+			if first_gid == 0x40 {
+				if non_bmp {
+					cmap.insert(0x10000, glyphs[0].clone());
+				}
+				if extra_range {
+					cmap.extend(
+						(0..1000)
+							.map(|i| (0x800 + 40000 + 100 + i, glyphs[i as usize % 2].clone())),
+					);
+				}
+			}
+			let mut fb = FontBuilder::from_font(font, false);
+			fb.setup_character_map(
+				&cmap,
+				Some(&[
+					(start, 0xFE0F, None),
+					(start + 1, 0xFE0F, Some(glyphs[0].clone())),
+				]),
+				false,
+			)?;
+			fb.setup_os2(&[])?;
+			fb.setup_post(true, &[])?;
+			fontfiles.push(compile(&mut fb.font)?);
+			let gid = |name: &String| -> u32 {
+				offset + 1 + glyphs.iter().position(|g| g == name).unwrap_or_default() as u32
+			};
+			expected_cmap.extend(cmap.iter().map(|(&u, g)| (u, gid(g))));
+			expected_uvs.insert(start, None);
+			expected_uvs.insert(start + 1, Some(gid(&glyphs[0])));
+		}
+
+		let mut merged = merge_and_recompile(&fontfiles, None)?;
+		assert_eq!(best_cmap(&mut merged)?, expected_cmap);
+		let cmap = merged.require::<Cmap>()?;
+		let actual_uvs = cmap
+			.getcmap(0, 5)
+			.and_then(|t| t.uvs_dict.clone())
+			.ok_or("no UVS")?;
+		let actual: BTreeMap<u32, BTreeMap<u32, Option<u32>>> = actual_uvs
+			.into_iter()
+			.map(|(selector, mappings)| (selector, mappings.into_iter().collect()))
+			.collect();
+		assert_eq!(actual, [(0xFE0F, expected_uvs)].into_iter().collect());
 	}
 	Ok(())
 }

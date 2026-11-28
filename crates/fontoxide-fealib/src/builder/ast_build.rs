@@ -1,7 +1,7 @@
 //! Walking the syntax tree: the `build()` methods of the `ast` classes, which
 //! call the builder's callbacks.
 
-use indexmap::IndexMap;
+use indexmap::{IndexMap, IndexSet};
 
 use super::{Builder, NameEntry, NameKey};
 use crate::ast::{
@@ -199,8 +199,15 @@ impl Builder<'_> {
 				Ok(())
 			}
 			Statement::LigatureCaretByIndexStatement(s) => {
-				// `set(self.carets)`
-				let carets = py_int_set_order(s.carets.iter().copied());
+				// `list(dict.fromkeys(self.carets))`: repeated points are
+				// dropped, the rest keep their order.
+				let carets: Vec<i64> = s
+					.carets
+					.iter()
+					.copied()
+					.collect::<IndexSet<i64>>()
+					.into_iter()
+					.collect();
 				self.add_ligature_caret_by_index_(&s.location, &gs(&s.glyphs), &carets);
 				Ok(())
 			}

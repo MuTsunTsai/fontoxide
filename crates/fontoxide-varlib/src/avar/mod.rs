@@ -1,25 +1,38 @@
 //! Port of the `fontTools.varLib.avar` package: building `avar` from a
-//! designspace (`build`), mapping coordinates through it (`map`), and writing it
-//! back as a designspace snippet (`unbuild`); and planning the standard axis
-//! mappings of a variable font ([`plan`]).
+//! designspace (`build`), mapping coordinates through it (`map`,
+//! [`forward`]), and writing it back as a designspace snippet (`unbuild`);
+//! inverting the mapping ([`reverse`], [`roundtrip`]); inspecting its structure
+//! ([`analyze`], [`reachability`]); and planning the standard axis mappings of
+//! a variable font ([`plan`]).
+//!
+//! `varLib.avar.plot` draws with matplotlib and is not ported; [`analyze`]
+//! provides its data.
 
+pub mod analyze;
 pub mod cli;
+pub mod contour;
+pub mod forward;
+pub mod least_squares;
+pub mod mapping;
 pub mod plan;
+pub mod random;
+pub mod reachability;
+pub mod reverse;
+pub mod roundtrip;
 
 use std::fmt::Write as _;
 
 use fontoxide_designspacelib::DesignSpaceDocument;
-use fontoxide_misc::fixed_tools::{fixed_to_float, float_to_fixed};
 use fontoxide_misc::py::float_repr;
-use fontoxide_misc::round_tools::ot_round;
 use fontoxide_misc::xml_writer::escape_attr;
 use fontoxide_ttlib::tables::{Avar, Fvar, Name};
 use fontoxide_ttlib::var::{Location, VarStoreInstancer};
 use fontoxide_ttlib::{Font, Tag};
 
+pub use self::forward::{ForwardMapper, denormalize};
 use crate::build::{add_avar, add_fvar, load_designspace};
-use crate::errors::{Result, VarLibError};
-use crate::models::{DictLocation, VariationModel, normalize_value, piecewise_linear_map};
+use crate::errors::Result;
+use crate::models::{DictLocation, VariationModel};
 
 /// `fontTools.varLib.avar.build.build`: adds an `avar` table to a font from the
 /// axes and mappings of a designspace, and an `fvar` table if it has none.
@@ -65,73 +78,82 @@ fn fvar_triples(font: &mut Font) -> Result<Vec<(String, (f64, f64, f64))>> {
 		.collect())
 }
 
-/// `_denormalize`.
-fn denormalize(v: f64, triple: (f64, f64, f64)) -> f64 {
-	if v >= 0.0 {
-		triple.1 + v * (triple.2 - triple.1)
-	} else {
-		triple.1 + v * (triple.1 - triple.0)
-	}
+/// The options of [`map_with`]: `fontTools.varLib.avar.map.map`'s keyword
+/// arguments.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct MapOptions<'a> {
+	/// `inputNormalized`.
+	pub input_normalized: bool,
+	/// `outputNormalized`.
+	pub output_normalized: bool,
+	/// `dropZeroes`: omit the normalized-zero output axes.
+	pub drop_zeroes: bool,
+	/// `reverse`: approximately invert the mapping ([`reverse::reverse`]).
+	pub reverse: bool,
+	/// `pinned`, for reverse mapping only.
+	pub pinned: Option<&'a [(String, Option<f64>)]>,
+	/// `vary`, for reverse mapping only.
+	pub vary: Option<&'a [String]>,
 }
 
-/// `avar.renormalizeLocation(location, font, dropZeroes)`.
-fn renormalize_location(
+/// The result of [`map_with`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum Mapped {
+	/// The mapped location.
+	Forward(DictLocation),
+	/// The `(location, error)` of a reverse mapping.
+	Reverse(DictLocation, f64),
+}
+
+/// `fontTools.varLib.avar.map.map` with all its options: maps coordinates
+/// through `avar`, or approximately inverts it. `None` if the font has no
+/// `fvar`.
+pub fn map_with(
 	font: &mut Font,
-	location: &DictLocation,
-	drop_zeroes: bool,
-) -> Result<DictLocation> {
-	let triples = fvar_triples(font)?;
-	let axes: Vec<String> = triples.iter().map(|t| t.0.clone()).collect();
-	let avar = font.require::<Avar>()?;
-	if !matches!(avar.major_version, 1 | 2) {
-		return Err(fontoxide_ttlib::Error::ttlib(
-			"NotImplementedError: Unknown avar table version",
-		)
-		.into());
-	}
-	let mut mapped = DictLocation::new();
-	for (tag, value) in location {
-		let value = match Tag::from_str_padded(tag).and_then(|t| avar.segments.get(&t)) {
-			Some(mapping) => piecewise_linear_map(*value, mapping),
-			None => *value,
+	location: &[(String, f64)],
+	options: &MapOptions<'_>,
+) -> Result<Option<Mapped>> {
+	if options.reverse {
+		let reverse_options = reverse::ReverseOptions {
+			input_normalized: options.input_normalized,
+			output_normalized: options.output_normalized,
+			drop_zeroes: options.drop_zeroes,
+			..Default::default()
 		};
-		mapped.push((tag.clone(), value));
+		return Ok(reverse::reverse(
+			font,
+			location,
+			options.pinned.unwrap_or_default(),
+			options.vary,
+			&reverse_options,
+		)?
+		.map(|(l, e)| Mapped::Reverse(l, e)));
 	}
-	if avar.major_version < 2 {
-		return Ok(mapped);
+	if options.pinned.is_some() {
+		return Err(fontoxide_ttlib::Error::value("Axis pins require reverse mapping").into());
 	}
-	let store = avar.table.var_store.as_deref();
-	let map = avar.table.var_idx_map.as_deref();
-	let instancer =
-		VarStoreInstancer::new(store, &axes, mapped.iter().cloned().collect::<Location>());
-	let mut out = DictLocation::new();
-	for (index, axis) in axes.iter().enumerate() {
-		let mut v = float_to_fixed(
-			mapped.iter().find(|(k, _)| k == axis).map_or(0.0, |e| e.1),
-			14,
+	if options.vary.is_some() {
+		return Err(
+			fontoxide_ttlib::Error::value("Axis vary lists require reverse mapping").into(),
 		);
-		let var_idx = match map {
-			Some(map) => map
-				.mapping
-				.get(index)
-				.or(map.mapping.last())
-				.copied()
-				.unwrap_or(0xFFFF_FFFF),
-			None => index as u64,
-		};
-		if store.is_some() {
-			v += ot_round(instancer.get(var_idx)?);
-			v = v.clamp(-(1 << 14), 1 << 14);
-		}
-		if v != 0 || !drop_zeroes {
-			out.push((axis.clone(), fixed_to_float(v, 14)));
-		}
 	}
-	Ok(out)
+	Ok(map(
+		font,
+		location,
+		options.input_normalized,
+		options.output_normalized,
+		options.drop_zeroes,
+	)?
+	.map(Mapped::Forward))
 }
 
 /// `fontTools.varLib.avar.map.map`: maps a location (user coordinates unless
-/// `input_normalized`) through `avar`. `None` if the font has no `fvar`.
+/// `input_normalized`) through `avar`. Omitted axes use their `fvar` defaults
+/// in user coordinates, or zero when `input_normalized`; `drop_zeroes` omits
+/// the normalized-zero output axes, independently of the units and the `avar`
+/// version. `None` if the font has no `fvar`.
+///
+/// For repeated evaluations, use [`ForwardMapper`] to reuse prepared state.
 pub fn map(
 	font: &mut Font,
 	location: &[(String, f64)],
@@ -142,127 +164,9 @@ pub fn map(
 	if !font.contains(Tag::new(b"fvar")) {
 		return Ok(None);
 	}
-	let axes = fvar_triples(font)?;
-	let triple = |tag: &str| axes.iter().find(|(t, _)| t == tag).map(|e| e.1);
-	let mut unknown: Vec<&str> = location
-		.iter()
-		.filter(|(t, _)| triple(t).is_none())
-		.map(|(t, _)| t.as_str())
-		.collect();
-	unknown.sort_unstable();
-	if !unknown.is_empty() {
-		return Err(fontoxide_ttlib::Error::value(format!(
-			"Unknown axis tag(s): {}",
-			unknown.join(", ")
-		))
-		.into());
-	}
-	let mut location: DictLocation = location.to_vec();
-	if !input_normalized {
-		location = location
-			.into_iter()
-			.map(|(t, v)| {
-				let tr = triple(&t).unwrap_or_default();
-				Ok((t, normalize_value(v, tr, false)?))
-			})
-			.collect::<Result<_>>()?;
-	}
-	if font.contains(Tag::new(b"avar")) {
-		location = renormalize_location(font, &location, drop_zeroes)?;
-	}
-	if !output_normalized {
-		location = location
-			.into_iter()
-			.map(|(t, v)| {
-				let tr = triple(&t).unwrap_or_default();
-				(t, denormalize(v, tr))
-			})
-			.collect();
-	}
-	Ok(Some(location))
-}
-
-/// `%g` of a mapped value.
-fn format_g(v: f64) -> String {
-	fontoxide_misc::py::format_g(v, 6)
-}
-
-/// `fontTools.varLib.avar.map.main`.
-pub fn map_main(args: &[&str]) -> Result<Vec<String>> {
-	let usage = |m: String| {
-		VarLibError::Usage(
-			fontoxide_misc::cli_tools::program_text(
-				&format!("fonttools varLib.avar.map: error: {m}"),
-				"fonttools varLib.avar.map",
-				"varLib.avar.map",
-			)
-			.into_owned(),
-		)
-	};
-	let (mut f, mut i, mut o) = (false, false, false);
-	let mut positional = Vec::new();
-	for &a in args {
-		match a {
-			"-f" => f = true,
-			"-i" => i = true,
-			"-o" => o = true,
-			a => positional.push(a),
-		}
-	}
-	let Some((font_path, coords)) = positional.split_first() else {
-		return Err(usage(
-			"the following arguments are required: varfont.ttf".into(),
-		));
-	};
-	if coords.is_empty() {
-		return Err(usage(
-			"No coordinates provided. Please specify at least one axis coordinate (e.g., wght=500)"
-				.into(),
-		));
-	}
-	let mut font = if font_path.ends_with(".designspace") {
-		let mut font = Font::new();
-		let mut ds = DesignSpaceDocument::from_file(font_path)?;
-		build(&mut font, &mut ds)?;
-		font
-	} else {
-		let mut font = Font::read(std::fs::read(font_path)?, Default::default())?;
-		if !font.contains(Tag::new(b"fvar")) {
-			return Err(usage(format!(
-				"Font '{font_path}' does not contain an 'fvar' table."
-			)));
-		}
-		let _ = &mut font;
-		font
-	};
-	let mut location = Vec::new();
-	for item in coords {
-		let (tag, value) = item.split_once('=').unwrap_or((item, ""));
-		if tag.is_empty() || value.is_empty() {
-			return Err(usage(format!(
-				"Invalid coordinate {}. Expected AXIS=value, e.g. wght=500",
-				fontoxide_misc::py::str_repr(item)
-			)));
-		}
-		let v = fontoxide_misc::py::parse_float(value).ok_or_else(|| {
-			usage(format!(
-				"Invalid coordinate value in {}. Expected a number after '='",
-				fontoxide_misc::py::str_repr(item)
-			))
-		})?;
-		location.push((tag.to_owned(), v));
-	}
-	let mapped = match map(&mut font, &location, i, o, !f) {
-		Ok(m) => m,
-		Err(VarLibError::Ttlib(e)) => return Err(usage(e.to_string())),
-		Err(e) => return Err(e),
-	};
-	let mapped =
-		mapped.ok_or_else(|| fontoxide_ttlib::Error::Assertion("mapped is not None".into()))?;
-	Ok(mapped
-		.iter()
-		.map(|(t, v)| format!("{t}={}", format_g(*v)))
-		.collect())
+	ForwardMapper::new(font)?
+		.map(location, input_normalized, output_normalized, drop_zeroes)
+		.map(Some)
 }
 
 /// `_pruneLocations`: the input locations that the poles need.

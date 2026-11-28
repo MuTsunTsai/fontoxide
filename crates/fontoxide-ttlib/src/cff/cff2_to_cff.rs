@@ -499,19 +499,6 @@ pub fn run(args: &[&str], out: &mut dyn Write, err: &mut dyn Write) -> Result<i3
 		},
 	)?;
 
-	// UPSTREAM-BUG(B26): the conversion clears `cff2GetGlyphOrder` before the
-	// charstrings of the freshly read font are loaded, which read the FDSelect with
-	// it; the check of a variable font comes first.
-	if font.contains(Tag::new(b"CFF2"))
-		&& font
-			.require::<Cff2>()?
-			.cff
-			.top_dicts
-			.first()
-			.is_some_and(|t| t.var_store.is_none() && t.raw.iter().any(|(k, _)| *k == "FDSelect"))
-	{
-		return Err(Error::ttlib("TypeError: 'NoneType' object is not callable"));
-	}
 	convert_cff2_to_cff(&mut font, true)?;
 
 	if options.flag("--remove-overlaps") {

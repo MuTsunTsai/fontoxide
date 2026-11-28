@@ -1,5 +1,5 @@
 {
-	"fonttools_version": "4.68.0",
+	"fonttools_version": "4.69.1",
 	"classes": [
 		{
 			"name": "LookupOrder",
@@ -10120,7 +10120,7 @@
 			"formats": {
 				"1": [
 					{
-						"converter": "UShort",
+						"converter": "STATAxisIndex",
 						"name": "AxisIndex",
 						"repeat": null,
 						"aux": null,
@@ -10174,7 +10174,7 @@
 				],
 				"2": [
 					{
-						"converter": "UShort",
+						"converter": "STATAxisIndex",
 						"name": "AxisIndex",
 						"repeat": null,
 						"aux": null,
@@ -10254,7 +10254,7 @@
 				],
 				"3": [
 					{
-						"converter": "UShort",
+						"converter": "STATAxisIndex",
 						"name": "AxisIndex",
 						"repeat": null,
 						"aux": null,
@@ -10386,7 +10386,7 @@
 			"attrs": {},
 			"converters": [
 				{
-					"converter": "UShort",
+					"converter": "STATAxisIndex",
 					"name": "AxisIndex",
 					"repeat": null,
 					"aux": null,

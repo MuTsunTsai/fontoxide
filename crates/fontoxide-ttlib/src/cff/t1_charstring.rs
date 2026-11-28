@@ -4,7 +4,7 @@
 use fontoxide_misc::transform::Transform;
 use fontoxide_pens::Pen;
 
-use super::charstring::{Token, index_error};
+use super::charstring::{Token, index_error, unknown_operator_name, unknown_operator_opcode};
 use crate::{Error, Result};
 
 /// The Type 1 operators: opcode (12 x for two-byte ones) and name (`t1Operators`).
@@ -51,8 +51,9 @@ fn operator_code(name: &str) -> Option<u16> {
 }
 
 /// Reads one token of Type 1 bytecode at `index` (`getToken` with
-/// `t1OperandEncoding`); `None` at the end, or at an unknown operator, which
-/// fontTools also treats as the end.
+/// `t1OperandEncoding`); `None` at the end. As in Type 2 charstrings, an
+/// operator that is not defined becomes an `unknown_<b0>` or `unknown_12_<b1>`
+/// token.
 pub fn read_token_t1(data: &[u8], index: usize) -> Result<Option<(Token, usize)>> {
 	let Some(&b0) = data.get(index) else {
 		return Ok(None);
@@ -68,12 +69,7 @@ pub fn read_token_t1(data: &[u8], index: usize) -> Result<Option<(Token, usize)>
 			} else {
 				b0 as u16
 			};
-			// UPSTREAM-BUG(B15): as in Type 2 charstrings, an unknown operator
-			// ends the charstring.
-			match operator_name(code) {
-				Some(name) => Token::Op(name),
-				None => return Ok(None),
-			}
+			Token::Op(operator_name(code).unwrap_or_else(|| unknown_operator_name(code)))
 		}
 		32..=246 => Token::Int(b0 as i64 - 139),
 		247..=250 => {
@@ -199,6 +195,14 @@ impl T1CharString {
 			match token {
 				Token::Op(name) => {
 					let code = operator_code(name)
+						.or_else(|| {
+							// `t1OperandEncoding` reads all of 0-31 as operators.
+							unknown_operator_opcode(
+								name,
+								|b0| b0 < 32,
+								|code| operator_name(code).is_some(),
+							)
+						})
 						.ok_or_else(|| Error::ttlib(format!("illegal operator: {name}")))?;
 					if code >> 8 == 12 {
 						out.push(12);

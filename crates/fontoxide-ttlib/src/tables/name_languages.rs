@@ -1,7 +1,7 @@
 //! The language codes of the name table (`_WINDOWS_LANGUAGE_CODES`,
 //! `_MAC_LANGUAGE_CODES` and `_MAC_LANGUAGE_TO_SCRIPT` of
 //! `fontTools.ttLib.tables._n_a_m_e`), exported from fontTools
-//! 4.68.0 by `tools/reference/reference.py export-data`.
+//! 4.69.1 by `tools/reference/reference.py export-data`.
 //! Sorted by key.
 
 /// Lowercase BCP 47 language tag to Windows language ID.

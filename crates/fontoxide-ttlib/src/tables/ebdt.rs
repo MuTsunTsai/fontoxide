@@ -82,10 +82,10 @@ pub enum BitmapGlyph {
 	///
 	/// As in fontTools, malformed data only fails if the glyph is used.
 	///
-	/// UPSTREAM-BUG(B22): the components of formats 8 and 9 are only resolved then
-	/// too, with the current glyph order, so that after subsetting the glyph IDs
-	/// stay as they are, whichever glyphs they now refer to. Here they are numbers,
-	/// and [`Table::remap_glyphs`] leaves this data alone.
+	/// The components of formats 8 and 9 are only resolved then too, with the
+	/// glyph order of that time: [`Table::remap_glyphs`] leaves this data alone,
+	/// so that the glyph IDs stay as they are. To remap them, parse the glyph
+	/// first ([`BitmapGlyph::ensure_decompiled`]), as the subsetter does.
 	Raw {
 		/// The image format.
 		format: u16,
@@ -541,6 +541,11 @@ impl StrikeData {
 		&self.order
 	}
 
+	/// The index in [`BitmapData::glyphs`] of a glyph of the strike.
+	pub fn get(&self, gid: u32) -> Option<usize> {
+		self.glyphs.get(&gid).copied()
+	}
+
 	/// Whether the strike has no glyphs.
 	pub fn is_empty(&self) -> bool {
 		self.order.is_empty()
@@ -595,6 +600,28 @@ impl BitmapGlyph {
 			}
 			BitmapGlyph::Parsed(p) => Ok(Cow::Borrowed(p)),
 		}
+	}
+
+	/// The image format.
+	pub fn format(&self) -> u16 {
+		match self {
+			BitmapGlyph::Raw { format, .. } => *format,
+			BitmapGlyph::Parsed(p) => p.format,
+		}
+	}
+
+	/// Whether the glyph is a composite (`ComponentBitmapGlyph`: formats 8 and 9).
+	pub fn is_composite(&self) -> bool {
+		matches!(self.format(), 8 | 9)
+	}
+
+	/// `ensureDecompiled`: parses the data in place, which fails on malformed
+	/// data.
+	pub fn ensure_decompiled(&mut self) -> Result<()> {
+		if let BitmapGlyph::Raw { format, data } = self {
+			*self = BitmapGlyph::Parsed(ParsedBitmapGlyph::parse(*format, data)?);
+		}
+		Ok(())
 	}
 }
 
@@ -977,7 +1004,7 @@ mod tests {
 		Ok(())
 	}
 
-	/// UPSTREAM-BUG(B22): glyphs left as read keep their component IDs.
+	/// Glyphs left as read keep their component IDs; parsed glyphs are remapped.
 	#[test]
 	fn remap_leaves_raw_components() -> Result<()> {
 		let data = [&[1, 8, 0xFF, 1, 9, 0, 0, 1, 0, 5, 1, 2][..]].concat();
@@ -999,6 +1026,18 @@ mod tests {
 			.map(|c| c.glyph)
 			.collect();
 		assert_eq!(glyphs, [5]);
+
+		assert!(table.glyphs[0].is_composite());
+		table.glyphs[0].ensure_decompiled()?;
+		table.remap_glyphs(&mut |g| Ok(g / 2))?;
+		let parsed = table.glyphs[0].parsed()?;
+		let glyphs: Vec<u32> = parsed
+			.components
+			.iter()
+			.flatten()
+			.map(|c| c.glyph)
+			.collect();
+		assert_eq!(glyphs, [2]);
 		Ok(())
 	}
 

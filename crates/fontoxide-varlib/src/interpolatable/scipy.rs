@@ -1,9 +1,7 @@
-//! The two SciPy routines that `fontTools.varLib.interpolatable` uses when
-//! SciPy is installed, ported so that their results, ties included, are the
-//! same: `scipy.optimize.linear_sum_assignment` (`rectangular_lsap.cpp`, the
-//! shortest augmenting path algorithm of Crouse) and
-//! `scipy.sparse.csgraph.minimum_spanning_tree` (Kruskal's algorithm over a
-//! stable sort of the edges).
+//! The SciPy routine that `fontTools.varLib.interpolatable` uses when SciPy
+//! is installed, ported so that its results, ties included, are the same:
+//! `scipy.optimize.linear_sum_assignment` (`rectangular_lsap.cpp`, the
+//! shortest augmenting path algorithm of Crouse).
 
 use super::{InterpolatableError, Result};
 
@@ -127,67 +125,4 @@ pub fn linear_sum_assignment(cost: &[Vec<f64>]) -> Result<Vec<usize>> {
 		}
 	}
 	Ok(col4row)
-}
-
-/// The edges of `scipy.sparse.csgraph.minimum_spanning_tree(graph)` for a
-/// dense graph given as its upper triangle: `graph[i][j]` for `i < j`, where
-/// zeros, NaNs and infinities are not edges. Returns the `(row, column)` pairs
-/// of the tree in row-major order (`tree.nonzero()`).
-pub fn minimum_spanning_tree(graph: &[Vec<f64>]) -> Vec<(usize, usize)> {
-	let n = graph.len();
-	// The CSR entries, row by row.
-	let mut edges: Vec<(usize, usize, f64)> = Vec::new();
-	for (i, row) in graph.iter().enumerate() {
-		for (j, &w) in row.iter().enumerate() {
-			if w != 0.0 && w.is_finite() {
-				edges.push((i, j, w));
-			}
-		}
-	}
-	// `np.argsort(data, kind="stable")`.
-	let mut order: Vec<usize> = (0..edges.len()).collect();
-	order.sort_by(|&a, &b| edges[a].2.total_cmp(&edges[b].2));
-
-	let mut predecessors: Vec<usize> = (0..n).collect();
-	let mut rank = vec![0usize; n];
-	let mut kept = vec![false; edges.len()];
-	let mut n_edges_in_mst = 0;
-	let root = |predecessors: &[usize], mut v: usize| {
-		while predecessors[v] != v {
-			v = predecessors[v];
-		}
-		v
-	};
-	for &e in &order {
-		if n == 0 || n_edges_in_mst >= n - 1 {
-			break;
-		}
-		let (v1, v2, _) = edges[e];
-		if v1 >= n || v2 >= n {
-			continue;
-		}
-		let r1 = root(&predecessors, v1);
-		let r2 = root(&predecessors, v2);
-		// Path compression (of the first step only, as SciPy does).
-		predecessors[v1] = r1;
-		predecessors[v2] = r2;
-		if r1 != r2 {
-			n_edges_in_mst += 1;
-			kept[e] = true;
-			match rank[r1].cmp(&rank[r2]) {
-				std::cmp::Ordering::Greater => predecessors[r2] = r1,
-				std::cmp::Ordering::Less => predecessors[r1] = r2,
-				std::cmp::Ordering::Equal => {
-					predecessors[r2] = r1;
-					rank[r1] += 1;
-				}
-			}
-		}
-	}
-	edges
-		.iter()
-		.zip(&kept)
-		.filter(|(_, k)| **k)
-		.map(|(&(i, j, _), _)| (i, j))
-		.collect()
 }

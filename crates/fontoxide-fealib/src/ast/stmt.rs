@@ -1028,7 +1028,8 @@ impl FontRevisionStatement {
 pub struct LigatureCaretByIndexStatement {
 	/// `glyphs`.
 	pub glyphs: GlyphContainer,
-	/// `carets`.
+	/// `carets`: contour point indices in increasing caret coordinate order.
+	/// Repeated point indices are ignored.
 	pub carets: Vec<i64>,
 	/// `location`.
 	pub location: Location,

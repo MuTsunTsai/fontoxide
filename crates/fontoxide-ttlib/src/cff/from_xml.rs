@@ -328,6 +328,12 @@ impl CffFontSet {
 					read_top_dict(&mut top, child)?;
 				}
 				if top.var_store.is_some() {
+					// `topDict.CharStrings.varStore = topDict.VarStore`: the charstrings
+					// here use the Top DICT's store directly, but a Top DICT without
+					// CharStrings fails as in fontTools.
+					if top.char_strings.is_none() {
+						return Err(Error::ttx("AttributeError: CharStrings"));
+					}
 					let fds = top
 						.fd_array
 						.as_deref()

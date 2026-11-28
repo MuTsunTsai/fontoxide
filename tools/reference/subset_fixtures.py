@@ -4,7 +4,9 @@ fontTools' Tests/subset builds some of its test fonts with FontBuilder and feaLi
 which are not ported yet. This script runs the same code as the fixtures of
 Tests/subset/subset_test.py and saves the resulting fonts as TTX.
 
-    uv run --project tools/reference python tools/reference/subset_fixtures.py
+    uv run --project tools/reference python tools/reference/subset_fixtures.py [name ...]
+
+With names, only those fixtures are written.
 """
 
 import io
@@ -26,6 +28,11 @@ from fontTools.varLib.builder import buildVarData, buildVarRegionList, buildVarS
 
 OUT = ROOT / "crates" / "fontoxide-subset" / "tests" / "data"
 OTLLIB = ROOT / "crates" / "fontoxide-otllib" / "tests" / "data"
+ONLY = set(sys.argv[1:])
+
+
+def wanted(name):
+    return not ONLY or name in ONLY
 
 
 def roundtrip(font):
@@ -37,6 +44,8 @@ def roundtrip(font):
 
 def write(font, name):
     """Saves a font as TTX, through binary as the fixtures of fontTools do."""
+    if not wanted(name):
+        return
     if "head" in font:
         font["head"].created = font["head"].modified = 0
     font = roundtrip(font)
@@ -524,6 +533,8 @@ def empty_svg_font():
 
 def max_context_font():
     """`test_max_ctx_calc_features` of Tests/otlLib/maxContextCalc_test.py."""
+    if not wanted("max_context"):
+        return
     from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
     font = TTFont()
@@ -576,6 +587,180 @@ def max_context_font():
     print("max_context")
 
 
+def device_of_missing_delta_set(var_idx):
+    """The font of `test_subset_device_of_missing_delta_set`, before subsetting."""
+    from fontTools.varLib.builder import buildVarDevTable
+
+    fb = FontBuilder(unitsPerEm=100)
+    fb.setupGlyphOrder([".notdef", "f"])
+    fb.setupCharacterMap({ord("f"): "f"})
+    fb.setupNameTable({"familyName": "TestDevice", "styleName": "Regular"})
+    fb.setupPost()
+    fb.setupFvar(axes=[("wght", 100, 400, 900, "Weight")], instances=[])
+    fb.addOpenTypeFeatures("feature kern { pos f 10; } kern;")
+    font = roundtrip(fb.font)
+
+    subtable = font["GPOS"].table.LookupList.Lookup[0].SubTable[0]
+    subtable.ValueFormat |= 0x0040  # XAdvDevice
+    subtable.Value.XAdvDevice = buildVarDevTable(var_idx)
+    gdef = ot.GDEF()
+    gdef.Version = 0x00010003
+    gdef.GlyphClassDef = gdef.AttachList = gdef.LigCaretList = None
+    gdef.MarkAttachClassDef = gdef.MarkGlyphSetsDef = None
+    gdef.VarStore = buildVarStore(
+        buildVarRegionList([{"wght": (0, 1, 1)}], ["wght"]),
+        [buildVarData([0], [[99], [2]], optimize=False)],
+    )
+    font["GDEF"] = newTable("GDEF")
+    font["GDEF"].table = gdef
+    return font
+
+
+def colrv1_v0_layer_order_font():
+    """The font of `test_subset_COLRv1_keeps_v0_layer_order`."""
+    base_glyph_names = ["uni%04X" % i for i in range(0xE000, 0xE000 + 31)]
+    layer_glyph_names = ["layer%02d" % i for i in range(3)]
+    glyph_order = [".notdef"] + base_glyph_names + layer_glyph_names
+
+    pen = TTGlyphPen(glyphSet=None)
+    pen.moveTo((0, 0))
+    pen.lineTo((0, 500))
+    pen.lineTo((500, 500))
+    pen.closePath()
+    glyph = pen.glyph()
+
+    fb = FontBuilder(unitsPerEm=1024, isTTF=True)
+    fb.setupGlyphOrder(glyph_order)
+    fb.setupCharacterMap({int(name[3:], 16): name for name in base_glyph_names})
+    fb.setupGlyf({g: glyph for g in glyph_order})
+    fb.setupHorizontalMetrics({g: (500, 0) for g in glyph_order})
+    fb.setupHorizontalHeader()
+    fb.setupOS2()
+    fb.setupPost()
+    fb.setupNameTable({"familyName": "TestCOLRv1", "styleName": "Regular"})
+    colorGlyphs = {
+        # Layer counts of 1 to 3, so that the layer indices differ.
+        name: [(layer_glyph_names[j], j) for j in range(i % 3 + 1)]
+        for i, name in enumerate(base_glyph_names[1:])
+    }
+    colorGlyphs[base_glyph_names[0]] = {
+        "Format": ot.PaintFormat.PaintGlyph,
+        "Paint": (ot.PaintFormat.PaintSolid, 0),
+        "Glyph": "layer00",
+    }
+    fb.setupCOLR(colorGlyphs)
+    fb.setupCPAL([[(1.0, 0.0, 0.0, 1.0), (0.0, 1.0, 0.0, 1.0), (0.0, 0.0, 1.0, 1.0)]])
+    return fb.font
+
+
+def ebdt_composite_font():
+    """`_make_ebdt_composite_font`, saved as binary: TTX cannot hold the
+    components of a composite bitmap."""
+    from fontTools.ttLib.tables._g_l_y_f import Glyph
+    from fontTools.ttLib.tables.BitmapGlyphMetrics import SmallGlyphMetrics
+    from fontTools.ttLib.tables.E_B_D_T_ import (
+        EbdtComponent,
+        ebdt_bitmap_format_1,
+        ebdt_bitmap_format_8,
+    )
+    from fontTools.ttLib.tables.E_B_L_C_ import (
+        SbitLineMetrics,
+        Strike,
+        eblc_index_sub_table_1,
+    )
+
+    if not wanted("ebdt_composite"):
+        return
+    glyph_order = [".notdef"] + [chr(c) for c in range(ord("a"), ord("l") + 1)]
+
+    def small_metrics(height, width):
+        metrics = SmallGlyphMetrics()
+        metrics.height = height
+        metrics.width = width
+        metrics.BearingX = 0
+        metrics.BearingY = height
+        metrics.Advance = width
+        return metrics
+
+    fb = FontBuilder(1000, isTTF=True)
+    fb.setupGlyphOrder(glyph_order)
+    fb.setupCharacterMap({ord(g): g for g in glyph_order[1:]})
+    fb.setupGlyf({g: Glyph() for g in glyph_order})
+    fb.setupHorizontalMetrics({g: (500, 0) for g in glyph_order})
+    fb.setupHorizontalHeader(ascent=800, descent=-200)
+    fb.setupNameTable(
+        {
+            "familyName": "EBDTTest",
+            "styleName": "Regular",
+            "uniqueFontIdentifier": "EBDTTest",
+            "fullName": "EBDTTest",
+            "psName": "EBDTTest",
+        }
+    )
+    fb.setupOS2()
+    fb.setupPost()
+    font = fb.font
+
+    strike = {}
+    for name in ("a", "c", "l"):
+        glyph = ebdt_bitmap_format_1(None, font)
+        glyph.metrics = small_metrics(2, 8)
+        glyph.imageData = b"\xff\xff"
+        strike[name] = glyph
+    glyph = ebdt_bitmap_format_8(None, font)
+    glyph.metrics = small_metrics(10, 10)
+    glyph.componentArray = []
+    for name, xoff in (("a", 0), ("c", 1), ("l", 2)):
+        comp = EbdtComponent()
+        comp.name = name
+        comp.xOffset = xoff
+        comp.yOffset = 0
+        glyph.componentArray.append(comp)
+    strike["f"] = glyph
+    ebdt = newTable("EBDT")
+    ebdt.version = 2.0
+    ebdt.strikeData = [strike]
+    font["EBDT"] = ebdt
+
+    strike = Strike()
+    bst = strike.bitmapSizeTable
+    for direction in ("hori", "vert"):
+        m = SbitLineMetrics()
+        m.ascender = 10
+        m.descender = 0
+        m.widthMax = 10
+        m.caretSlopeNumerator = 0
+        m.caretSlopeDenominator = 0
+        m.caretOffset = 0
+        m.minOriginSB = 0
+        m.minAdvanceSB = 0
+        m.maxBeforeBL = 0
+        m.minAfterBL = 0
+        m.pad1 = 0
+        m.pad2 = 0
+        vars(bst)[direction] = m
+    bst.colorRef = 0
+    bst.ppemX = 16
+    bst.ppemY = 16
+    bst.bitDepth = 1
+    bst.flags = 1
+    for image_format, names in ((8, ["f"]), (1, ["a", "c", "l"])):
+        ist = eblc_index_sub_table_1(None, font)
+        ist.indexFormat = 1
+        ist.imageFormat = image_format
+        ist.names = names
+        ist.locations = []
+        strike.indexSubTables.append(ist)
+    eblc = newTable("EBLC")
+    eblc.version = 2.0
+    eblc.strikes = [strike]
+    font["EBLC"] = eblc
+    font["head"].created = font["head"].modified = 0
+    font.recalcTimestamp = False
+    font.save(OUT / "ebdt_composite.ttf")
+    print("ebdt_composite")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     max_context_font()
@@ -605,6 +790,10 @@ def main():
     write(colrv1_cpalv1(True), "colrv1_cpalv1_share_name_id")
     write(keep_size_font(), "keep_size")
     write(mark_glyph_sets_font(), "mark_glyph_sets")
+    for var_idx in (1, 7, 0x10000):
+        write(device_of_missing_delta_set(var_idx), f"device_missing_delta_set_{var_idx}")
+    write(colrv1_v0_layer_order_font(), "colrv1_v0_layer_order")
+    ebdt_composite_font()
 
 
 if __name__ == "__main__":

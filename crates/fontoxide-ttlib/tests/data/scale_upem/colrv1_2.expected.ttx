@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ttFont sfntVersion="\x00\x01\x00\x00" ttLibVersion="4.69">
+
+  <COLR>
+    <Version value="1"/>
+    <!-- BaseGlyphRecordCount=0 -->
+    <!-- LayerRecordCount=0 -->
+    <BaseGlyphList>
+      <!-- BaseGlyphCount=1 -->
+      <BaseGlyphPaintRecord index="0">
+        <BaseGlyph value="A"/>
+        <Paint Format="12"><!-- PaintTransform -->
+          <Paint Format="20"><!-- PaintScaleUniform -->
+            <Paint Format="10"><!-- PaintGlyph -->
+              <Paint Format="2"><!-- PaintSolid -->
+                <PaletteIndex value="0"/>
+                <Alpha value="1.0"/>
+              </Paint>
+              <Glyph value="layer"/>
+            </Paint>
+            <scale value="0.5"/>
+          </Paint>
+          <Transform>
+            <xx value="2.0"/>
+            <yx value="0.0"/>
+            <xy value="0.0"/>
+            <yy value="2.0"/>
+            <dx value="0.0"/>
+            <dy value="0.0"/>
+          </Transform>
+        </Paint>
+      </BaseGlyphPaintRecord>
+    </BaseGlyphList>
+  </COLR>
+
+</ttFont>

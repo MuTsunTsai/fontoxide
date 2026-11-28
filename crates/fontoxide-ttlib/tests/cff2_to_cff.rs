@@ -191,6 +191,35 @@ fn test_multiple_fontdicts_converts_to_cid_keyed() -> Result<()> {
 	assert_same_as_font_tools(&mut font, fixture)
 }
 
+#[test]
+fn test_fd_select_not_yet_loaded() -> Result<()> {
+	// fontTools reads the FDSelect of a freshly loaded font lazily, with the CFF2
+	// glyph order that the conversion drops. Load the font as the CFF2ToCFF
+	// command does.
+	let fixture = "cff2_multiple_fontdicts";
+	let mut font = make_cff2_font(fixture)?;
+	let expected = draw_glyphs(&mut font)?;
+	let mut font = save_and_load(
+		&mut font,
+		ReadOptions {
+			recalc_bboxes: false,
+			..Default::default()
+		},
+	)?;
+
+	let mut font = convert_and_reload(&mut font)?;
+
+	let top = &font.require::<Cff>()?.cff.top_dicts[0];
+	assert_eq!(top.fd_array.as_ref().map(Vec::len), Some(2));
+	assert_eq!(
+		top.fd_select.as_ref().map(|s| s.gid_array.clone()),
+		Some(vec![Some(0), Some(1), Some(1)])
+	);
+	assert_eq!(draw_glyphs(&mut font)?, expected);
+	// fontTools 4.69.1 converts the freshly loaded font to the same table.
+	assert_same_as_font_tools(&mut font, fixture)
+}
+
 // `Tests/cffLib/width_test.py`.
 
 const HMTX: Tag = Tag::new(b"hmtx");
@@ -240,6 +269,42 @@ fn cff_lib_data(name: &str) -> PathBuf {
 
 fn read_font(path: PathBuf, options: ReadOptions) -> Result<Font> {
 	Font::read(std::fs::read(path)?, options)
+}
+
+#[test]
+fn test_conversion_without_glyph_names_in_post() -> Result<()> {
+	// With a format 3 post table, the glyph names are only in the CFF charset. A
+	// freshly loaded font has not read its glyph order yet. The fixture is the
+	// font that the upstream test builds with FontBuilder.
+	let fixture = "cff_without_glyph_names_in_post";
+	let mut font = Font::new();
+	font.recalc_timestamp = false;
+	font.import_ttx(&data(&format!("{fixture}.ttx")))?;
+	let binary = font.write(&WriteOptions::default())?;
+	let mut font = Font::read(binary.clone(), ReadOptions::default())?;
+	let expected = draw_glyphs(&mut font)?;
+	let mut font = Font::read(binary, ReadOptions::default())?;
+
+	convert_cff_to_cff2(&mut font)?;
+	let mut font = save_and_load(&mut font, ReadOptions::default())?;
+
+	// CFF2 has no glyph names: they come from the post table now.
+	assert_eq!(glyph_order(&mut font)?, [".notdef", "A", "glyph00002"]);
+	assert_eq!(draw_glyphs(&mut font)?, expected);
+	// What fontTools converts the freshly loaded font to.
+	let ttx = font.to_ttx(&TtxOptions {
+		tables: vec![TableKey::Table(Tag::new(b"CFF2"))],
+		newline: "\n".into(),
+		..Default::default()
+	})?;
+	let lines = |s: &str| {
+		s.lines()
+			.filter(|l| !l.starts_with("<ttFont "))
+			.map(str::to_owned)
+			.collect::<Vec<_>>()
+	};
+	assert_eq!(lines(&ttx), lines(&data(&format!("{fixture}.CFF2.ttx"))));
+	Ok(())
 }
 
 #[test]

@@ -36,6 +36,9 @@ pub struct ReadOptions {
 	pub use_harfbuzz_repacker: Option<bool>,
 	/// See [`Font::optimize_font_speed`].
 	pub optimize_font_speed: bool,
+	/// The limits on decompressed WOFF and WOFF 2.0 data (the
+	/// `WOFF_MAX_*` module variables of `fontTools.ttLib.sfnt`).
+	pub woff_limits: crate::sfnt::WoffLimits,
 }
 
 impl Default for ReadOptions {
@@ -49,6 +52,7 @@ impl Default for ReadOptions {
 			use_legacy_ttc: false,
 			use_harfbuzz_repacker: None,
 			optimize_font_speed: false,
+			woff_limits: crate::sfnt::WoffLimits::DEFAULT,
 		}
 	}
 }
@@ -208,12 +212,18 @@ pub struct Font {
 	pub write_gpos7: bool,
 	/// Whether tables are compiled for rendering speed rather than size
 	/// (`fontTools.ttLib:OPTIMIZE_FONT_SPEED`): `glyf` coordinates use the widest
-	/// representation needed by any point of a glyph, and the deltas of `gvar` and
-	/// `VARC` are not packed for size. The default, `false`, optimizes for size.
+	/// representation needed by any point of a glyph, the deltas of `gvar` and
+	/// `VARC` are not packed for size, and otlLib does not split `SingleSubst`
+	/// lookups to reduce their size. The default, `false`, optimizes for size.
 	/// Only tables that are decompiled are recompiled, as always.
 	pub optimize_font_speed: bool,
 	/// Set while [`Font::load_post_without_glyph_names`] loads `post`.
 	pub(crate) skip_post_glyph_names: bool,
+	/// The axis names of the `STAT` table being dumped to TTX, by axis index,
+	/// for the comments of `STATAxisIndex`, which reads `font["STAT"]`. The table
+	/// is detached from the font while it is dumped, so they are collected
+	/// before (see [`crate::ot::conv::with_stat_axis_names`]).
+	pub(crate) stat_axis_names: Option<Vec<Option<String>>>,
 }
 
 impl Clone for Font {
@@ -242,6 +252,7 @@ impl Clone for Font {
 			write_gpos7: self.write_gpos7,
 			optimize_font_speed: self.optimize_font_speed,
 			skip_post_glyph_names: self.skip_post_glyph_names,
+			stat_axis_names: self.stat_axis_names.clone(),
 		}
 	}
 }
@@ -341,6 +352,7 @@ impl Font {
 			write_gpos7: false,
 			optimize_font_speed: false,
 			skip_post_glyph_names: false,
+			stat_axis_names: None,
 		}
 	}
 
@@ -378,13 +390,14 @@ impl Font {
 
 	/// Reads a font from sfnt, TTC, WOFF or WOFF2 data (`TTFont(file)`).
 	pub fn read(data: impl Into<Arc<[u8]>>, options: ReadOptions) -> Result<Self> {
-		let reader = SfntReader::new(
+		let reader = SfntReader::with_woff_limits(
 			data,
 			SfntReaderOptions {
 				check_checksums: options.check_checksums,
 				font_number: options.font_number,
 				use_legacy_ttc: options.use_legacy_ttc,
 			},
+			options.woff_limits,
 		)?;
 		let mut font = Font::new();
 		font.sfnt_version = reader.sfnt_version;
@@ -1197,7 +1210,7 @@ impl Font {
 
 /// The `ttLibVersion` written to TTX: the major and minor fontTools version.
 pub const TTLIB_VERSION: &str = {
-	// "4.68.0" -> "4.68"
+	// "4.69.1" -> "4.69"
 	let v = crate::FONTTOOLS_VERSION.as_bytes();
 	let mut dots = 0;
 	let mut i = 0;
@@ -1388,7 +1401,7 @@ mod tests {
 		assert_eq!(tag_to_xml(Tag::new(b"OS/2")), "OS_2");
 		assert_eq!(tag_to_xml(Tag::new(b"CFF ")), "CFF");
 		assert_eq!(xml_to_tag("cvt"), Some(TableKey::Table(Tag::new(b"cvt "))));
-		assert_eq!(TTLIB_VERSION, "4.68");
+		assert_eq!(TTLIB_VERSION, "4.69");
 	}
 
 	#[test]

@@ -1851,19 +1851,19 @@ fn test_build_stat_table_0() -> Result<()> {
 			"    <!-- AxisValueCount=3 -->",
 			"    <AxisValueArray>",
 			"      <AxisValue index=\"0\" Format=\"1\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Weight -->",
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"258\"/>  <!-- Thin -->",
 			"        <Value value=\"100.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"1\" Format=\"1\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Weight -->",
 			"        <Flags value=\"2\"/>  <!-- ElidableAxisValueName -->",
 			"        <ValueNameID value=\"256\"/>  <!-- Regular -->",
 			"        <Value value=\"400.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"2\" Format=\"1\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Weight -->",
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"259\"/>  <!-- Black -->",
 			"        <Value value=\"900.0\"/>",
@@ -1930,37 +1930,37 @@ fn test_build_stat_table_1() -> Result<()> {
 			"    <!-- AxisValueCount=6 -->",
 			"    <AxisValueArray>",
 			"      <AxisValue index=\"0\" Format=\"1\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Weight -->",
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"257\"/>  <!-- Thin -->",
 			"        <Value value=\"100.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"1\" Format=\"1\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Weight -->",
 			"        <Flags value=\"2\"/>  <!-- ElidableAxisValueName -->",
 			"        <ValueNameID value=\"258\"/>  <!-- Regular -->",
 			"        <Value value=\"400.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"2\" Format=\"1\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Weight -->",
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"259\"/>  <!-- Black -->",
 			"        <Value value=\"900.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"3\" Format=\"1\">",
-			"        <AxisIndex value=\"1\"/>",
+			"        <AxisIndex value=\"1\"/>  <!-- Width -->",
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"261\"/>  <!-- Condensed -->",
 			"        <Value value=\"50.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"4\" Format=\"1\">",
-			"        <AxisIndex value=\"1\"/>",
+			"        <AxisIndex value=\"1\"/>  <!-- Width -->",
 			"        <Flags value=\"2\"/>  <!-- ElidableAxisValueName -->",
 			"        <ValueNameID value=\"258\"/>  <!-- Regular -->",
 			"        <Value value=\"100.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"5\" Format=\"1\">",
-			"        <AxisIndex value=\"1\"/>",
+			"        <AxisIndex value=\"1\"/>  <!-- Width -->",
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"262\"/>  <!-- Extended -->",
 			"        <Value value=\"200.0\"/>",
@@ -2009,13 +2009,13 @@ fn test_build_stat_table_2() -> Result<()> {
 			"    <!-- AxisValueCount=2 -->",
 			"    <AxisValueArray>",
 			"      <AxisValue index=\"0\" Format=\"1\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Weight -->",
 			"        <Flags value=\"2\"/>  <!-- ElidableAxisValueName -->",
 			"        <ValueNameID value=\"257\"/>  <!-- Regular -->",
 			"        <Value value=\"400.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"1\" Format=\"3\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Weight -->",
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"258\"/>  <!-- Bold -->",
 			"        <Value value=\"600.0\"/>",
@@ -2069,7 +2069,7 @@ fn test_build_stat_table_3() -> Result<()> {
 			"    <!-- AxisValueCount=3 -->",
 			"    <AxisValueArray>",
 			"      <AxisValue index=\"0\" Format=\"2\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Optical Size -->",
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"257\"/>  <!-- Small -->",
 			"        <NominalValue value=\"6.0\"/>",
@@ -2077,7 +2077,7 @@ fn test_build_stat_table_3() -> Result<()> {
 			"        <RangeMaxValue value=\"10.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"1\" Format=\"2\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Optical Size -->",
 			"        <Flags value=\"2\"/>  <!-- ElidableAxisValueName -->",
 			"        <ValueNameID value=\"258\"/>  <!-- Text -->",
 			"        <NominalValue value=\"14.0\"/>",
@@ -2085,7 +2085,7 @@ fn test_build_stat_table_3() -> Result<()> {
 			"        <RangeMaxValue value=\"24.0\"/>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"2\" Format=\"2\">",
-			"        <AxisIndex value=\"0\"/>",
+			"        <AxisIndex value=\"0\"/>  <!-- Optical Size -->",
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"259\"/>  <!-- Display -->",
 			"        <NominalValue value=\"600.0\"/>",
@@ -2148,16 +2148,16 @@ fn test_build_stat_table_4() -> Result<()> {
 			"        <Flags value=\"0\"/>",
 			"        <ValueNameID value=\"259\"/>  <!-- Regular ABCD -->",
 			"        <AxisValueRecord index=\"0\">",
-			"          <AxisIndex value=\"0\"/>",
+			"          <AxisIndex value=\"0\"/>  <!-- Weight -->",
 			"          <Value value=\"300.0\"/>",
 			"        </AxisValueRecord>",
 			"        <AxisValueRecord index=\"1\">",
-			"          <AxisIndex value=\"1\"/>",
+			"          <AxisIndex value=\"1\"/>  <!-- ABCDTest -->",
 			"          <Value value=\"100.0\"/>",
 			"        </AxisValueRecord>",
 			"      </AxisValue>",
 			"      <AxisValue index=\"1\" Format=\"1\">",
-			"        <AxisIndex value=\"1\"/>",
+			"        <AxisIndex value=\"1\"/>  <!-- ABCDTest -->",
 			"        <Flags value=\"2\"/>  <!-- ElidableAxisValueName -->",
 			"        <ValueNameID value=\"258\"/>  <!-- Regular -->",
 			"        <Value value=\"100.0\"/>",
@@ -2938,5 +2938,513 @@ fn test_build_extended_reverse_chain_single_subst() -> Result<()> {
 	assert_eq!(cov(&st.look_ahead_coverage[0]), [4]);
 	assert_eq!(cov(&st.coverage), [3]);
 	assert_eq!(st.substitute, [2]);
+	Ok(())
+}
+
+// --- SingleSubst compaction (#4383) ------------------------------------------
+
+fn compile_lookup(lookup: &ot::Lookup, font: &mut Font, tag: &[u8; 4]) -> Result<Vec<u8>> {
+	let mut graph = fontoxide_ttlib::ot::WriterGraph::new(Tag::new(tag));
+	lookup.compile(&mut graph.root(), font)?;
+	Ok(graph.get_all_data()?)
+}
+
+fn reload(lookup: &ot::Lookup, font: &mut Font, tag: &[u8; 4]) -> Result<ot::Lookup> {
+	let data = compile_lookup(lookup, font, tag)?;
+	Ok(ot::Lookup::decompile(
+		&mut fontoxide_ttlib::ot::OtReader::new(&data, Tag::new(tag)),
+		font,
+	)?)
+}
+
+/// The subtables of a lookup, through Extension subtables.
+fn unwrapped(lookup: &ot::Lookup) -> Vec<&LookupSubTable> {
+	lookup
+		.sub_table
+		.iter()
+		.flatten()
+		.map(|st| match &**st {
+			LookupSubTable::ExtensionSubst(ot::ExtensionSubst::Format1(e)) => {
+				e.ext_sub_table.as_deref().expect("ExtSubTable")
+			}
+			LookupSubTable::ExtensionPos(ot::ExtensionPos::Format1(e)) => {
+				e.ext_sub_table.as_deref().expect("ExtSubTable")
+			}
+			st => st,
+		})
+		.collect()
+}
+
+fn numbered_font(count: u32) -> Font {
+	let mut font = Font::new();
+	font.set_glyph_order((0..count).map(|i| format!("g{i}")).collect());
+	font
+}
+
+#[test]
+fn test_single_subst_compact_roundtrip() -> Result<()> {
+	let cases: Vec<Vec<(u32, u32)>> = vec![
+		(1..26)
+			.map(|i| (i, i + 100))
+			.chain((0..5).map(|i| (40 + i * 10, 201 + i * 101)))
+			.collect(),
+		(1..13)
+			.map(|i| (i, i + if i % 2 != 0 { 100 } else { 200 }))
+			.collect(),
+		(1..5)
+			.map(|i| (i, i + 100))
+			.chain((10..14).map(|i| (i, i + 200)))
+			.collect(),
+		(0..8).map(|i| (0xFFF8 + i, i)).chain([(1, 100)]).collect(),
+		(1..9)
+			.map(|i| (i, i + 70000))
+			.chain((20..28).map(|i| (i, i + 100)))
+			.collect(),
+		(70000..70006)
+			.map(|i| (i, i + 100))
+			.chain((70010..70016).map(|i| (i, i + 200)))
+			.collect(),
+		(0..8)
+			.map(|i| (70000 + i, i + 1))
+			.chain([(70010, 100)])
+			.collect(),
+		(0..30000)
+			.map(|i| (70000 + i, 71000 + i + i / 10))
+			.collect(),
+	];
+	for pairs in &cases {
+		for extension in [false, true] {
+			let last = pairs.iter().map(|&(a, b)| a.max(b)).max().expect("pairs");
+			let mut font = numbered_font(last + 1);
+			let mapping: IndexMap<String, String> = pairs
+				.iter()
+				.map(|(a, b)| (format!("g{a}"), format!("g{b}")))
+				.collect();
+			let gm = GlyphMap::from_font(&mut font)?;
+			let mut builder = LookupBuilder::single_subst(gm.clone(), None);
+			builder.common_mut().extension = extension;
+			if let LookupBuilder::SingleSubst(b) = &mut builder {
+				for (a, b2) in &mapping {
+					b.mapping.insert(MapKey::Key(a.clone()), b2.clone());
+				}
+			}
+			let lookup = builder.build(&mut font)?.expect("lookup");
+			let unoptimized = build_lookup(
+				vec![build_single_subst_subtable(&mapping, &gm)?.map(LookupSubTable::SingleSubst)],
+				0,
+				None,
+				Some(LayoutTable::Gsub),
+				extension,
+			)?
+			.expect("lookup");
+			let unoptimized_data = compile_lookup(&unoptimized, &mut font, b"GSUB")?;
+			let data = compile_lookup(&lookup, &mut font, b"GSUB")?;
+			let reloaded = reload(&lookup, &mut font, b"GSUB")?;
+			let mut actual = BTreeMap::new();
+			for st in unwrapped(&reloaded) {
+				let LookupSubTable::SingleSubst(st) = st else {
+					panic!("not a SingleSubst");
+				};
+				for (&source, &target) in &st.mapping {
+					actual.entry(source).or_insert(target);
+				}
+			}
+			let expected: BTreeMap<u32, u32> = pairs.iter().copied().collect();
+			assert_eq!(actual, expected);
+			assert!(data.len() <= unoptimized_data.len());
+			let count = reloaded.sub_table_count.expect("SubTableCount") as usize;
+			assert!(data.len() * count <= unoptimized_data.len());
+		}
+	}
+	Ok(())
+}
+
+#[test]
+fn test_single_subst_preserves_explicit_subtable_break() -> Result<()> {
+	let mut font = numbered_font(128);
+	let groups: Vec<BTreeMap<u32, u32>> = vec![
+		(1..9).map(|i| (i, i + 100)).collect(),
+		(20..28).map(|i| (i, i + 100)).collect(),
+	];
+	let mut builder = LookupBuilder::single_subst(GlyphMap::from_font(&mut font)?, None);
+	for (index, group) in groups.iter().enumerate() {
+		if index != 0 {
+			builder.add_subtable_break(&None);
+		}
+		if let LookupBuilder::SingleSubst(b) = &mut builder {
+			for (a, b2) in group {
+				b.mapping
+					.insert(MapKey::Key(format!("g{a}")), format!("g{b2}"));
+			}
+		}
+	}
+	let lookup = builder.build(&mut font)?.expect("lookup");
+	let reloaded = reload(&lookup, &mut font, b"GSUB")?;
+	let mappings: Vec<BTreeMap<u32, u32>> = unwrapped(&reloaded)
+		.into_iter()
+		.map(|st| match st {
+			LookupSubTable::SingleSubst(st) => st.mapping.clone(),
+			_ => panic!("not a SingleSubst"),
+		})
+		.collect();
+	assert_eq!(mappings, groups);
+	Ok(())
+}
+
+// --- Overlapping class pairs (#4381) -----------------------------------------
+
+/// The value records of a class pair subtable for `left right`.
+fn class_cell(
+	class_def1: &Option<Box<ot::ClassDef>>,
+	class_def2: &Option<Box<ot::ClassDef>>,
+	records: &[ot::Class1Record],
+	left: u32,
+	right: u32,
+) -> (Option<ValueRecord>, Option<ValueRecord>) {
+	let class = |c: &Option<Box<ot::ClassDef>>, g: u32| {
+		c.as_ref()
+			.and_then(|c| c.class_defs.get(&g).copied())
+			.unwrap_or(0) as usize
+	};
+	let record = &records[class(class_def1, left)].class2_record[class(class_def2, right)];
+	(record.value1.clone(), record.value2.clone())
+}
+
+/// What a lookup applies to `left right`.
+type Applied = (Option<ValueRecord>, Option<ValueRecord>, bool);
+
+/// What the first subtable covering `left` applies to `left right`: Value1,
+/// Value2 and whether ValueFormat2 is set; `None` if no subtable applies.
+/// Glyph pair subtables without the pair fall through.
+fn applied_pair(lookup: &ot::Lookup, left: u32, right: u32) -> Option<Applied> {
+	for st in unwrapped(lookup) {
+		let LookupSubTable::PairPos(st) = st else {
+			panic!("not a PairPos");
+		};
+		let covered = |c: &Option<Box<ot::Coverage>>| {
+			c.as_ref()
+				.and_then(|c| c.glyphs.iter().position(|&g| g == left))
+		};
+		match st {
+			ot::PairPos::Format1(st) => {
+				let Some(index) = covered(&st.coverage) else {
+					continue;
+				};
+				let set = st.pair_set[index].as_ref().expect("PairSet");
+				if let Some(r) = set
+					.pair_value_record
+					.iter()
+					.find(|r| r.second_glyph == right)
+				{
+					return Some((r.value1.clone(), r.value2.clone(), st.value_format2 != 0));
+				}
+			}
+			ot::PairPos::Format3(st) => {
+				let Some(index) = covered(&st.coverage) else {
+					continue;
+				};
+				let set = st.pair_set[index].as_ref().expect("PairSet");
+				if let Some(r) = set
+					.pair_value_record
+					.iter()
+					.find(|r| r.second_glyph == right)
+				{
+					return Some((r.value1.clone(), r.value2.clone(), st.value_format2 != 0));
+				}
+			}
+			ot::PairPos::Format2(st) => {
+				if covered(&st.coverage).is_none() {
+					continue;
+				}
+				let (v1, v2) = class_cell(
+					&st.class_def1,
+					&st.class_def2,
+					&st.class1_record,
+					left,
+					right,
+				);
+				return Some((v1, v2, st.value_format2 != 0));
+			}
+			ot::PairPos::Format4(st) => {
+				if covered(&st.coverage).is_none() {
+					continue;
+				}
+				let (v1, v2) = class_cell(
+					&st.class_def1,
+					&st.class_def2,
+					&st.class1_record,
+					left,
+					right,
+				);
+				return Some((v1, v2, st.value_format2 != 0));
+			}
+			ot::PairPos::Unknown(format) => panic!("unknown PairPos format {format}"),
+		}
+	}
+	None
+}
+
+/// `[".notdef"]`, 65536 padding glyphs if `wide`, and `extra`.
+fn overlap_font(wide: bool, extra: &[&str]) -> Font {
+	let mut glyphs = vec![s(".notdef")];
+	if wide {
+		glyphs.extend((0..0x10000).map(|i| format!("padding{i}")));
+	}
+	glyphs.extend(strings(extra));
+	let mut font = Font::new();
+	font.set_glyph_order(glyphs);
+	font
+}
+
+/// A class pair rule (left class, right class, advance), or a subtable break.
+type OverlapRule = Option<(&'static [&'static str], &'static [&'static str], i16)>;
+
+#[test]
+fn test_class_pair_overlap_roundtrip() -> Result<()> {
+	type Case = (Vec<OverlapRule>, Vec<((&'static str, &'static str), i16)>);
+	let cases: Vec<Case> = vec![
+		(
+			vec![
+				Some((&["a"], &["b"], -50)),
+				Some((&["a", "aacute"], &["c"], -100)),
+			],
+			vec![
+				(("a", "b"), -50),
+				(("a", "c"), -100),
+				(("aacute", "c"), -100),
+				(("aacute", "b"), 0),
+			],
+		),
+		(
+			vec![
+				Some((&["a"], &["b", "c"], -50)),
+				Some((&["a"], &["c", "d"], -100)),
+			],
+			vec![(("a", "b"), -50), (("a", "c"), -50), (("a", "d"), -100)],
+		),
+		(
+			vec![
+				Some((&["a", "aacute"], &["b", "c"], -50)),
+				Some((&["a", "x"], &["c", "d"], -100)),
+			],
+			vec![
+				(("a", "c"), -50),
+				(("a", "d"), -100),
+				(("x", "c"), -100),
+				(("x", "b"), 0),
+			],
+		),
+		(
+			vec![Some((&["a"], &["b"], -50)), Some((&["a"], &["b"], -100))],
+			vec![(("a", "b"), -100)],
+		),
+		(
+			vec![
+				Some((&["a"], &["b"], -50)),
+				Some((&["a", "aacute"], &["b", "c"], -100)),
+				Some((&["a"], &["b"], -150)),
+			],
+			vec![
+				(("a", "b"), -50),
+				(("a", "c"), -100),
+				(("aacute", "b"), -100),
+			],
+		),
+		(
+			vec![
+				Some((&["a"], &["b"], -50)),
+				None,
+				Some((&["a", "aacute"], &["c"], -100)),
+			],
+			vec![(("a", "b"), -50), (("a", "c"), 0), (("aacute", "c"), -100)],
+		),
+		(
+			vec![
+				Some((&["a"], &["b", "c"], -30)),
+				Some((&["d"], &["c", "x"], -60)),
+				Some((&["a", "aacute"], &["x"], -90)),
+			],
+			vec![
+				(("a", "c"), -30),
+				(("a", "x"), -90),
+				(("d", "c"), -60),
+				(("d", "x"), -60),
+				(("aacute", "x"), -90),
+			],
+		),
+	];
+	for (rules, expected) in &cases {
+		for extension in [false, true] {
+			for wide in [false, true] {
+				let mut font = overlap_font(wide, &["a", "aacute", "b", "c", "d", "x"]);
+				let gm = GlyphMap::from_font(&mut font)?;
+				let mut subtable_builder = ClassPairPosSubtableBuilder::new(gm.clone());
+				for rule in rules {
+					let Some((left, right, advance)) = rule else {
+						subtable_builder.add_subtable_break();
+						continue;
+					};
+					subtable_builder.add_pair(
+						&strings(left),
+						Some(value(&[("XAdvance", *advance)])),
+						&strings(right),
+						None,
+					)?;
+				}
+				let lookup = build_lookup(
+					subtable_builder
+						.subtables()?
+						.into_iter()
+						.map(|st| Some(LookupSubTable::PairPos(st)))
+						.collect(),
+					0,
+					None,
+					Some(LayoutTable::Gpos),
+					extension,
+				)?
+				.expect("lookup");
+				let reloaded = reload(&lookup, &mut font, b"GPOS")?;
+				for &((left, right), advance) in expected {
+					let actual = applied_pair(&reloaded, gm.id(left)?, gm.id(right)?)
+						.and_then(|(v1, _, _)| v1)
+						.and_then(|v| v.x_advance)
+						.unwrap_or(0);
+					assert_eq!(
+						actual, advance,
+						"{rules:?} ({left}, {right}) extension={extension} wide={wide}"
+					);
+				}
+			}
+		}
+	}
+	Ok(())
+}
+
+/// `lookup_builder.addClassPair(None, left, {"XAdvance": advance}, right, value2)`.
+fn add_class_pair(
+	builder: &mut LookupBuilder,
+	left: &[&str],
+	advance: i16,
+	right: &[&str],
+	value2: Option<ValueRecord>,
+) {
+	if let LookupBuilder::PairPos(b) = builder {
+		b.add_class_pair(
+			&None,
+			strings(left),
+			Some(value(&[("XAdvance", advance)])),
+			strings(right),
+			value2,
+		);
+	}
+}
+
+#[test]
+fn test_class_pair_overlap_second_glyph() -> Result<()> {
+	for wide in [false, true] {
+		for extension in [false, true] {
+			for compression in [0, 9] {
+				for first_has_value2 in [false, true] {
+					let mut font = overlap_font(wide, &["a", "aacute", "b", "c", "x"]);
+					font.set_gpos_compression_level(compression)?;
+					let gm = GlyphMap::from_font(&mut font)?;
+					let mut builder = LookupBuilder::pair_pos(gm.clone(), None);
+					builder.common_mut().extension = extension;
+					let value2 = value(&[("XPlacement", 10)]);
+					add_class_pair(
+						&mut builder,
+						&["a"],
+						-50,
+						&["b"],
+						first_has_value2.then(|| value2.clone()),
+					);
+					add_class_pair(
+						&mut builder,
+						&["a", "aacute"],
+						-100,
+						&["c"],
+						(!first_has_value2).then(|| value2.clone()),
+					);
+					add_class_pair(&mut builder, &["b"], -30, &["c"], None);
+					builder.add_subtable_break(&None);
+					add_class_pair(&mut builder, &["a", "aacute"], -200, &["x"], None);
+					let lookup = builder.build(&mut font)?.expect("lookup");
+					let reloaded = reload(&lookup, &mut font, b"GPOS")?;
+					let pair = |left: &str, right: &str| -> Result<Option<(i16, i16, bool)>> {
+						Ok(applied_pair(&reloaded, gm.id(left)?, gm.id(right)?).map(
+							|(v1, v2, vf2)| {
+								(
+									v1.and_then(|v| v.x_advance).unwrap_or(0),
+									v2.and_then(|v| v.x_placement).unwrap_or(0),
+									vf2,
+								)
+							},
+						))
+					};
+					let what = format!(
+						"wide={wide} extension={extension} compression={compression} first_has_value2={first_has_value2}"
+					);
+					let (with, without) = if first_has_value2 { (10, 0) } else { (0, 10) };
+					// With no Value2 for a/b, b must remain eligible for b/c in "abc".
+					assert_eq!(
+						pair("a", "b")?,
+						Some((-50, with, first_has_value2)),
+						"{what}"
+					);
+					assert_eq!(pair("b", "c")?, Some((-30, 0, !first_has_value2)), "{what}");
+					assert_eq!(pair("a", "c")?, Some((-100, without, true)), "{what}");
+					assert_eq!(
+						pair("aacute", "c")?,
+						Some((-100, without, !first_has_value2)),
+						"{what}"
+					);
+					// The original first matching subtable also determines how an
+					// unlisted second glyph is consumed, even when no adjustment
+					// applies.
+					assert_eq!(pair("a", "x")?, Some((0, 0, first_has_value2)), "{what}");
+				}
+			}
+		}
+	}
+	Ok(())
+}
+
+#[test]
+fn test_class_pair_overlap_keeps_disjoint_batches_small() -> Result<()> {
+	let count = 40;
+	let left: Vec<String> = (0..count).map(|i| format!("left{i}")).collect();
+	let right: Vec<String> = (0..=count).map(|i| format!("right{i}")).collect();
+	let mut order = vec![s(".notdef")];
+	order.extend(left.iter().cloned());
+	order.extend(right.iter().cloned());
+	let mut subtable_builder = ClassPairPosSubtableBuilder::new(GlyphMap::from_names(&order));
+	let v = value(&[("XAdvance", -10)]);
+	for i in 0..count {
+		subtable_builder.add_pair(
+			std::slice::from_ref(&left[i]),
+			Some(v.clone()),
+			&right[i..i + 2],
+			None,
+		)?;
+	}
+	subtable_builder.add_pair(
+		std::slice::from_ref(&left[0]),
+		Some(v.clone()),
+		&right[..2],
+		None,
+	)?;
+	let subtables = subtable_builder.subtables()?;
+	// A repeated rule must not turn these small, disjoint first-glyph
+	// coverages into a dense matrix of all left and right classes.
+	let cells: u32 = subtables
+		.iter()
+		.map(|st| match st {
+			ot::PairPos::Format2(st) => {
+				st.class1_count.expect("Class1Count") * st.class2_count.expect("Class2Count")
+			}
+			_ => panic!("not a class pair subtable"),
+		})
+		.sum();
+	assert!(cells <= count as u32 * 4, "{cells}");
 	Ok(())
 }

@@ -69,21 +69,29 @@ pub fn compact_lookup_with_map(
 	level: u8,
 	lookup: &mut ot::Lookup,
 ) -> Result<()> {
-	let subtables = std::mem::take(&mut lookup.sub_table)
-		.into_iter()
-		.map(|s| match s.map(|b| *b) {
-			Some(LookupSubTable::PairPos(p)) => Ok(p),
-			_ => Err(Error::Value(
-				"AttributeError: subtable is not a PairPos".into(),
-			)),
-		})
-		.collect::<Result<Vec<_>>>()?;
-	let new = compact_pair_pos(glyph_map, level, subtables)?;
+	let mut new = Vec::new();
+	for s in std::mem::take(&mut lookup.sub_table) {
+		match s.map(|b| *b) {
+			Some(LookupSubTable::PairPos(p)) => new.extend(
+				compact_pair_pos(glyph_map, level, vec![p])?
+					.into_iter()
+					.map(|p| Some(Box::new(LookupSubTable::PairPos(p)))),
+			),
+			// `compact_pair_pos` keeps the subtables of format 1, which an
+			// Extension subtable is: the builders compact Extension lookups
+			// this way, leaving them as they are.
+			Some(st @ LookupSubTable::ExtensionPos(ot::ExtensionPos::Format1(_))) => {
+				new.push(Some(Box::new(st)));
+			}
+			_ => {
+				return Err(Error::Value(
+					"AttributeError: subtable is not a PairPos".into(),
+				));
+			}
+		}
+	}
 	lookup.sub_table_count = Some(new.len() as u32);
-	lookup.sub_table = new
-		.into_iter()
-		.map(|p| Some(Box::new(LookupSubTable::PairPos(p))))
-		.collect();
+	lookup.sub_table = new;
 	Ok(())
 }
 

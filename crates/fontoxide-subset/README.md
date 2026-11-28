@@ -29,7 +29,7 @@ arguments as `pyftsubset` (`fontoxide subset` on the command line, from
 
 ## Compatibility
 
-This version follows **fontTools 4.68.0**. Given the same font and options, the
+This version follows **fontTools 4.69.1**. Given the same font and options, the
 output is the same as fontTools', byte for byte, as checked against fontTools on
 a corpus of fonts. For WOFF 2.0 output, the decompressed data is the same, but the
 compressed bytes can differ. Differences from fontTools are listed in

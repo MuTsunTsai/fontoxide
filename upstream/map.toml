@@ -6,257 +6,319 @@
 [[map]]
 upstream = "Tests/afmLib/"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 # cffLib lives in fontoxide-ttlib (its `cff` module), since CFF2 uses the
 # generated OpenType types and the tables are tied to `Font`.
 [[map]]
 upstream = "Lib/fontTools/cffLib/"
 rust = ["fontoxide-ttlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/cffLib/"
 rust = ["fontoxide-ttlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/misc/psCharStrings.py"
 rust = ["fontoxide-ttlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/colorLib/"
 rust = ["fontoxide-colorlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/colorLib/"
 rust = ["fontoxide-colorlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/config/"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/config/"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/cu2qu/"
 rust = ["fontoxide-cu2qu"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/cu2qu/"
 rust = ["fontoxide-cu2qu"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/designspaceLib/"
 rust = ["fontoxide-designspacelib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/designspaceLib/"
 rust = ["fontoxide-designspacelib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/diff/"
 rust = ["fontoxide-diff"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/diff/"
 rust = ["fontoxide-diff"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/encodings/"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/encodings/"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/feaLib/"
 rust = ["fontoxide-fealib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/feaLib/"
 rust = ["fontoxide-fealib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/merge/"
 rust = ["fontoxide-merge"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/merge/"
 rust = ["fontoxide-merge"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/misc/"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/misc/"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/mtiLib/"
 rust = ["fontoxide-mtilib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/mtiLib/"
 rust = ["fontoxide-mtilib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/otlLib/"
 rust = ["fontoxide-otllib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/otlLib/"
 rust = ["fontoxide-otllib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/pens/"
 rust = ["fontoxide-pens"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/pens/"
 rust = ["fontoxide-pens"]
+synced = "4.69.1"
 
 # The pens that build glyf glyphs and CFF charstrings live in fontoxide-ttlib (its
 # `pens` module), which fontoxide-pens cannot depend on.
 [[map]]
 upstream = "Lib/fontTools/pens/ttGlyphPen.py"
 rust = ["fontoxide-ttlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/pens/t2CharStringPen.py"
 rust = ["fontoxide-ttlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/pens/ttGlyphPen_test.py"
 rust = ["fontoxide-ttlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/pens/t2CharStringPen_test.py"
 rust = ["fontoxide-ttlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/qu2cu/"
 rust = ["fontoxide-qu2cu"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/qu2cu/"
 rust = ["fontoxide-qu2cu"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/subset/"
 rust = ["fontoxide-subset"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/subset/"
 rust = ["fontoxide-subset"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/svgLib/"
 rust = ["fontoxide-svglib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/svgLib/"
 rust = ["fontoxide-svglib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/t1Lib/"
 rust = ["fontoxide-t1lib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/t1Lib/"
 rust = ["fontoxide-t1lib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/tfmLib/"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/ttLib/"
 rust = ["fontoxide-ttlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/ttLib/"
 rust = ["fontoxide-ttlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/ufoLib/"
 rust = ["fontoxide-ufolib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/ufoLib/"
 rust = ["fontoxide-ufolib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/varLib/"
 rust = ["fontoxide-varlib"]
+synced = "4.69.1"
 
 # Evaluating variations at a location, which ttLib's glyph sets need: ported in
 # fontoxide-ttlib's `var` module.
 [[map]]
 upstream = "Lib/fontTools/varLib/models.py"
 rust = ["fontoxide-ttlib", "fontoxide-varlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/varLib/iup.py"
 rust = ["fontoxide-ttlib", "fontoxide-varlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/varLib/varStore.py"
 rust = ["fontoxide-ttlib", "fontoxide-varlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/varLib/multiVarStore.py"
 rust = ["fontoxide-ttlib", "fontoxide-varlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/varLib/"
 rust = ["fontoxide-varlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/voltLib/"
 rust = ["fontoxide-voltlib"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/voltLib/"
 rust = ["fontoxide-voltlib"]
+synced = "4.69.1"
 
 # The small top-level modules agl, afmLib and tfmLib are modules of fontoxide-misc.
 [[map]]
 upstream = "Lib/fontTools/afmLib.py"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/agl.py"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/fontBuilder.py"
 rust = ["fontoxide"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/ttx.py"
 rust = ["fontoxide-cli"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/unicode.py"
 rust = ["fontoxide-unicodedata"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/unicodedata/"
 rust = ["fontoxide-unicodedata"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/tfmLib.py"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/__main__.py"
 rust = ["fontoxide-cli"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Lib/fontTools/help.py"
 rust = ["fontoxide-cli"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Doc/"
@@ -291,22 +353,27 @@ rust = []
 [[map]]
 upstream = "Tests/fontBuilder/"
 rust = ["fontoxide"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/ttx/"
 rust = ["fontoxide-cli"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/agl_test.py"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/config_test.py"
 rust = ["fontoxide-misc"]
+synced = "4.69.1"
 
 [[map]]
 upstream = "Tests/unicodedata_test.py"
 rust = ["fontoxide-unicodedata"]
+synced = "4.69.1"
 
 # Tests for upstream's own build scripts (MetaTools/), and pytest plumbing.
 [[map]]

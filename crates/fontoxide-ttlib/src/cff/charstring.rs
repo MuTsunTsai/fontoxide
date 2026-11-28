@@ -1,6 +1,8 @@
 //! Type 2 charstrings (`fontTools.misc.psCharStrings`): tokens, encoding, and the
 //! interpreters that decompile them into programs and draw them.
 
+use std::sync::LazyLock;
+
 use fontoxide_misc::fixed_tools::{
 	fixed_to_float, float_to_fixed, float_to_fixed_to_str, str_to_fixed_to_float,
 };
@@ -101,9 +103,77 @@ fn struct_error(n: usize) -> Error {
 	Error::Struct(format!("unpack requires a buffer of {n} bytes"))
 }
 
+/// The names of the operators that are not defined: `unknown_<b0>` for the
+/// one-byte ones, then `unknown_12_<b1>` for the two-byte ones.
+static UNKNOWN_OPERATOR_NAMES: LazyLock<Vec<String>> = LazyLock::new(|| {
+	(0..32)
+		.map(|b0| format!("unknown_{b0}"))
+		.chain((0..256).map(|b1| format!("unknown_12_{b1}")))
+		.collect()
+});
+
+/// The token name of an operator that is not defined, `unknown_<b0>` or
+/// `unknown_12_<b1>`, as `T2CharString.getToken` names it; `code` is the
+/// opcode (`12 << 8 | b1` for two-byte ones).
+pub(crate) fn unknown_operator_name(code: u16) -> &'static str {
+	let at = if code >> 8 == 12 {
+		32 + (code & 0xFF) as usize
+	} else {
+		(code as usize).min(31)
+	};
+	&UNKNOWN_OPERATOR_NAMES[at]
+}
+
+/// The opcode of an `unknown_<b0>` or `unknown_12_<b1>` token, or `None` if it
+/// names a defined operator, a byte that is not read as an operator, or no
+/// opcode at all (`T2CharString._unknownOperatorOpcode`). `is_operator_byte`
+/// tells whether the operand encoding reads a first byte with `read_operator`,
+/// and `is_defined` whether an opcode is a defined operator.
+pub(crate) fn unknown_operator_opcode(
+	token: &str,
+	is_operator_byte: impl Fn(u8) -> bool,
+	is_defined: impl Fn(u16) -> bool,
+) -> Option<u16> {
+	// `re.fullmatch(r"unknown_(?:(12)_)?(\d+)", token)`
+	let rest = token.strip_prefix("unknown_")?;
+	// LENIENT(L60): Python's `\d` and `int()` also take the decimal digits
+	// of other scripts; only ASCII digits are taken here.
+	let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+	let (escaped, number) = match rest.strip_prefix("12_") {
+		Some(n) if digits(n) => (true, n),
+		_ => (false, rest),
+	};
+	if !digits(number) {
+		return None;
+	}
+	let number = number.trim_start_matches('0');
+	if number.len() > 3 {
+		return None;
+	}
+	let value: u16 = if number.is_empty() {
+		0
+	} else {
+		number.parse().ok()?
+	};
+	if value > 255 {
+		return None;
+	}
+	let (code, b0) = if escaped {
+		(12 << 8 | value, 12)
+	} else {
+		(value, value as u8)
+	};
+	if code == 12 || !is_operator_byte(b0) || is_defined(code) {
+		return None;
+	}
+	Some(code)
+}
+
 /// Reads one token of Type 2 bytecode at `index` (`getToken` with
-/// `t2OperandEncoding`); `None` at the end, or at an unknown operator, which
-/// fontTools also treats as the end.
+/// `t2OperandEncoding`); `None` at the end. An operator that is not defined
+/// becomes an `unknown_<b0>` or `unknown_12_<b1>` token: the interpreter
+/// ignores it (clearing the stack), as the CFF2 specification requires, and it
+/// compiles back to the same bytes.
 pub fn read_token(data: &[u8], index: usize) -> Result<Option<(Token, usize)>> {
 	let Some(&b0) = data.get(index) else {
 		return Ok(None);
@@ -124,12 +194,7 @@ pub fn read_token(data: &[u8], index: usize) -> Result<Option<(Token, usize)>> {
 			} else {
 				b0 as u16
 			};
-			// UPSTREAM-BUG(B15): an unknown operator ends the charstring; what
-			// follows is dropped when it is recompiled.
-			match operator_name(code) {
-				Some(name) => Token::Op(name),
-				None => return Ok(None),
-			}
+			Token::Op(operator_name(code).unwrap_or_else(|| unknown_operator_name(code)))
 		}
 		32..=246 => Token::Int(b0 as i64 - 139),
 		247..=250 => {
@@ -278,7 +343,16 @@ impl T2CharString {
 		while i < program.len() {
 			match &program[i] {
 				Token::Op(name) => {
-					let (code, _) = operator_code(name)
+					let code = operator_code(name)
+						.map(|(code, _)| code)
+						.or_else(|| {
+							// `t2OperandEncoding` reads 0-31 but 28 as operators.
+							unknown_operator_opcode(
+								name,
+								|b0| b0 < 32 && b0 != 28,
+								|code| operator_name(code).is_some(),
+							)
+						})
 						.ok_or_else(|| Error::ttlib(format!("illegal operator: {name}")))?;
 					if code >> 8 == 12 {
 						out.push(12);
@@ -1101,6 +1175,46 @@ mod tests {
 		let mut out = Vec::new();
 		encode_fixed(1.5, &mut out);
 		assert_eq!(read_token(&out, 0)?, Some((Token::Float(1.5), 5)));
+		Ok(())
+	}
+
+	/// `_unknownOperatorOpcode` as fontTools 4.69.1 compiles these names.
+	#[test]
+	fn unknown_operator_names_compile() -> Result<()> {
+		use super::super::t1_charstring::T1CharString;
+		// (token, Type 2 bytecode, Type 1 bytecode); `None` is "illegal operator".
+		type Case = (&'static str, Option<&'static [u8]>, Option<&'static [u8]>);
+		let cases: [Case; 8] = [
+			("unknown_00", Some(b"\x00"), Some(b"\x00")),
+			("unknown_12_0037", None, Some(b"\x0c\x25")),
+			("unknown_12_38", Some(b"\x0c\x26"), Some(b"\x0c\x26")),
+			("unknown_28", None, Some(b"\x1c")),
+			("unknown_12", None, None),
+			("unknown_12_256", None, None),
+			("unknown_0x", None, None),
+			("unknown_", None, None),
+		];
+		for (token, t2, t1) in cases {
+			let mut cs = T2CharString {
+				program: vec![Token::Op(token)],
+				..Default::default()
+			};
+			match t2 {
+				Some(b) => {
+					cs.compile(false)?;
+					assert_eq!(cs.bytecode.as_deref(), Some(b), "{token}");
+				}
+				None => assert!(cs.compile(false).is_err(), "{token}"),
+			}
+			let mut cs = T1CharString::from_program(vec![Token::Op(token)]);
+			match t1 {
+				Some(b) => {
+					cs.compile()?;
+					assert_eq!(cs.bytecode.as_deref(), Some(b), "{token}");
+				}
+				None => assert!(cs.compile().is_err(), "{token}"),
+			}
+		}
 		Ok(())
 	}
 }

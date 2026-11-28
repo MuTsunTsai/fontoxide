@@ -23,7 +23,7 @@ use crate::binary::{WriteBytes, calc_checksum, pad4};
 use crate::font::Progress;
 use crate::sfnt::{
 	DirectoryEntry, Flavor, FlavorData, SFNT_DIRECTORY_ENTRY_SIZE, SFNT_DIRECTORY_SIZE, SfntReader,
-	SfntReaderOptions, TableData, sfnt_directory,
+	SfntReaderOptions, TableData, WoffLimits, sfnt_directory,
 };
 use crate::table::{Table, TableType};
 use crate::tables::glyf::{FLAG_CUBIC, FLAG_ON_CURVE, FLAG_OVERLAP_SIMPLE, Glyph, GlyphComponent};
@@ -192,16 +192,74 @@ pub(crate) fn log_no_brotli(what: &str) {
 	);
 }
 
+/// Brotli-decompresses `data`, which should decompress to `expected_size` bytes,
+/// stopping as soon as the output exceeds that (`_brotliDecompress`). Data after
+/// the end of the stream is an error, as in Brotli.
 #[cfg(feature = "woff")]
-fn brotli_decompress(data: &[u8]) -> Result<Vec<u8>> {
+fn brotli_decompress(data: &[u8], expected_size: usize, description: &str) -> Result<Vec<u8>> {
+	use brotli::BrotliResult;
+	use brotli::enc::StandardAlloc;
+	let exceeds = || {
+		Error::ttlib(format!(
+			"unexpected size for decompressed {description}: exceeds expected {expected_size} bytes"
+		))
+	};
+	// `brotli.error`.
+	let failed = || Error::ttlib("brotli: decoder failed");
+	// `process(data, output_buffer_limit=expectedSize + 1)`, a chunk at a time.
+	let limit = expected_size.saturating_add(1);
+	let mut state = brotli::BrotliState::new(
+		StandardAlloc::default(),
+		StandardAlloc::default(),
+		StandardAlloc::default(),
+	);
 	let mut out = Vec::new();
-	brotli::BrotliDecompress(&mut &data[..], &mut out)
-		.map_err(|e| Error::ttlib(format!("brotli error: {e}")))?;
+	let mut buf = vec![0; limit.min(crate::sfnt::DECOMPRESS_CHUNK_SIZE)];
+	let mut available_in = data.len();
+	let mut input_offset = 0;
+	let mut total_out = 0;
+	loop {
+		let want = (limit - out.len()).min(buf.len());
+		let mut available_out = want;
+		let mut output_offset = 0;
+		let result = brotli::BrotliDecompressStream(
+			&mut available_in,
+			&mut input_offset,
+			data,
+			&mut available_out,
+			&mut output_offset,
+			&mut buf[..want],
+			&mut total_out,
+			&mut state,
+		);
+		out.extend_from_slice(&buf[..output_offset]);
+		match result {
+			BrotliResult::ResultFailure => return Err(failed()),
+			BrotliResult::ResultSuccess if available_in > 0 => return Err(failed()),
+			BrotliResult::ResultSuccess => break,
+			_ if out.len() > expected_size => return Err(exceeds()),
+			BrotliResult::NeedsMoreInput => {
+				return Err(Error::ttlib(format!(
+					"unexpected end of compressed {description}"
+				)));
+			}
+			BrotliResult::NeedsMoreOutput => {}
+		}
+	}
+	if out.len() > expected_size {
+		return Err(exceeds());
+	}
+	if out.len() != expected_size {
+		return Err(Error::ttlib(format!(
+			"unexpected size for decompressed {description}: expected {expected_size}, found {}",
+			out.len()
+		)));
+	}
 	Ok(out)
 }
 
 #[cfg(not(feature = "woff"))]
-fn brotli_decompress(_data: &[u8]) -> Result<Vec<u8>> {
+fn brotli_decompress(_data: &[u8], _expected_size: usize, _description: &str) -> Result<Vec<u8>> {
 	Err(no_brotli())
 }
 
@@ -387,7 +445,11 @@ struct Cache {
 }
 
 /// Reads a WOFF 2.0 file (`WOFF2Reader`).
-pub(crate) fn read(file: Arc<[u8]>, options: SfntReaderOptions) -> Result<SfntReader> {
+pub(crate) fn read(
+	file: Arc<[u8]>,
+	options: SfntReaderOptions,
+	limits: WoffLimits,
+) -> Result<SfntReader> {
 	if !HAVE_BROTLI {
 		log_no_brotli("decoder");
 		return Err(no_brotli());
@@ -410,6 +472,11 @@ pub(crate) fn read(file: Arc<[u8]>, options: SfntReaderOptions) -> Result<SfntRe
 	let minor_version = u16_at(26);
 	let (meta_offset, meta_length, meta_orig_length) = (u32_at(28), u32_at(32), u32_at(36));
 	let (priv_offset, priv_length) = (u32_at(40), u32_at(44));
+	if length as usize != file.len() {
+		return Err(Error::ttlib(
+			"reported 'length' doesn't match the actual file size",
+		));
+	}
 
 	let mut pos = WOFF2_DIRECTORY_SIZE;
 	let mut entries: Vec<Entry> = Vec::new();
@@ -429,25 +496,32 @@ pub(crate) fn read(file: Arc<[u8]>, options: SfntReaderOptions) -> Result<SfntRe
 		}
 	}
 	let total_uncompressed_size = offset;
-	let compressed = &file[pos.min(file.len())..(pos + total_compressed_size).min(file.len())];
-	let stream = brotli_decompress(compressed)?;
-	if stream.len() != total_uncompressed_size {
+	let available = file.len().saturating_sub(pos);
+	if total_compressed_size > available {
 		return Err(Error::ttlib(format!(
-			"unexpected size for decompressed font data: expected {total_uncompressed_size}, found {}",
-			stream.len()
+			"unexpected end of compressed font data: expected {total_compressed_size} bytes but got {available}"
 		)));
 	}
-	if length as usize != file.len() {
-		return Err(Error::ttlib(
-			"reported 'length' doesn't match the actual file size",
-		));
-	}
+	limits.check(
+		total_compressed_size as u64,
+		total_uncompressed_size as u64,
+		"WOFF2 font data",
+		limits.max_decompressed_size,
+	)?;
+	let compressed = &file[pos..pos + total_compressed_size];
+	let stream = brotli_decompress(compressed, total_uncompressed_size, "font data")?;
 
 	// `WOFF2FlavorData(reader)`.
 	let mut flavor_data = FlavorData::new(Flavor::Woff2);
 	flavor_data.major_version = Some(major_version);
 	flavor_data.minor_version = Some(minor_version);
 	if meta_length != 0 {
+		limits.check(
+			u64::from(meta_length),
+			u64::from(meta_orig_length),
+			"WOFF metadata",
+			limits.max_metadata_size,
+		)?;
 		let raw = slice(&file, meta_offset, meta_length).ok_or_else(|| {
 			Error::ttlib(format!(
 				"unexpected end of WOFF metadata: expected {meta_length} bytes but got {}",
@@ -456,7 +530,7 @@ pub(crate) fn read(file: Arc<[u8]>, options: SfntReaderOptions) -> Result<SfntRe
 					.min(meta_length as usize)
 			))
 		})?;
-		let meta = brotli_decompress(raw)?;
+		let meta = brotli_decompress(raw, meta_orig_length as usize, "WOFF metadata")?;
 		if meta.len() != meta_orig_length as usize {
 			return Err(Error::ttlib(format!(
 				"unexpected size for decompressed WOFF metadata: expected {meta_orig_length} but got {}",
@@ -507,6 +581,7 @@ pub(crate) fn read(file: Arc<[u8]>, options: SfntReaderOptions) -> Result<SfntRe
 		directory,
 		Arc::new(data),
 		options.check_checksums,
+		limits,
 	))
 }
 
@@ -1712,7 +1787,48 @@ mod tests {
 		let data = sample_data();
 		let fast = brotli_compress(&data, true, 5, None)?;
 		assert_ne!(fast, brotli_compress(&data, true, 11, None)?);
-		assert_eq!(brotli_decompress(&fast)?, data);
+		assert_eq!(brotli_decompress(&fast, data.len(), "font data")?, data);
+		Ok(())
+	}
+
+	/// The messages of `_brotliDecompress` (brotli 1.2.1), checked against
+	/// fontTools.
+	#[test]
+	fn brotli_decompress_messages() -> Result<()> {
+		let v = brotli_compress(&[b'A'; 100], false, 11, None)?;
+		assert_eq!(brotli_decompress(&v, 100, "font data")?, vec![b'A'; 100]);
+		let empty = brotli_compress(b"", false, 11, None)?;
+		assert_eq!(brotli_decompress(&empty, 0, "font data")?, b"");
+		let mut trailing = v.clone();
+		trailing.extend_from_slice(b"xyz");
+		let mut trailing0 = v.clone();
+		trailing0.push(0);
+		let end = "unexpected end of compressed font data";
+		let failed = "brotli: decoder failed";
+		for (data, expected, message) in [
+			(&v[..v.len() - 2], 100, end),
+			(&v[..v.len() - 1], 100, end),
+			(&[][..], 0, end),
+			(&[][..], 5, end),
+			(&trailing[..], 100, failed),
+			(&trailing0[..], 100, failed),
+			(&[0xFF; 10][..], 100, failed),
+			(
+				&v[..],
+				101,
+				"unexpected size for decompressed font data: expected 101, found 100",
+			),
+			(
+				&v[..],
+				99,
+				"unexpected size for decompressed font data: exceeds expected 99 bytes",
+			),
+		] {
+			match brotli_decompress(data, expected, "font data") {
+				Err(Error::TtLib(e)) => assert_eq!(e, message),
+				other => panic!("{other:?}"),
+			}
+		}
 		Ok(())
 	}
 }
@@ -1830,7 +1946,11 @@ mod upstream_tests {
 	#[test]
 	fn test_bad_signature() {
 		err_contains(
-			read(Arc::from(&b"wOFF"[..]), SfntReaderOptions::default()),
+			read(
+				Arc::from(&b"wOFF"[..]),
+				SfntReaderOptions::default(),
+				WoffLimits::default(),
+			),
 			"bad signature",
 		);
 	}
@@ -1917,7 +2037,11 @@ mod upstream_tests {
 			}
 			offset += e.length;
 		}
-		let stream = brotli_decompress(&file[pos..pos + compressed_size as usize])?;
+		let stream = brotli_decompress(
+			&file[pos..pos + compressed_size as usize],
+			offset,
+			"font data",
+		)?;
 		let range = glyf_range.ok_or(Error::TableNotFound(GLYF))?;
 		Ok(Fixture {
 			maxp,

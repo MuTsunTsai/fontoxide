@@ -1,7 +1,7 @@
 //! Port of `fontTools.ttLib.sfnt`: reading and writing the sfnt container (plain
 //! sfnt, TrueType collections and WOFF 1.0). WOFF 2.0 lives in [`crate::woff2`].
 
-use std::io::{Read as _, Write as _};
+use std::io::Write as _;
 use std::sync::Arc;
 
 use fontoxide_misc::Tag;
@@ -20,6 +20,94 @@ pub const WOFF_DIRECTORY_ENTRY_SIZE: usize = 20;
 
 /// Default zlib level for WOFF 1.0 tables and metadata (`ZLIB_COMPRESSION_LEVEL`).
 pub const ZLIB_COMPRESSION_LEVEL: u32 = 6;
+
+/// The default limit on the declared decompressed size of WOFF and WOFF 2.0 font
+/// data and of each WOFF table (`WOFF_MAX_DECOMPRESSED_SIZE`): 300 MiB, the
+/// file size limit of the OpenType Sanitizer.
+pub const WOFF_MAX_DECOMPRESSED_SIZE: u64 = 300 * 1024 * 1024;
+/// The default limit on the declared decompressed size of WOFF and WOFF 2.0
+/// metadata (`WOFF_MAX_METADATA_SIZE`): 10 MiB.
+pub const WOFF_MAX_METADATA_SIZE: u64 = 10 * 1024 * 1024;
+/// The default limit on the ratio of the declared decompressed size to the
+/// compressed size (`WOFF_MAX_COMPRESSION_RATIO`): 100, the plausible ratio of
+/// google/woff2.
+pub const WOFF_MAX_COMPRESSION_RATIO: u64 = 100;
+/// The default declared decompressed size up to which the ratio is not checked
+/// (`WOFF_MIN_RATIO_CHECK_SIZE`): 1 MiB, so that small synthetic or sparse fonts
+/// pass.
+pub const WOFF_MIN_RATIO_CHECK_SIZE: u64 = 1024 * 1024;
+
+/// Limits on decompressed WOFF and WOFF 2.0 data, against decompression bombs.
+///
+/// fontTools has them as the module variables of `fontTools.ttLib.sfnt` named in
+/// the fields (`None` there is `None` here); [`WoffLimits::default`] has their
+/// default values. They are checked against the sizes that the file declares,
+/// before anything is decompressed, and decompression stops as soon as the
+/// output exceeds the declared size.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WoffLimits {
+	/// The largest declared decompressed size of the font data and of each WOFF
+	/// table (`WOFF_MAX_DECOMPRESSED_SIZE`); `None` disables the check.
+	pub max_decompressed_size: Option<u64>,
+	/// The largest declared decompressed size of the metadata
+	/// (`WOFF_MAX_METADATA_SIZE`); `None` disables the check.
+	pub max_metadata_size: Option<u64>,
+	/// The largest ratio of declared decompressed size to compressed size
+	/// (`WOFF_MAX_COMPRESSION_RATIO`); `None` disables the check.
+	pub max_compression_ratio: Option<u64>,
+	/// Declared decompressed sizes up to this are exempt from the ratio check
+	/// (`WOFF_MIN_RATIO_CHECK_SIZE`); 0 (`0` or `None` in fontTools) checks all
+	/// sizes.
+	pub min_ratio_check_size: u64,
+}
+
+impl Default for WoffLimits {
+	fn default() -> Self {
+		Self::DEFAULT
+	}
+}
+
+impl WoffLimits {
+	/// fontTools' default values, as a constant.
+	pub const DEFAULT: WoffLimits = WoffLimits {
+		max_decompressed_size: Some(WOFF_MAX_DECOMPRESSED_SIZE),
+		max_metadata_size: Some(WOFF_MAX_METADATA_SIZE),
+		max_compression_ratio: Some(WOFF_MAX_COMPRESSION_RATIO),
+		min_ratio_check_size: WOFF_MIN_RATIO_CHECK_SIZE,
+	};
+
+	/// Checks a declared decompressed size against the absolute limit `max_size`
+	/// and the ratio limit (`_checkWoffDecompressedSize`).
+	pub(crate) fn check(
+		&self,
+		compressed_size: u64,
+		uncompressed_size: u64,
+		description: &str,
+		max_size: Option<u64>,
+	) -> Result<()> {
+		if let Some(limit) = max_size
+			&& uncompressed_size > limit
+		{
+			return Err(Error::ttlib(format!(
+				"decompressed {description} size {uncompressed_size} exceeds maximum allowed size {limit}"
+			)));
+		}
+		if let Some(ratio) = self.max_compression_ratio
+			&& uncompressed_size > self.min_ratio_check_size
+			&& u128::from(uncompressed_size) > u128::from(compressed_size) * u128::from(ratio)
+		{
+			return Err(Error::ttlib(format!(
+				"decompressed {description} size {uncompressed_size} exceeds maximum compression ratio {ratio} (compressed size {compressed_size})"
+			)));
+		}
+		Ok(())
+	}
+}
+
+/// The size of the chunks in which data is decompressed, so that the output
+/// buffer grows with the data actually decompressed (like `_READ_CHUNK_SIZE`
+/// for reading).
+pub(crate) const DECOMPRESS_CHUNK_SIZE: usize = 1024 * 1024;
 
 /// TTC header versions.
 pub const TTC_V1: u32 = 0x0001_0000;
@@ -119,6 +207,7 @@ pub struct SfntReader {
 	entries: Vec<DirectoryEntry>,
 	container: Container,
 	check_checksums: u8,
+	woff_limits: WoffLimits,
 }
 
 /// The parsed header of a TrueType collection (`readTTCHeader`).
@@ -191,10 +280,21 @@ pub struct SfntReaderOptions {
 impl SfntReader {
 	/// Parses the table directory of `file`.
 	pub fn new(file: impl Into<Arc<[u8]>>, options: SfntReaderOptions) -> Result<Self> {
+		Self::with_woff_limits(file, options, WoffLimits::default())
+	}
+
+	/// Parses the table directory of `file`, with other limits on decompressed
+	/// WOFF and WOFF 2.0 data than the defaults (fontTools' module variables
+	/// `WOFF_MAX_DECOMPRESSED_SIZE` etc. of `fontTools.ttLib.sfnt`).
+	pub fn with_woff_limits(
+		file: impl Into<Arc<[u8]>>,
+		options: SfntReaderOptions,
+		woff_limits: WoffLimits,
+	) -> Result<Self> {
 		let file: Arc<[u8]> = file.into();
 		let signature = file.get(..4).unwrap_or_default();
 		if signature == b"wOF2" {
-			return crate::woff2::read(file, options);
+			return crate::woff2::read(file, options, woff_limits);
 		}
 
 		let mut reader = SfntReader {
@@ -206,6 +306,7 @@ impl SfntReader {
 			entries: Vec::new(),
 			container: Container::Sfnt,
 			check_checksums: options.check_checksums,
+			woff_limits,
 		};
 		let entry_size;
 		let mut r;
@@ -259,8 +360,22 @@ impl SfntReader {
 			entry_size = WOFF_DIRECTORY_ENTRY_SIZE;
 			reader.check_sfnt_version()?;
 			reader.read_entries(&mut r, num_tables, entry_size)?;
+			let total_uncompressed_size: u64 = reader
+				.entries
+				.iter()
+				.map(|e| u64::from(e.orig_length))
+				.sum();
+			let total_compressed_size: u64 =
+				reader.entries.iter().map(|e| u64::from(e.length)).sum();
+			woff_limits.check(
+				total_compressed_size.min(file.len() as u64),
+				total_uncompressed_size,
+				"WOFF font data",
+				woff_limits.max_decompressed_size,
+			)?;
 			reader.flavor_data = Some(read_woff_flavor_data(
 				&file,
+				&woff_limits,
 				major_version,
 				minor_version,
 				(meta_offset, meta_length, meta_orig_length),
@@ -356,6 +471,7 @@ impl SfntReader {
 		entries: Vec<DirectoryEntry>,
 		data: Arc<crate::woff2::Woff2Data>,
 		check_checksums: u8,
+		woff_limits: WoffLimits,
 	) -> Self {
 		SfntReader {
 			file,
@@ -366,6 +482,7 @@ impl SfntReader {
 			entries,
 			container: Container::Woff2(data),
 			check_checksums,
+			woff_limits,
 		}
 	}
 
@@ -430,9 +547,9 @@ impl SfntReader {
 					)));
 				}
 				match self.container {
-					Container::Woff if entry.length != entry.orig_length => {
-						TableData::owned(decode_woff_table(entry, &self.file[start..end])?)
-					}
+					Container::Woff if entry.length != entry.orig_length => TableData::owned(
+						decode_woff_table(entry, &self.file[start..end], &self.woff_limits)?,
+					),
 					_ => TableData {
 						buf: self.file.clone(),
 						start,
@@ -502,27 +619,28 @@ pub fn head_checksum(data: &[u8]) -> u32 {
 	calc_checksum(&copy)
 }
 
-fn decode_woff_table(entry: &DirectoryEntry, raw: &[u8]) -> Result<Vec<u8>> {
+/// `WOFFDirectoryEntry.decodeData` of a compressed table.
+fn decode_woff_table(entry: &DirectoryEntry, raw: &[u8], limits: &WoffLimits) -> Result<Vec<u8>> {
 	if entry.length >= entry.orig_length {
 		return Err(Error::ttlib(format!(
 			"corrupt WOFF table '{}': compressed length {} is not smaller than original length {}",
 			entry.tag, entry.length, entry.orig_length
 		)));
 	}
-	let data = zlib_decompress(raw)?;
-	if data.len() != entry.orig_length as usize {
-		return Err(Error::ttlib(format!(
-			"unexpected size for decompressed WOFF table '{}': expected {} but got {}",
-			entry.tag,
-			entry.orig_length,
-			data.len()
-		)));
-	}
-	Ok(data)
+	let description = format!("WOFF table '{}'", entry.tag);
+	limits.check(
+		raw.len() as u64,
+		u64::from(entry.orig_length),
+		&description,
+		limits.max_decompressed_size,
+	)?;
+	zlib_decompress(raw, entry.orig_length as usize, &description)
 }
 
+/// `WOFFFlavorData(reader)`.
 fn read_woff_flavor_data(
 	file: &[u8],
+	limits: &WoffLimits,
 	major_version: u16,
 	minor_version: u16,
 	(meta_offset, meta_length, meta_orig_length): (u32, u32, u32),
@@ -532,13 +650,19 @@ fn read_woff_flavor_data(
 	data.major_version = Some(major_version);
 	data.minor_version = Some(minor_version);
 	if meta_length != 0 {
+		limits.check(
+			u64::from(meta_length),
+			u64::from(meta_orig_length),
+			"WOFF metadata",
+			limits.max_metadata_size,
+		)?;
 		let raw = slice(file, meta_offset, meta_length).ok_or_else(|| {
 			Error::ttlib(format!(
 				"unexpected end of WOFF metadata: expected {meta_length} bytes but got {}",
 				file.len().saturating_sub(meta_offset as usize)
 			))
 		})?;
-		let meta = zlib_decompress(raw)?;
+		let meta = zlib_decompress(raw, meta_orig_length as usize, "WOFF metadata")?;
 		if meta.len() != meta_orig_length as usize {
 			return Err(Error::ttlib(format!(
 				"unexpected size for decompressed WOFF metadata: expected {meta_orig_length} but got {}",
@@ -564,12 +688,49 @@ fn slice(file: &[u8], offset: u32, length: u32) -> Option<&[u8]> {
 	file.get(start..start.checked_add(length as usize)?)
 }
 
-/// zlib-decompresses data (`zlib.decompress`).
-pub fn zlib_decompress(data: &[u8]) -> Result<Vec<u8>> {
+/// zlib-decompresses `data`, which should decompress to `expected_size` bytes,
+/// stopping as soon as the output exceeds that (`_zlibDecompress`). As in zlib,
+/// data after the end of the stream is ignored.
+pub fn zlib_decompress(data: &[u8], expected_size: usize, description: &str) -> Result<Vec<u8>> {
+	// `decompressobj().decompress(rawData, expectedSize + 1)`, a chunk at a time.
+	let limit = expected_size.saturating_add(1);
+	let mut decompressor = flate2::Decompress::new(true);
 	let mut out = Vec::new();
-	flate2::read::ZlibDecoder::new(data)
-		.read_to_end(&mut out)
-		.map_err(|e| Error::ttlib(format!("zlib error: {e}")))?;
+	let mut buf = vec![0; limit.min(DECOMPRESS_CHUNK_SIZE)];
+	let mut eof = false;
+	while out.len() < limit {
+		let want = (limit - out.len()).min(buf.len());
+		let (total_in, total_out) = (decompressor.total_in(), decompressor.total_out());
+		let input = data.get(total_in as usize..).unwrap_or_default();
+		let status = decompressor
+			.decompress(input, &mut buf[..want], flate2::FlushDecompress::None)
+			.map_err(|e| Error::ttlib(format!("zlib error: {e}")))?;
+		let produced = (decompressor.total_out() - total_out) as usize;
+		out.extend_from_slice(&buf[..produced]);
+		if status == flate2::Status::StreamEnd {
+			eof = true;
+			break;
+		}
+		if produced == 0 && decompressor.total_in() == total_in {
+			break;
+		}
+	}
+	if out.len() > expected_size {
+		return Err(Error::ttlib(format!(
+			"unexpected size for decompressed {description}: exceeds expected {expected_size} bytes"
+		)));
+	}
+	if !eof {
+		return Err(Error::ttlib(format!(
+			"unexpected end of compressed {description}"
+		)));
+	}
+	if out.len() != expected_size {
+		return Err(Error::ttlib(format!(
+			"unexpected size for decompressed {description}: expected {expected_size} but got {}",
+			out.len()
+		)));
+	}
 	Ok(out)
 }
 
@@ -925,4 +1086,104 @@ pub fn reorder_font_tables(
 		writer.add(tag, &reader.table_data(tag)?)?;
 	}
 	writer.close()
+}
+
+/// The parts of `Tests/ttLib/sfnt_test.py` that call the private
+/// `WOFFDirectoryEntry.decodeData` directly.
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	fn entry(length: usize, orig_length: u32) -> DirectoryEntry {
+		DirectoryEntry {
+			tag: Tag::new(b"glyf"),
+			check_sum: 0,
+			offset: 0,
+			length: length as u32,
+			orig_length,
+			orig_offset: 0,
+		}
+	}
+
+	fn err_contains<T>(result: Result<T>, message: &str) {
+		match result {
+			Err(Error::TtLib(e)) => assert!(e.contains(message), "{e} !~ {message:?}"),
+			Err(e) => panic!("expected a TTLibError, got {e:?}"),
+			Ok(_) => panic!("expected an error with {message:?}"),
+		}
+	}
+
+	#[test]
+	fn test_woff_table_decompression_bomb_lying_header() {
+		let bomb = zlib_compress(&vec![0; 20 * 1024 * 1024], 9);
+		let e = entry(bomb.len(), 100_000);
+		assert!(e.length < e.orig_length);
+		err_contains(
+			decode_woff_table(&e, &bomb, &WoffLimits::default()),
+			"unexpected size for decompressed WOFF table 'glyf': exceeds expected",
+		);
+	}
+
+	#[test]
+	fn test_woff_table_decompression_bomb_declared_limits() {
+		let bomb = zlib_compress(&vec![0; 20 * 1024 * 1024], 9);
+		let limits = WoffLimits::default();
+		let e = entry(bomb.len(), 20 * 1024 * 1024);
+		err_contains(
+			decode_woff_table(&e, &bomb, &limits),
+			"exceeds maximum compression ratio",
+		);
+		let e = entry(bomb.len(), (WOFF_MAX_DECOMPRESSED_SIZE + 1) as u32);
+		err_contains(
+			decode_woff_table(&e, &bomb, &limits),
+			"exceeds maximum allowed size",
+		);
+	}
+
+	/// The messages of `_zlibDecompress`, checked against fontTools.
+	#[test]
+	fn zlib_decompress_messages() {
+		let description = "WOFF table 'x'";
+		let z = zlib_compress(&[b'A'; 100], ZLIB_COMPRESSION_LEVEL);
+		assert_eq!(
+			zlib_decompress(&z, 100, description).ok(),
+			Some(vec![b'A'; 100])
+		);
+		let mut trailing = z.clone();
+		trailing.extend_from_slice(b"xyz");
+		assert!(zlib_decompress(&trailing, 100, description).is_ok());
+		for (data, expected, message) in [
+			(
+				&z[..z.len() - 2],
+				100,
+				"unexpected end of compressed WOFF table 'x'",
+			),
+			(&z[..3], 100, "unexpected end of compressed WOFF table 'x'"),
+			(&[][..], 0, "unexpected end of compressed WOFF table 'x'"),
+			(
+				&z[..],
+				101,
+				"unexpected size for decompressed WOFF table 'x': expected 101 but got 100",
+			),
+			(
+				&z[..],
+				99,
+				"unexpected size for decompressed WOFF table 'x': exceeds expected 99 bytes",
+			),
+		] {
+			match zlib_decompress(data, expected, description) {
+				Err(Error::TtLib(e)) => assert_eq!(e, message),
+				other => panic!("{other:?}"),
+			}
+		}
+		// zlib errors.
+		for data in [&b"\x78\x9c\xff\xff\xff"[..], b"abcdef"] {
+			err_contains(zlib_decompress(data, 100, description), "zlib error");
+		}
+		let mut bad_check = z.clone();
+		*bad_check.last_mut().unwrap_or(&mut 0) ^= 1;
+		err_contains(zlib_decompress(&bad_check, 100, description), "zlib error");
+		// zlib checks the Adler-32 even when the output is one byte too long.
+		err_contains(zlib_decompress(&bad_check, 99, description), "zlib error");
+	}
 }

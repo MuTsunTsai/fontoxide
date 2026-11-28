@@ -1,6 +1,6 @@
 //! A pen writing SVG path data (`fontTools.pens.svgPathPen`).
 
-use fontoxide_misc::py::float_repr;
+use fontoxide_misc::py::{float_repr, round_digits};
 
 use crate::base_pen::{BasePen, SegmentPen};
 use crate::{GlyphSet, Point, Result};
@@ -20,6 +20,23 @@ pub fn point_to_string(pt: Point, ntos: fn(f64) -> String) -> String {
 	format!("{} {}", ntos(pt.0), ntos(pt.1))
 }
 
+/// `_numberToString`: a number rounded to `precision` decimal places, without
+/// a decimal suffix if it is integral.
+pub fn number_to_string(precision: i64, value: f64) -> String {
+	let value = round_digits(
+		value,
+		precision.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32,
+	);
+	if value == 0.0 {
+		return "0".into();
+	}
+	let s = float_repr(value);
+	match s.strip_suffix(".0") {
+		Some(s) => s.to_owned(),
+		None => s,
+	}
+}
+
 /// Collects SVG path commands (`SVGPathPen`). The Y axis points up in fonts
 /// but down in SVG.
 #[derive(Debug, Clone)]
@@ -27,8 +44,27 @@ pub struct SvgPath {
 	commands: Vec<String>,
 	last_command: Option<char>,
 	last: (Option<f64>, Option<f64>),
-	/// How numbers are formatted (`ntos`, `str` by default).
+	/// How numbers are formatted (`ntos`, `str` by default), unless
+	/// [`SvgPath::precision`] is set.
 	pub ntos: fn(f64) -> String,
+	/// The number of decimal places of the numbers (`precision`), when they
+	/// are formatted with `str`: [`number_to_string`] then formats them.
+	pub precision: Option<i64>,
+}
+
+impl SvgPath {
+	/// `self._ntos(value)`.
+	fn ntos(&self, value: f64) -> String {
+		match self.precision {
+			Some(precision) => number_to_string(precision, value),
+			None => (self.ntos)(value),
+		}
+	}
+
+	/// `pointToString(pt, self._ntos)`.
+	fn point(&self, pt: Point) -> String {
+		format!("{} {}", self.ntos(pt.0), self.ntos(pt.1))
+	}
 }
 
 /// `SVGPathPen`.
@@ -43,9 +79,25 @@ impl<'g> SvgPathPen<'g> {
 				last_command: None,
 				last: (None, None),
 				ntos,
+				precision: None,
 			},
 			glyph_set,
 		)
+	}
+
+	/// `SVGPathPen(glyphSet, ntos, precision=precision)`: `ntos` is `None` for
+	/// `str`, and `precision` only applies then (a custom formatter takes
+	/// precedence over it).
+	pub fn new_svg_path_with_precision(
+		glyph_set: Option<&'g dyn GlyphSet>,
+		ntos: Option<fn(f64) -> String>,
+		precision: Option<i64>,
+	) -> Self {
+		let mut pen = Self::new_svg_path(glyph_set, ntos.unwrap_or(py_str));
+		if ntos.is_none() {
+			pen.inner.precision = precision;
+		}
+		pen
 	}
 
 	/// `getCommands`.
@@ -65,8 +117,7 @@ impl SegmentPen for SvgPath {
 		if self.last_command == Some('M') {
 			self.commands.pop();
 		}
-		self.commands
-			.push(format!("M{}", point_to_string(pt, self.ntos)));
+		self.commands.push(format!("M{}", self.point(pt)));
 		self.last_command = Some('M');
 		self.last = (Some(pt.0), Some(pt.1));
 		Ok(())
@@ -80,15 +131,15 @@ impl SegmentPen for SvgPath {
 			return Ok(());
 		} else if Some(x) == lx {
 			// A vertical line.
-			(Some('V'), (self.ntos)(y))
+			(Some('V'), self.ntos(y))
 		} else if Some(y) == ly {
 			// A horizontal line.
-			(Some('H'), (self.ntos)(x))
+			(Some('H'), self.ntos(x))
 		} else if self.last_command == Some('M') {
 			// After a moveto.
-			(None, format!(" {}", point_to_string(pt, self.ntos)))
+			(None, format!(" {}", self.point(pt)))
 		} else {
-			(Some('L'), point_to_string(pt, self.ntos))
+			(Some('L'), self.point(pt))
 		};
 		let mut t = String::new();
 		if let Some(cmd) = cmd {
@@ -102,12 +153,11 @@ impl SegmentPen for SvgPath {
 	}
 
 	fn curve_to_one(&mut self, _: Option<Point>, pt1: Point, pt2: Point, pt3: Point) -> Result<()> {
-		let n = self.ntos;
 		self.commands.push(format!(
 			"C{} {} {}",
-			point_to_string(pt1, n),
-			point_to_string(pt2, n),
-			point_to_string(pt3, n)
+			self.point(pt1),
+			self.point(pt2),
+			self.point(pt3)
 		));
 		self.last_command = Some('C');
 		self.last = (Some(pt3.0), Some(pt3.1));
@@ -115,12 +165,8 @@ impl SegmentPen for SvgPath {
 	}
 
 	fn q_curve_to_one(&mut self, _: Option<Point>, pt1: Point, pt2: Point) -> Result<()> {
-		let n = self.ntos;
-		self.commands.push(format!(
-			"Q{} {}",
-			point_to_string(pt1, n),
-			point_to_string(pt2, n)
-		));
+		self.commands
+			.push(format!("Q{} {}", self.point(pt1), self.point(pt2)));
 		self.last_command = Some('Q');
 		self.last = (Some(pt2.0), Some(pt2.1));
 		Ok(())

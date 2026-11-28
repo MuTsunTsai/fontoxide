@@ -21,7 +21,7 @@ assert_eq!(decode("mac_roman", b"caf\x8e").as_deref(), Ok("café"));
 
 ## Compatibility
 
-This version follows **fontTools 4.68.0**. The codecs decode and encode exactly
+This version follows **fontTools 4.69.1**. The codecs decode and encode exactly
 as CPython's codecs do, with the same error handlers; the mapping tables in
 `data/codecs` were exported from CPython 3.13 in the fontTools reference
 environment (`tools/reference/codecs_export.py`). Differences from fontTools are

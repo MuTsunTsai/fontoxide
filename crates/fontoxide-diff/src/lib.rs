@@ -309,18 +309,33 @@ const COLORS: [&str; 3] = ["auto", "never", "always"];
 /// error. Returns the exit code: 0 if the fonts are the same, 1 if they differ,
 /// 2 on errors.
 pub fn main(args: &[&str]) -> Result<i32> {
-	run_with(args, &mut std::io::stdout(), &mut std::io::stderr(), true)
+	let tty = std::io::IsTerminal::is_terminal(&std::io::stdout());
+	run_with(
+		args,
+		&mut std::io::stdout(),
+		&mut std::io::stderr(),
+		true,
+		tty,
+	)
 }
 
 /// `run(argv)`: compares two fonts, writing the diff (or the summary, or the
 /// help) to `out` and the errors to `err`. Returns the exit code: 0 if the
-/// fonts are the same, 1 if they differ, 2 on errors.
+/// fonts are the same, 1 if they differ, 2 on errors. `out` is not a terminal,
+/// so `--color auto` does not color the diff.
 pub fn run(args: &[&str], out: &mut dyn Write, err: &mut dyn Write) -> Result<i32> {
-	run_with(args, out, err, false)
+	run_with(args, out, err, false, false)
 }
 
 /// [`run`]; with `pager`, the diff is written with [`pipe_output`] instead.
-fn run_with(args: &[&str], out: &mut dyn Write, err: &mut dyn Write, pager: bool) -> Result<i32> {
+/// `tty` is `sys.stdout.isatty()`, for `--color auto`.
+fn run_with(
+	args: &[&str],
+	out: &mut dyn Write,
+	err: &mut dyn Write,
+	pager: bool,
+	tty: bool,
+) -> Result<i32> {
 	let parsed = match COMMAND.parse_args(args, out, err)? {
 		Ok(parsed) => parsed,
 		Err(code) => return Ok(code),
@@ -401,29 +416,38 @@ fn run_with(args: &[&str], out: &mut dyn Write, err: &mut dyn Write, pager: bool
 	}
 
 	if binary {
-		// UPSTREAM-BUG(B74): not caught, unlike the same errors with `--summary`: they
-		// are a traceback (e.g. a collection without `--y1`), returned as errors.
-		let excluded_binary_tables = get_binary_exclude_tables(
+		let excluded_binary_tables = match get_binary_exclude_tables(
 			file1,
 			file2,
 			include_list.as_deref(),
 			exclude_list.as_deref(),
 			y1,
 			y2,
-		)?;
-		// UPSTREAM-BUG(B73): if all the included tables are binary identical, the
-		// list becomes empty, and an empty list of tables dumps all of them.
+		) {
+			Ok(tables) => tables,
+			Err(e) => {
+				if !quiet {
+					writeln!(err, "[*] ERROR: {e}")?;
+				}
+				return Ok(2);
+			}
+		};
 		match &mut include_list {
-			Some(include) => include.retain(|t| !excluded_binary_tables.contains(t)),
+			Some(include) => {
+				include.retain(|t| !excluded_binary_tables.contains(t));
+				if include.is_empty() {
+					// All the included tables are binary identical. Don't pass
+					// an empty list on, as that would mean all the tables.
+					return Ok(0);
+				}
+			}
 			None => exclude_list
 				.get_or_insert_with(Vec::new)
 				.extend(excluded_binary_tables),
 		}
 	}
 
-	// UPSTREAM-BUG(B72): `sys.stdout.isatty` is not called, so `auto` always
-	// colors the output, even when it is not a terminal.
-	let color_output = color == "always" || color == "auto";
+	let color_output = color == "always" || (color == "auto" && tty);
 
 	let diff_option = parsed.str("--diff");
 	let diff_tool: Option<PathBuf> = match diff_option {
