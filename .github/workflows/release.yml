@@ -1,0 +1,63 @@
+name: Release
+
+# Creates the GitHub release of a version tag (`v0.2.0`), with the section of
+# CHANGELOG.md for that version as its notes. Publishing to crates.io stays
+# manual. `workflow_dispatch` creates (or updates) the release of a tag that was
+# pushed before this workflow existed, or whose release failed.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to create the release for, e.g. v0.2.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Check that the tag matches the workspace version
+        run: |
+          version="${TAG#v}"
+          workspace=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          if [ "$version" != "$workspace" ]; then
+            echo "::error::tag $TAG does not match the workspace version $workspace"
+            exit 1
+          fi
+
+      - name: Extract the release notes from CHANGELOG.md
+        run: |
+          version="${TAG#v}"
+          # From "## <version> — <date>" up to the next "## " heading.
+          awk -v v="$version" '
+            /^## / { if (found) exit; if ($2 == v) found = 1 }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+          if head -1 notes.md | grep -qi "unreleased"; then
+            echo "::error::the CHANGELOG.md section for $version has no release date"
+            exit 1
+          fi
+          cat notes.md
+
+      - name: Create or update the release
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
+          fi
