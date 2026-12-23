@@ -513,6 +513,63 @@ mod instantiate_otl_test {
 		Ok(())
 	}
 
+	/// A SinglePos format 2 whose Coverage is longer than its Value list.
+	///
+	/// fontTools pairs the glyphs with the values through `zip` in `_merge_GlyphOrders`, so the
+	/// extra glyphs are dropped instead of being looked up for a value that does not exist.
+	#[test]
+	fn test_single_pos_coverage_longer_than_values() -> TestResult {
+		let mut vf = varfont_gpos()?;
+		let value = ValueRecord {
+			x_advance: Some(10),
+			..Default::default()
+		};
+		let single_pos = |glyphs: Vec<u32>, format: u16, values: Vec<Option<ValueRecord>>| {
+			Some(Box::new(ot::LookupSubTable::SinglePos(
+				ot::SinglePos::Format2(ot::SinglePosFormat2 {
+					coverage: Some(Box::new(ot::Coverage { glyphs })),
+					value_format: format,
+					value_count: Some(values.len() as u32),
+					value: values,
+					dont_share: false,
+				}),
+			)))
+		};
+		let lookups = &mut vf
+			.require::<Gpos>()?
+			.lookup_list
+			.as_mut()
+			.ok_or("no LookupList")?
+			.lookup;
+		lookups.push(Some(Box::new(ot::Lookup {
+			lookup_type: 1,
+			sub_table_count: Some(2),
+			sub_table: vec![
+				single_pos(vec![1, 2, 3], 0x4, vec![Some(value.clone())]),
+				single_pos(vec![4, 5], 0, vec![]),
+			],
+			..Default::default()
+		})));
+		let index = lookups.len() - 1;
+
+		instantiate_otl(&mut vf, &limits_of(true))?;
+
+		let lookup = lookup(&mut vf, index)?;
+		let tables: Vec<(Vec<u32>, Vec<Option<ValueRecord>>)> = lookup
+			.sub_table
+			.iter()
+			.map(|st| match st.as_deref() {
+				Some(ot::LookupSubTable::SinglePos(ot::SinglePos::Format2(t))) => Ok((
+					t.coverage.as_ref().ok_or("no Coverage")?.glyphs.clone(),
+					t.value.clone(),
+				)),
+				_ => Err("not SinglePos format 2"),
+			})
+			.collect::<Result<_, _>>()?;
+		assert_eq!(tables, [(vec![1], vec![Some(value)]), (vec![], vec![])]);
+		Ok(())
+	}
+
 	/// A fully-instanced beyond-64k VF can be saved and reloaded.
 	///
 	/// The variation tables use the uppercase companion spelling (GVAR, GLYF, HMTX, ...). Full

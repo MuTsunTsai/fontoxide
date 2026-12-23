@@ -304,25 +304,35 @@ fn merge_single_pos(
 ) -> Result<()> {
 	let glyphs_and_values = match subtables[index].as_deref() {
 		Some(St::SinglePos(ot::SinglePos::Format2(t))) => {
-			let glyphs = glyphs_of(&t.coverage)?.clone();
-			check_order(&glyphs)?;
-			Some((glyphs, t.value.clone(), t.value_format))
+			let glyphs = glyphs_of(&t.coverage)?;
+			// `_merge_GlyphOrders` pairs the glyphs with the values through
+			// `zip`, which stops at the shorter list (a coverage longer than
+			// `Value` loses its extra glyphs), and through a dict, in which the
+			// last of a repeated glyph wins.
+			let mut paired: BTreeMap<u32, Option<ValueRecord>> = BTreeMap::new();
+			for (glyph, value) in glyphs.iter().zip(&t.value) {
+				paired.insert(*glyph, value.clone());
+			}
+			check_order(glyphs)?;
+			Some((paired, t.value_format))
 		}
 		_ => None,
 	};
 	let filled = match glyphs_and_values {
-		Some((glyphs, values, format)) => {
-			let mut out = Vec::with_capacity(glyphs.len());
-			for (j, glyph) in glyphs.iter().enumerate() {
+		Some((paired, format)) => {
+			let mut glyphs = Vec::with_capacity(paired.len());
+			let mut out = Vec::with_capacity(paired.len());
+			for (glyph, value) in paired {
 				// Fill in missing values from the other subtables.
-				let value = match values.get(j).cloned().flatten() {
+				let value = match value {
 					Some(v) => v,
-					None => single_pos_effective_value(subtables, *glyph)?
+					None => single_pos_effective_value(subtables, glyph)?
 						.unwrap_or_else(|| new_value_record(format, None)),
 				};
+				glyphs.push(glyph);
 				out.push(value);
 			}
-			Some(out)
+			Some((glyphs, out))
 		}
 		None => None,
 	};
@@ -341,7 +351,10 @@ fn merge_single_pos(
 		}
 		ot::SinglePos::Format2(t) => {
 			let mut format = 0;
-			let mut values = filled.unwrap_or_default();
+			let (glyphs, mut values) = filled.unwrap_or_default();
+			if let Some(c) = t.coverage.as_deref_mut() {
+				c.glyphs = glyphs;
+			}
 			for value in &mut values {
 				m.value_record(value)?;
 				format |= effective_format(value);
