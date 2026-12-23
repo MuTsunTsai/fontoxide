@@ -17,7 +17,7 @@ as fontTools. It is pure safe Rust, has no C dependencies, and compiles to
 
 ## Status
 
-- Version **0.2.0**, tracking **fontTools 4.69.1**.
+- Version **0.2.1**, tracking **fontTools 4.69.1**.
 - Every fontTools subpackage is ported, except drawing and rendering (plotting, cairo,
   FreeType, …); for those, fontoxide provides the data to draw with.
 - All ported upstream tests pass: 3,608 of fontTools' 3,784 tests are ported, the other
@@ -27,7 +27,7 @@ as fontTools. It is pure safe Rust, has no C dependencies, and compiles to
 
 ```toml
 [dependencies]
-fontoxide = "0.1"
+fontoxide = "0.2"
 ```
 
 ```rust

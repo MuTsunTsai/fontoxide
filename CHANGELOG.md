@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). fontoxide
 is 0.x: each update to a new fontTools release bumps the minor version.
 
+## 0.2.1 — 2026-12-23
+
+### Fixed
+
+- `varLib.instancer`: a SinglePos format 2 subtable whose Coverage is longer than its Value
+  list (e.g. ValueCount 0, as in Noto Sans CJK VF) no longer fails with
+  `IndexError: list index out of range`; the extra glyphs are dropped as fontTools does.
+
 ## 0.2.0 — 2026-11-28
 
 Tracks fontTools 4.69.1 (the same code as 4.69.0). Every change of fontTools 4.69.0 is
